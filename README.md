@@ -2,6 +2,7 @@
 
 <h1 align="center">Ma Rằm</h1>
 <p align="center"><b>Giữ làng mười lăm đêm trăng</b></p>
+<p align="center"><a href="https://maram-game.trntruongthanh.workers.dev/play/"><b>▶ Chơi ngay</b></a> · <a href="https://maram-game.trntruongthanh.workers.dev/">Trang chủ</a></p>
 <p align="center">Tác giả: <a href="https://github.com/trntruongthanh"><b>Thanh Tran</b></a></p>
 
 Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duyệt. Mỗi đêm trăng tròn thêm một chút, và ma quỷ kéo về làng đông hơn một chút. Bạn phải trụ qua đủ mười lăm đêm.
@@ -31,6 +32,8 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 | Tắt tiếng, tạm dừng | M, Esc | Nút Dừng |
 
 ## Chạy trên máy
+
+Muốn chơi thì chỉ cần mở link ở trên. Phần này dành cho ai muốn xem hoặc sửa mã nguồn.
 
 Tải mã nguồn về rồi mở `index.html` bằng trình duyệt và bấm **Chơi ngay**. Không cần cài đặt gì thêm.
 
