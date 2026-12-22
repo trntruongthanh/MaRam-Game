@@ -47,7 +47,7 @@ h1{font-size:calc(var(--r)*.46);line-height:1.36}
 .shot .boss{position:absolute;right:4%;bottom:0;width:32%;height:auto}
 .lands article:nth-child(2) .boss{right:auto;left:4%}
 .lands p{margin-top:10px}.pink{color:var(--pink);font-weight:700}
-.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}
+.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 22px}.pets{grid-template-columns:repeat(6,minmax(0,1fr))}.pets .stand{height:120px}.pets .stand canvas{height:96px}.sub2{margin-top:clamp(44px,6vw,72px)}
 .stand{background:#2f7d5c;border-bottom:16px solid #c98863;height:176px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:14px}.stand canvas{height:148px;max-width:none}
 .guns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 36px}
 .mix{display:flex;align-items:center;gap:9px;font-weight:700}.mix canvas{height:36px;width:auto}
@@ -59,7 +59,7 @@ dt,dd{margin:0;padding:11px 0;border-top:1px solid #2d5a66}dt{color:var(--soft)}
 .last{background:#ff9bb3;color:var(--ink);text-align:center}.last .in{display:grid;justify-items:center;gap:20px}.last img{width:132px;image-rendering:pixelated;border:4px solid var(--ink)}.last .go{font-size:24px}
 footer{background:var(--deep);padding:26px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;font-size:15px}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}footer a{padding:8px 0}
-@media(max-width:900px){.team,.guns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.team,.pets,.guns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.lands article,.lands article:nth-child(2),.how,.guns{grid-template-columns:minmax(0,1fr)}.lands article:nth-child(2) .shot{order:0}.stand{height:140px}.stand canvas{height:112px}}
 </style></head><body>
 <header class="poster" id="top">
@@ -70,8 +70,9 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}footer a{padding:8px 0}
 <main>
 <section class="band"><div class="in"><h2 data-en="Three lands, three bosses">Ba vùng đất, ba con trùm</h2>
 <p class="lead" data-en="The moon grows fuller every night, and more ghosts come for the village. Last fifteen nights to win.">Mỗi đêm trăng tròn thêm một chút, ma quỷ kéo về làng cũng đông hơn. Trụ qua đủ mười lăm đêm là thắng.</p><div class="lands" id="lands"></div></div></section>
-<section class="band deep"><div class="in"><h2 data-en="Three villagers and one dog">Ba người giữ làng và một con chó</h2>
-<p class="lead" data-en="Each hero moves and fights differently. Mực follows whoever you pick.">Mỗi người một cách đánh. Chọn ai thì chó Mực cũng đi theo.</p><div class="team" id="team"></div></div></section>
+<section class="band deep"><div class="in"><h2 data-en="Five villagers, five ways to fight">Năm người giữ làng, năm cách đánh</h2>
+<p class="lead" data-en="Three are ready from the start, two join later.">Ba người có sẵn, hai người mở thêm khi chơi.</p><div class="team" id="team"></div>
+<h2 class="sub2" data-en="Six companions, six ways to help">Sáu con vật đi theo, mỗi con một việc</h2><p class="lead" data-en="Take one along each run. Mực and Mướp are ready from the start; the rest are unlocked with snail shells.">Mỗi ván mang theo một con. Mực và Mướp có sẵn, các con khác mở bằng vỏ ốc.</p><div class="team pets" id="pets"></div></div></section>
 <section class="band cream"><div class="in"><h2 data-en="Fuse guns out of household things">Ghép súng từ đồ trong nhà</h2>
 <p class="lead" data-en="Six basic guns, five fused ones. Upgrade a gun, find its ingredient, then fuse it at the market stall.">Sáu khẩu gốc, năm khẩu ghép. Nâng cấp súng, tìm đủ nguyên liệu rồi ghép ở sạp hàng.</p><div class="guns" id="guns"></div></div></section>
 <section class="band"><div class="in"><h2 data-en="How to play">Cách chơi</h2><div class="how">

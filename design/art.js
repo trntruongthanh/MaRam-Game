@@ -121,6 +121,46 @@ const ART = (() => {
       if (id === 'muc_non') b.poly([[11, 2 + y], [20, 11 + y], [17, 13 + y], [4, 13 + y], [1, 11 + y]], (u, v) => v > 10 + y ? C.straw[0] : u > 13 ? C.straw[0] : u < 9 ? C.straw[2] : C.straw[1]);
       if (id === 'muc_choang') { b.poly([[12, 20], [25, 19], [32, 27 + y], [28, 29], [14, 26]], (u, v) => (u + v) % 9 === 0 ? C.red[2] : u > 25 ? C.red[0] : C.red[1]); b.r(8, 24, 8, 3, C.red[2]); }
     }
+    // the other companions face left too
+    if (id === 'meo') {
+      const fur = ['#a8602c', '#e0964a', '#ffc27a'], o = a ? 1 : 0;
+      b.line(27, 26, 31, 20 + y, fur[1], 3); b.line(31, 20 + y, 28, 13 + y, fur[1], 3); b.r(27, 12 + y, 3, 3, C.wood[0]); b.r(30, 18 + y, 2, 2, C.wood[0]);
+      b.box(11, 29 - o, 3, 6, fur); b.box(16, 29 + o - 1, 3, 6, fur); b.box(21, 29 - o, 3, 6, fur); b.box(25, 29 + o - 1, 3, 6, fur);
+      b.ball(20, 27, 8.5, 5, fur); for (const x of [16, 20, 24]) b.r(x, 22, 2, 5, C.wood[1]);
+      b.poly([[4, 17 + y], [4, 9 + y], [10, 14 + y]], fur[1]); b.poly([[12, 14 + y], [18, 9 + y], [18, 17 + y]], fur[0]); b.r(5, 12 + y, 2, 3, C.pink[2]); b.r(15, 12 + y, 2, 3, C.pink[1]);
+      b.ball(11, 20 + y, 8, 6.5, fur); b.r(8, 14 + y, 1, 3, C.wood[1]); b.r(11, 14 + y, 1, 4, C.wood[1]); b.r(14, 14 + y, 1, 3, C.wood[1]);
+      b.ball(9, 23 + y, 4.5, 2.6, C.cream); b.r(8, 21 + y, 2, 1, C.pink[1]); b.r(5, 18 + y, 3, 3, C.lime[2]); b.r(12, 18 + y, 3, 3, C.lime[2]); b.r(6, 18 + y, 1, 3, OUT); b.r(13, 18 + y, 1, 3, OUT);
+    }
+    if (id === 'ga') {
+      b.line(17, 30, 17 - a, 35, C.gold[1], 2); b.line(22, 30, 22 - z, 35, C.gold[1], 2); b.r(14 - a, 34, 4, 1, C.gold[1]); b.r(19 - z, 34, 4, 1, C.gold[1]);
+      b.poly([[21, 24], [25, 10 + y], [32, 11 + y], [33, 19 + y], [27, 28]], (u, v) => (u + v) % 6 < 2 ? C.teal[2] : u > 28 ? C.ink[1] : C.teal[0]);
+      b.ball(18, 25, 8.5, 6.5, C.red); b.ball(20, 25, 5, 3.5, C.clay); b.r(17, 26, 6, 1, C.clay[0]);
+      b.poly([[7, 14 + y], [13, 12 + y], [19, 22], [15, 28], [9, 25]], (u, v) => (u + v) % 5 === 0 ? C.gold[0] : u < 11 ? C.gold[2] : C.gold[1]);
+      b.ball(10, 13 + y, 4.5, 4.5, C.gold); b.r(6, 7 + y, 2, 4, C.red[1]); b.r(9, 5 + y, 2, 5, C.red[2]); b.r(12, 7 + y, 2, 4, C.red[1]);
+      b.poly([[6, 12 + y], [1, 15 + y], [6, 16 + y]], C.brass[2]); b.r(6, 17 + y, 3, 4, C.red[1]); b.r(8, 12 + y, 2, 2, OUT); b.p(8, 12 + y, '#fff');
+    }
+    if (id === 'co') {
+      const down = f % 2; b.line(26, 23, 33, 27, C.gold[0], 1); b.line(26, 25, 32, 30, C.gold[0], 1);
+      if (!down) b.poly([[15, 21], [19, 5], [28, 2], [26, 21]], (u, v) => v < 8 ? C.ink[1] : u > 23 ? C.cream[0] : C.cream[2]);
+      b.ball(20, 22, 8.5, 4.5, C.cream); b.poly([[26, 20], [32, 21], [26, 25]], C.cream[0]);
+      b.line(13, 21, 9, 18, C.cream[2], 3); b.line(9, 18, 10, 13, C.cream[2], 3); b.ball(9, 11, 3.8, 3.2, C.cream); b.line(11, 9, 15, 11, C.ink[1], 1);
+      b.line(5, 12, 0, 14, C.gold[1], 2); b.r(7, 10, 2, 2, OUT);
+      if (down) b.poly([[15, 21], [26, 20], [29, 32], [21, 35]], (u, v) => v > 29 ? C.ink[1] : u > 23 ? C.cream[0] : C.cream[2]);
+    }
+    if (id === 'rua') {
+      b.box(12, 30 - (a ? 1 : 0), 5, 5, C.lime); b.box(23, 30 - (z ? 1 : 0), 5, 5, C.lime); b.r(30, 28, 3, 2, C.lime[1]);
+      b.ball(7, 24 + y, 5, 4.5, C.lime); b.r(9, 27, 5, 3, C.lime[0]); b.r(5, 22 + y, 2, 3, OUT); b.p(5, 22 + y, '#fff'); b.r(3, 26 + y, 3, 1, C.lime[0]);
+      b.poly([[10, 31], [11, 23], [15, 17], [21, 15], [27, 18], [30, 24], [31, 31]], (u, v) => u + v < 38 ? C.gold[2] : u > 26 ? C.gold[0] : C.gold[1]);
+      b.line(17, 17, 15, 24, C.gold[0]); b.line(25, 17, 26, 24, C.gold[0]); b.line(12, 24, 30, 24, C.gold[0]); b.line(20, 24, 20, 30, C.gold[0]); b.r(10, 30, 22, 2, C.brass[0]); b.r(19, 19, 3, 3, C.red[1]);
+    }
+    if (id === 'tho') {
+      const up2 = f % 4 === 1 ? 3 : f % 4 === 3 ? 1 : 0, w = ['#b9c7d6', '#eef4f7', '#ffffff'], q = -up2;
+      b.ball(29, 27 + q, 3, 3, w); b.box(20, 31 + q, 8, 4, w); b.box(10, 31 + q, 4, 4, w);
+      b.ball(20, 27 + q, 8.5, 6, w); b.ball(23, 28 + q, 4.5, 4, w);
+      b.poly([[7, 14 + q], [6, 2 + q], [10, 2 + q], [12, 14 + q]], w[1]); b.r(8, 5 + q, 1, 8, C.pink[2]); b.poly([[13, 14 + q], [15, 3 + q], [19, 4 + q], [17, 15 + q]], w[0]); b.r(16, 6 + q, 1, 7, C.pink[1]);
+      b.ball(11, 19 + q, 7, 6, w); b.r(7, 18 + q, 2, 3, C.red[0]); b.p(7, 18 + q, '#fff'); b.r(13, 18 + q, 2, 3, C.red[0]); b.p(13, 18 + q, '#fff'); b.r(9, 22 + q, 2, 1, C.pink[1]);
+      b.r(9, 25 + q, 9, 2, C.teal[1]); b.box(11, 26 + q, 4, 4, C.ghost);
+    }
   }));
 
   // ---------- villagers to rescue (34 x 38) ----------

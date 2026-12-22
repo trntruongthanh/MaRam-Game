@@ -12,8 +12,9 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 ## Trong game có gì
 
 - **15 đêm, 3 vùng đất:** Sân Đình (đêm 1–5), Chợ Nổi (6–10), Rừng Tràm (11–15).
-- **5 nhân vật:** Tí, Mận, Bác Tư, và mở thêm Chú thợ rèn, Bà bán nước. Chó Mực đi theo nhặt xu.
-- **10 lá bùa lạ** đổi hẳn lối chơi: quái nổ dây chuyền, dấu chân lửa, sét đánh, Mực cắn quái...
+- **5 nhân vật:** Tí, Mận, Bác Tư, và mở thêm Chú thợ rèn, Bà bán nước.
+- **6 con vật đi theo, mỗi con một việc:** chó Mực nhặt xu, mèo Mướp cào quái, Gà Trống gáy đuổi ma, Cò Trắng lấy vật phẩm ở xa, Rùa Vàng đỡ đòn, Thỏ Ngọc hồi máu.
+- **10 lá bùa lạ** đổi hẳn lối chơi: quái nổ dây chuyền, dấu chân lửa, sét đánh, thú nổi giận...
 - **Vỏ ốc và Kho làng:** thua vẫn giữ được, dùng để mạnh lên và mở đồ mới cho ván sau.
 - **Chuỗi hạ quái:** hạ liên tiếp để nhận thưởng.
 - **11 khẩu súng chế từ đồ dân gian:** ống thụt, súng bắp, súng ớt, nỏ thần, đèn ông sao, ống lói và 5 khẩu ghép.
@@ -60,7 +61,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 
 ## English
 
-**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns, villagers to rescue, and nights of fog, rain and blood moon. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
+**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns, six companions with their own talents, villagers to rescue, and nights of fog, rain and blood moon. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
 
 ## Tác giả
 
