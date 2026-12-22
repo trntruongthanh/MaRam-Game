@@ -1,0 +1,48 @@
+// Home page: the moving poster, and the lists drawn from the game's own art.
+{
+  const $ = id => document.getElementById(id), A = ART; let lang = 'vi';
+  try { if (localStorage.getItem('lang') === 'en') lang = 'en'; } catch (e) {}
+  const L = p => p[lang === 'en' ? 1 : 0];
+  const LANDS = [
+    ['dinh', 'babi', ['Sân Đình', 'Village Hall'], ['Đêm 1 đến 5', 'Nights 1 to 5'], ['Sân gạch rộng giữa làng, nhiều chum và thùng để đập lấy tiền.', 'A wide brick yard at the heart of the village, full of jars to break for coins.'], ['Ông Ba Bị ném những cái bị đầy ma trơi.', 'The Sack Man throws sacks full of ghost flames.']],
+    ['cho', 'moc', ['Chợ Nổi', 'Floating Market'], ['Đêm 6 đến 10', 'Nights 6 to 10'], ['Sàn gỗ nối nhau bằng cầu hẹp. Rơi xuống nước là mất máu, dưới đó còn có ma da.', 'Decks joined by narrow bridges. Falling in costs health, and water ghosts are waiting.'], ['Mộc Tinh cho rễ đâm lên dưới chân bạn.', 'The Tree Demon sends roots up under your feet.']],
+    ['tram', 'chan', ['Rừng Tràm', 'Cajuput Forest'], ['Đêm 11 đến 15', 'Nights 11 to 15'], ['Những cù lao giữa bèo xanh. Cứ một lúc sương lại dâng, chỉ còn thấy quanh lồng đèn.', 'Islands in green duckweed. Now and then fog rises and only the lanterns stay clear.'], ['Chằn Tinh vung rìu, dậm đất, húc đổ cả cây.', 'The Ogre King swings an axe, stomps, and knocks down trees.']]
+  ];
+  const TEAM = [
+    ['ti', 'bap', ['Tí', 'Tí'], ['Chăn trâu, nhanh nhẹn. Lộn nhào để né đòn. Dễ chơi nhất.', 'A nimble buffalo herder. Rolls through attacks. Easiest to play.']],
+    ['man', 'no', ['Mận', 'Mận'], ['Lái ghe chợ nổi. Chạy nhanh, quất khăn hất văng quái.', 'A floating market pilot. Fast, and whips monsters away with a scarf.']],
+    ['tu', 'loi', ['Bác Tư', 'Uncle Tư'], ['Trưởng xóm lì đòn. Gõ mõ làm cả bầy choáng váng.', 'The sturdy hamlet chief. A knock on the gong stuns the whole crowd.']],
+    ['muc', null, ['Mực', 'Mực'], ['Nhặt xu giúp bạn và không bao giờ bị thương.', 'Fetches coins for you and never gets hurt.']]
+  ];
+  const GUNS = [
+    ['bap', 'gun', 'ot', 'bap2', ['Bỏng ngô cay', 'Spicy popcorn'], ['Bắn liên thanh, trúng là cháy.', 'Rapid fire that sets monsters alight.']],
+    ['no', 'item', 'bua', 'no2', ['Nỏ ba mũi', 'Triple crossbow'], ['Ba mũi tên một lần, xuyên cả hàng.', 'Three bolts at once, straight through a line.']],
+    ['loi', 'item', 'no', 'loi2', ['Ống lói kép', 'Double cannon'], ['Nổ xong lại bung thêm bốn quả con.', 'Each blast scatters four more.']],
+    ['ong', 'item', 'mam', 'ong2', ['Ống thụt nảy', 'Ricochet gun'], ['Đạn nảy từ con này sang con khác.', 'Shots bounce from one monster to the next.']],
+    ['sao', 'item', 'nhang', 'sao2', ['Đèn kéo quân', 'Parade lantern'], ['Tia sáng nối sáu con, làm chậm cả bầy.', 'A beam that links six monsters and slows them.']]
+  ];
+  const KEYS = [[['Di chuyển', 'Move'], ['WASD, hoặc kéo ngón trái', 'WASD, or drag the left thumb']], [['Ngắm và bắn', 'Aim and shoot'], ['Chuột, hoặc kéo ngón phải', 'Mouse, or drag the right thumb']], [['Kỹ năng', 'Skill'], ['Space, hoặc nút kỹ năng', 'Space, or the skill button']], [['Ném bom', 'Throw a bomb'], ['Q, hoặc nút Bom', 'Q, or the Bomb button']], [['Đổi súng', 'Swap guns'], ['1 và 2, hoặc nút Đổi súng', '1 and 2, or the Swap button']]];
+  const TIPS = [[['Mũi tên xanh', 'Green arrow'], ['Có người cần cứu, chạy tới ngay', 'Someone needs rescue, get there fast']], [['Chum và thùng', 'Jars and crates'], ['Đập ra tiền, máu và vật phẩm', 'Break them for coins, health and items']], [['Trống đình', 'Hall drum'], ['Chạm vào để đẩy lùi quái, mỗi đêm một lần', 'Touch it to push monsters back, once a night']], [['Sạp hàng', 'Market stall'], ['Mở sau mỗi đêm để mua, nâng và ghép súng', 'Opens after each night to buy, upgrade and fuse guns']], [['Lưu ván', 'Saving'], ['Tự lưu trên máy bạn vào đầu mỗi đêm', 'Saved on your device at the start of every night']]];
+  const pic = (a, c = '') => `<canvas class="${c}" data-a="${a}"></canvas>`;
+  function fill(id, html) { $(id).innerHTML = html; $(id).querySelectorAll('canvas').forEach(c => { const [t, ...a] = c.dataset.a.split(' '), s = A[t](...a); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); }); }
+  function render() {
+    document.documentElement.lang = lang; document.title = L(['Ma Rằm - Giữ làng mười lăm đêm trăng', 'Ma Rằm - Ghosts of the full moon']);
+    document.querySelectorAll('[data-en]').forEach(e => { e.dataset.vi ??= e.textContent; e.textContent = e.dataset[lang]; });
+    for (const i of ['vi', 'en']) $(i).setAttribute('aria-pressed', i === lang);
+    fill('lands', LANDS.map(([m, b, n, when, d, k]) => `<article><div class="shot">${pic('map ' + m)}${pic('foe ' + b, 'boss')}</div><div><h3>${L(n)}</h3><p class="pink">${L(when)}</p><p>${L(d)}</p><p>${L(k)}</p></div></article>`).join(''));
+    fill('team', TEAM.map(([h, g, n, d]) => `<article><div class="stand">${pic(g ? `armed ${h} ${g}` : 'hero ' + h)}</div><h3>${L(n)}</h3><p>${L(d)}</p></article>`).join(''));
+    fill('guns', GUNS.map(([a, t, i, to, n, d]) => `<article><div class="mix">${pic('gun ' + a)}+${pic(t + ' ' + i)}=</div>${pic('gun ' + to, 'big')}<h3>${L(n)}</h3><p>${L(d)}</p></article>`).join('') + `<article class="more"><div>${['banhmi', 'caphe', 'dua', 'toi', 'choi', 'keo', 'tim', 'vang'].map(i => pic('item ' + i)).join('')}</div><h3>${L(['Còn nhiều đồ nữa', 'And plenty more'])}</h3><p><a href="design/index.html">${L(['Xem đủ súng, quái và vật phẩm', 'See every gun, monster and item'])}</a></p></article>`);
+    for (const [id, list] of [['pc', KEYS], ['tips', TIPS]]) $(id).innerHTML = list.map(([a, b]) => `<dt>${L(a)}</dt><dd>${L(b)}</dd>`).join('');
+  }
+  for (const i of ['vi', 'en']) $(i).onclick = () => { lang = i; try { localStorage.setItem('lang', i); } catch (e) {} render(); };
+  render();
+
+  const cv = $('poster'), g = cv.getContext('2d'), top = $('top'), title = document.querySelector('.title'); let W, H, moon, t = 0;
+  function size() {
+    const w = top.clientWidth, h = top.clientHeight, S = Math.max(2, Math.round(Math.min(w / 330, h / 200) * 2) / 2) * (w < 600 ? 1.12 : 1), r = Math.min(h * .33, w * .43), y = Math.max(r + 66, h * .42);
+    W = Math.ceil(w / S); H = Math.ceil(h / S); cv.width = W; cv.height = H; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px'; g.imageSmoothingEnabled = false; moon = [w / 2 / S, y / S, r / S];
+    title.style.setProperty('--r', r + 'px'); title.style.top = y + 'px';
+  }
+  const draw = () => A.poster(g, W, H, t, moon); size(); draw(); addEventListener('resize', () => { size(); draw(); });
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => { if (!document.hidden && scrollY < top.clientHeight) { t++; draw(); } }, 130);
+}

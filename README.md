@@ -32,7 +32,7 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 
 ## Chạy trên máy
 
-Tải mã nguồn về rồi mở `index.html` bằng trình duyệt. Không cần cài đặt gì thêm.
+Tải mã nguồn về rồi mở `index.html` bằng trình duyệt và bấm **Chơi ngay**. Không cần cài đặt gì thêm.
 
 ```bash
 git clone https://github.com/trntruongthanh/MaRam-Game.git
@@ -44,16 +44,17 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 
 | Tệp | Nội dung |
 |---|---|
-| `index.html` | Trang game và giao diện |
-| `game.js` | Luật chơi, map, quái, trùm, sạp hàng |
-| `audio.js` | Nhạc nền và hiệu ứng, tổng hợp bằng Web Audio |
+| `index.html`, `site.js` | Trang chủ của website |
+| `play/index.html` | Trang game và giao diện |
+| `play/game.js` | Luật chơi, map, quái, trùm, sạp hàng |
+| `play/audio.js` | Nhạc nền và hiệu ứng, tổng hợp bằng Web Audio |
 | `design/art.js` | Toàn bộ pixel art |
 | `design/index.html` | Trang thiết kế: nhân vật, súng, quái, map, vật phẩm |
-| `tools/avatar.js` | Xuất avatar ra PNG: `node tools/avatar.js` |
+| `tools/avatar.js` | Xuất avatar và ảnh chia sẻ ra PNG: `node tools/avatar.js` |
 
 ## English
 
-**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns, villagers to rescue, and nights of fog, rain and blood moon. Open `index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
+**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns, villagers to rescue, and nights of fog, rain and blood moon. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
 
 ## Tác giả
 

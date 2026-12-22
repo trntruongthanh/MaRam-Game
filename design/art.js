@@ -434,5 +434,23 @@ const ART = (() => {
     b.poly([[32, 12], [55, 33], [50, 37], [14, 37], [9, 33]], (x, y) => { const k = (x - 32) / Math.max(1, y - 11); return y > 33 ? C.straw[0] : (y - 9) % 6 === 5 ? C.straw[0] : k > .5 ? C.straw[0] : k < -.3 ? C.straw[2] : C.straw[1]; });
     b.r(15, 36, 35, 1, '#8c5a2f');
   }, false));
-  return { avatar, hero, npc, gun, foe, item, prop, map, drawMap, armed, moon, num, glow, put, canvas, brush, C, W, H, OUT };
+  // poster for the website and the share picture: moon, village and a crowd of ghosts; moon = [x, y, radius]
+  function poster(g, W, H, t, moonAt) {
+    const b = brush(g), floor = H - Math.round(Math.min(34, H * .16)), [mx, my, mr] = moonAt, sky = ['#081d26', '#0c2630', '#10303b', '#143b47', '#1a4854', '#205560'];
+    for (let i = 0; i < 6; i++) b.r(0, Math.floor(H * i / 6), W, Math.ceil(H / 6) + 1, sky[i]);
+    const q = rng(21); for (let i = 0; i < W * H / 900; i++) { const x = q() * W, y = q() * floor * .8; if ((i + t) % 23) b.p(x, y, i % 4 ? '#6f9a9b' : '#fff1c9'); }
+    b.e(mx, my, mr + 7, mr + 7, '#1f5560'); b.e(mx, my, mr + 3, mr + 3, '#4b7a78'); b.ball(mx, my, mr, mr, ['#fbeec4', '#fff6da', '#fffdf4']);
+    for (const [u, v, k] of [[-.62, -.42, .13], [.6, -.5, .1], [.7, .22, .14], [-.72, .3, .09], [-.2, -.84, .07]]) b.e(mx + u * mr, my + v * mr, k * mr, k * mr * .8, '#f3e2ae');
+    const set = (c, x, y, flip) => { g.save?.(); if (flip && g.scale) { g.translate(Math.round(x), 0); g.scale(-1, 1); g.translate(-Math.round(x), 0); } g.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height)); g.restore?.(); };
+    // village far behind
+    for (const [p, u] of W > 260 ? [['tre', .02], ['choi', .1], ['da', .19], ['chuoi', .3], ['tram', .69], ['choi', .79], ['tre', .9], ['tram', .97]] : [['tre', .05], ['chuoi', .27], ['tram', .82], ['tre', .98]]) set(prop(p), u * W, floor + 3);
+    b.r(0, floor, W, H - floor, '#2f7d5c'); b.r(0, floor, W, 1, '#6bb072'); const k = rng(7); for (let i = 0; i < W / 2; i++) b.r(k() * W, floor + 2 + k() * (H - floor), 3, 1, i % 2 ? '#357a5a' : '#4e9a69');
+    b.r(0, floor + 9, W, H, '#c98863'); for (let y = floor + 9; y < H; y += 6) { b.r(0, y, W, 1, '#a0674f'); for (let x = (y % 12 ? 0 : 6) - 6; x < W; x += 12) b.r(x, y, 1, 6, '#a0674f'); }
+    const bob = (i, a = 3) => Math.round(Math.sin(t * .35 + i * 1.7) * a), c = W / 2, y0 = floor + 17, wide = W > 260;
+    if (wide) { set(foe('babi', t >> 2), c - W * .33, y0 + 1); set(foe('chan', t >> 2), c + W * .335, y0 + 1); set(foe('nhin', t >> 2), c - W * .19, y0 + 3); set(foe('chum', t >> 2), c + W * .2, y0 + 4); set(foe('coc', t >> 2), c - W * .45, y0 + 9); set(foe('da', t >> 2), c + W * .46, y0 + 6); }
+    else { set(foe('nhin', t >> 2), c - W * .39, y0 + 2); set(foe('chum', t >> 2), c + W * .4, y0 + 3); }
+    [[-.46, .34], [.45, .28], [-.36, .6], [.38, .56], [-.27, .16], [.28, .12]].slice(0, wide ? 6 : 4).forEach(([u, v], i) => set(foe('troi', (t >> 1) + i), c + u * W, floor * (wide ? v : v * .5 + .62) + 20 + bob(i), u > 0));
+    set(armed('man', 'no', t >> 2 & 1), c - 37, y0 + 5, true); set(armed('tu', 'loi', t >> 2 & 1), c + 47, y0 + 5); set(armed('ti', 'bap2', t >> 2 & 1), c + 12, y0 + 9); set(hero('muc', t >> 2 & 1), c - 74, y0 + 11);
+  }
+  return { avatar, poster, hero, npc, gun, foe, item, prop, map, drawMap, armed, moon, num, glow, put, canvas, brush, C, W, H, OUT };
 })();

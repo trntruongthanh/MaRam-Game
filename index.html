@@ -1,52 +1,82 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<title>Ma Rằm</title>
+<title>Ma Rằm - Giữ làng mười lăm đêm trăng</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Game bắn súng pixel art chơi miễn phí trên trình duyệt. Giữ làng qua 15 đêm trăng trước ma trơi, ma da, Ông Ba Bị, Mộc Tinh và Chằn Tinh.">
+<meta name="author" content="Thanh Tran">
+<meta name="theme-color" content="#0c2630">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ma Rằm">
+<meta property="og:description" content="Giữ làng mười lăm đêm trăng. Chơi miễn phí ngay trên trình duyệt.">
+<meta property="og:image" content="brand/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="632">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="brand/avatar-64.png">
-<meta name="claude:search" content="Playable top-down pixel art survival shooter set in a Vietnamese village, floating market and swamp forest at night. The player picks a hero and one of three difficulty levels, walks with WASD or touch sticks with a camera that follows, shoots folk-tale monsters over fifteen nights with three bosses, breaks jars, and picks up hearts, coins and power-ups to spend between nights. Each night one villager must be rescued, some nights bring a blood moon, fog or rain, and guns can be fused into stronger ones. Folk-style music and sound. Moonlit teal and cream pixel look, in Vietnamese and English. Also known as an arena shooter, wave survival game or roguelite.">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="apple-touch-icon" href="brand/avatar-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--night:#12343f;--deep:#0c2630;--moon:#fff1c9;--pink:#ff86a3;--ink:#10212b}
+:root{color-scheme:dark;--night:#12343f;--deep:#0c2630;--moon:#fff1c9;--pink:#ff86a3;--ink:#10212b;--soft:#b9d6d2}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--moon);font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;overscroll-behavior:none}
-canvas{image-rendering:pixelated;display:block}
-#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
-h1,h2,h3{font-family:Bungee,'Be Vietnam Pro',sans-serif;font-weight:400;line-height:1.2;margin:0}
-h1{font-size:clamp(30px,6vw,50px);padding-top:.15em}h2{font-size:clamp(24px,4vw,34px)}h3{font-size:17px}p{margin:0}
-button{font:600 16px 'Be Vietnam Pro',system-ui,sans-serif;color:var(--moon);background:var(--night);border:2px solid transparent;min-height:44px;padding:8px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-button[aria-pressed=true]{border-color:var(--pink);background:#1d4c59}
-button:disabled{opacity:.45;cursor:default}
-.go{background:var(--pink);color:var(--ink);font-size:18px;padding:10px 28px}
-.panel{position:fixed;inset:0;overflow:auto;background:rgba(8,26,34,.92);display:grid;padding:20px 16px;z-index:3}
-.panel[hidden]{display:none}.panel>div{margin:auto;width:min(860px,100%);display:flex;flex-direction:column;gap:16px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.lang{display:flex;gap:0;border:2px solid var(--moon)}.lang button{background:none;border:0}.lang button[aria-pressed=true]{background:var(--moon);color:var(--ink)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.cards button{display:grid;gap:4px;text-align:left;align-content:start;padding:14px;font-weight:400;font-size:14px;line-height:1.4}
-.cards canvas{height:84px;width:auto}.cards.small canvas{height:44px;max-width:100%}
-.cost{color:var(--pink);font-weight:700;font-size:15px}
-.brand{display:flex;gap:18px;align-items:center}.brand canvas{width:clamp(76px,11vw,112px);height:auto;border:3px solid var(--moon)}.brand p{font-weight:600}.sound{display:flex;flex-wrap:wrap;gap:8px 28px;font-weight:600;font-size:15px}.sound label{display:flex;align-items:center;gap:10px;min-height:44px}.sound input{width:150px;height:30px;accent-color:var(--pink)}.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fuse{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .mix{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cards .mix canvas{height:38px;width:auto}.need{color:#b9d6d2}.folk{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;line-height:1.35}.folk div{display:flex;gap:8px;align-items:center}.folk canvas{height:48px}.stick{background:var(--deep);padding:8px 0 20px;margin-bottom:-20px}.mood{flex:1 1 200px;font-size:15px}
-#keys{font-size:14px;color:#b9d6d2}
-#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);padding:6px 14px;font-weight:600;text-align:center;max-width:92vw;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
-#toast.on{opacity:1}
-#pads button{position:fixed;width:62px;height:62px;padding:0;background:rgba(16,33,43,.75);border:2px solid var(--moon);font-size:13px;z-index:2;touch-action:none}
-#bSkill{right:16px;bottom:210px}#bBomb{right:90px;bottom:210px}#bSwap{right:164px;bottom:210px}
-.touch #toast{bottom:auto;top:200px}
-#pads{display:none}.touch #pads.on{display:block}
-#pause{position:fixed;left:8px;bottom:8px;z-index:2;background:rgba(16,33,43,.7);font-size:14px}
-#pause[hidden],#rest[hidden]{display:none}
-#rest{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:2;background:var(--pink);color:var(--ink)}
-.stall{grid-template-columns:repeat(4,minmax(0,1fr))}.stick{position:sticky;bottom:-20px;z-index:1}
-@media(max-width:640px){#rest{top:150px}.cards.fuse button{grid-template-columns:minmax(0,1fr)}.cards.fuse .mix canvas{grid-row:auto;height:34px;width:auto}.cards,.cards.fuse{grid-template-columns:minmax(0,1fr)}.cards button{grid-template-columns:96px minmax(0,1fr);column-gap:12px}.cards button canvas{grid-row:1/9;height:64px;width:84px;object-fit:contain;align-self:center}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+body{margin:0;background:var(--night);color:var(--moon);font:17px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bungee,'Be Vietnam Pro',sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:clamp(27px,3.8vw,42px)}h3{font-size:21px}p{margin:0;max-width:62ch}
+a{color:inherit;text-underline-offset:5px}
+canvas{display:block;image-rendering:pixelated;max-width:100%}
+a:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.poster{position:relative;height:min(100svh,900px);min-height:560px;overflow:hidden;background:#0c2630}
+#poster{position:absolute;inset:0;max-width:none}
+.bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:16px max(4vw,16px);z-index:2}
+.lang{display:flex;border:2px solid var(--moon);background:rgba(12,38,48,.7)}
+.lang button{min-width:50px;min-height:44px;border:0;background:none;color:var(--moon);font:700 15px 'Be Vietnam Pro',sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--moon);color:var(--ink)}
+.title{position:absolute;left:50%;transform:translate(-50%,-50%);width:calc(var(--r)*1.75);text-align:center;color:var(--ink);z-index:1}
+h1{font-size:calc(var(--r)*.46);line-height:1.36}
+.title p{margin:0 auto calc(var(--r)*.07);font-weight:700;font-size:clamp(14px,calc(var(--r)*.077),21px);max-width:18em;line-height:1.35}
+.go{display:inline-block;background:#d8434f;color:#fff;font-family:Bungee,'Be Vietnam Pro',sans-serif;text-decoration:none;font-size:clamp(18px,calc(var(--r)*.115),28px);padding:.5em 1.15em;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);line-height:1.3}
+.go:hover{background:#e95560}.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.band{padding:clamp(44px,6vw,84px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.lead{margin:12px 0 32px;color:var(--soft)}
+.deep{background:var(--deep)}.cream{background:var(--moon);color:var(--ink)}.cream .lead{color:#4b4a3c}
+.lands{display:grid;gap:clamp(36px,5vw,64px)}
+.lands article{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px clamp(20px,4vw,52px);align-items:center}
+.lands article:nth-child(2){grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}.lands article:nth-child(2) .shot{order:2}
+.shot{position:relative;padding-bottom:26px}.shot canvas:first-child{width:100%;height:auto}
+.shot .boss{position:absolute;right:4%;bottom:0;width:32%;height:auto}
+.lands article:nth-child(2) .boss{right:auto;left:4%}
+.lands p{margin-top:10px}.pink{color:var(--pink);font-weight:700}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}
+.stand{background:#2f7d5c;border-bottom:16px solid #c98863;height:176px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:14px}.stand canvas{height:148px;max-width:none}
+.guns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 36px}
+.mix{display:flex;align-items:center;gap:9px;font-weight:700}.mix canvas{height:36px;width:auto}
+.guns .big{width:230px;margin:12px 0 10px}
+.more{display:grid;align-content:end;gap:12px}.more div{display:flex;flex-wrap:wrap;gap:8px}.more canvas{width:48px}.more a{font-weight:700}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,6vw,80px)}
+dl{margin:18px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0}
+dt,dd{margin:0;padding:11px 0;border-top:1px solid #2d5a66}dt{color:var(--soft)}dd{font-weight:600}
+.last{background:#ff9bb3;color:var(--ink);text-align:center}.last .in{display:grid;justify-items:center;gap:20px}.last img{width:132px;image-rendering:pixelated;border:4px solid var(--ink)}.last .go{font-size:24px}
+footer{background:var(--deep);padding:26px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;font-size:15px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}footer a{padding:8px 0}
+@media(max-width:900px){.team,.guns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.lands article,.lands article:nth-child(2),.how,.guns{grid-template-columns:minmax(0,1fr)}.lands article:nth-child(2) .shot{order:0}.stand{height:140px}.stand canvas{height:112px}}
 </style></head><body>
-<canvas id="view" tabindex="0" aria-label="Ma Rằm"></canvas>
-<div id="toast" role="status"></div>
-<div id="pads"><button id="bSwap"></button><button id="bBomb"></button><button id="bSkill"></button></div>
-<button id="pause" hidden></button><button id="rest" hidden></button>
-<div class="panel" id="panel"><div id="box"><h1>Ma Rằm</h1></div></div>
+<header class="poster" id="top">
+<canvas id="poster" role="img" aria-label="Ba người giữ làng đứng dưới trăng rằm, quanh họ là ma trơi, Ông Ba Bị và Chằn Tinh"></canvas>
+<div class="bar"><span></span><div class="lang" role="group" aria-label="Tiếng Việt / English"><button id="vi">VN</button><button id="en">EN</button></div></div>
+<div class="title"><h1>Ma Rằm</h1><p data-en="Ghosts of the full moon">Giữ làng mười lăm đêm trăng</p><a class="go" href="play/index.html" data-en="Play now">Chơi ngay</a></div>
+</header>
+<main>
+<section class="band"><div class="in"><h2 data-en="Three lands, three bosses">Ba vùng đất, ba con trùm</h2>
+<p class="lead" data-en="The moon grows fuller every night, and more ghosts come for the village. Last fifteen nights to win.">Mỗi đêm trăng tròn thêm một chút, ma quỷ kéo về làng cũng đông hơn. Trụ qua đủ mười lăm đêm là thắng.</p><div class="lands" id="lands"></div></div></section>
+<section class="band deep"><div class="in"><h2 data-en="Three villagers and one dog">Ba người giữ làng và một con chó</h2>
+<p class="lead" data-en="Each hero moves and fights differently. Mực follows whoever you pick.">Mỗi người một cách đánh. Chọn ai thì chó Mực cũng đi theo.</p><div class="team" id="team"></div></div></section>
+<section class="band cream"><div class="in"><h2 data-en="Fuse guns out of household things">Ghép súng từ đồ trong nhà</h2>
+<p class="lead" data-en="Six basic guns, five fused ones. Upgrade a gun, find its ingredient, then fuse it at the market stall.">Sáu khẩu gốc, năm khẩu ghép. Nâng cấp súng, tìm đủ nguyên liệu rồi ghép ở sạp hàng.</p><div class="guns" id="guns"></div></div></section>
+<section class="band"><div class="in"><h2 data-en="How to play">Cách chơi</h2><div class="how">
+<div><dl id="pc"></dl></div><div><dl id="tips"></dl></div></div></div></section>
+<section class="band last"><div class="in"><img src="brand/avatar-512.png" alt="Ma Rằm" width="132" height="132"><h2 data-en="The moon is rising">Trăng sắp lên rồi</h2><p data-en="Free, no download and no sign-up.">Miễn phí, không cần tải về, không cần đăng ký.</p><a class="go" href="play/index.html" data-en="Enter the village">Vào làng</a></div></section>
+</main>
+<footer><span><span data-en="Made by">Tác giả:</span> <b>Thanh Tran</b>. © 2026</span><nav><a href="design/index.html" data-en="Design notes">Trang thiết kế</a><a href="https://github.com/trntruongthanh/MaRam-Game" data-en="Source code">Mã nguồn</a></nav></footer>
 <script src="design/art.js"></script>
-<script src="audio.js"></script>
-<script src="game.js"></script>
+<script src="site.js"></script>
 </body></html>

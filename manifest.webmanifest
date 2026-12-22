@@ -1,0 +1,16 @@
+{
+  "name": "Ma Rằm",
+  "short_name": "Ma Rằm",
+  "description": "Giữ làng mười lăm đêm trăng",
+  "lang": "vi",
+  "start_url": "./play/",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#0c2630",
+  "theme_color": "#0c2630",
+  "icons": [
+    { "src": "brand/avatar-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "brand/avatar-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "brand/avatar-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
