@@ -69,7 +69,7 @@ const ART = (() => {
   const eyes = (b, x, y, gap, c = OUT) => { b.r(x, y, 2, 3, c); b.r(x + gap, y, 2, 3, c); b.p(x, y, '#fff'); b.p(x + gap, y, '#fff'); };
 
   // ---------- heroes (34 x 38) ----------
-  const hero = (id, f = 0) => memo('h' + id + f % 4, () => sprite(34, 38, b => {
+  const hero = (id, f = 0) => id === 'ren' || id === 'nuoc' ? npc(id, f, true) : memo('h' + id + f % 4, () => sprite(34, 38, b => {
     const up = [0, 1, 0, 1][f % 4], a = f % 4 === 1 ? 2 : 0, z = f % 4 === 3 ? 2 : 0;
     const legs = (x1, x2, pant, shoe, w = 4) => {
       b.box(x1, 28, w, 5 - a, pant); b.box(x1, 33 - a, w, 3, shoe);
@@ -111,20 +111,22 @@ const ART = (() => {
       b.r(12, 17 + y, 10, 2, C.grey[2]); b.r(10, 18 + y, 3, 2, C.grey[2]); b.r(21, 18 + y, 3, 2, C.grey[2]); b.r(13, 18 + y, 8, 1, '#fff');
       b.ball(17, 6 + y, 9, 4.5, C.clay); b.line(9, 7 + y, 25, 5 + y, C.clay[0]); b.line(10, 9 + y, 25, 8 + y, C.clay[0]);
     }
-    if (id === 'muc') {
+    if (id.startsWith('muc')) {
       const o = a ? 1 : 0;
       b.line(27, 20, 31, 13 + y, C.ink[1], 2);
       b.box(10, 28 - o, 3, 7, C.ink); b.box(15, 28 + o - 1, 3, 7, C.ink); b.box(21, 28 - o, 3, 7, C.ink); b.box(25, 28 + o - 1, 3, 7, C.ink);
       b.ball(19, 25, 9.5, 5.5, C.ink); b.r(8, 25, 7, 2, C.red[1]); b.r(10, 27, 2, 2, C.gold[1]);
       b.ball(10, 19 + y, 7, 6.5, C.ink); b.poly([[5, 14 + y], [4, 10 + y], [10, 12 + y], [9, 15 + y]], C.ink[2]); b.poly([[12, 12 + y], [19, 13 + y], [19, 22 + y], [15, 20 + y]], C.ink[0]);
       b.ball(5, 22 + y, 5, 2.8, C.cream); b.r(3, 20 + y, 2, 2, OUT); eyes(b, 7, 16 + y, 5, '#fff'); b.p(8, 17 + y, OUT); b.p(13, 17 + y, OUT); b.r(6, 24 + y, 2, 2, C.pink[1]);
+      if (id === 'muc_non') b.poly([[11, 2 + y], [20, 11 + y], [17, 13 + y], [4, 13 + y], [1, 11 + y]], (u, v) => v > 10 + y ? C.straw[0] : u > 13 ? C.straw[0] : u < 9 ? C.straw[2] : C.straw[1]);
+      if (id === 'muc_choang') { b.poly([[12, 20], [25, 19], [32, 27 + y], [28, 29], [14, 26]], (u, v) => (u + v) % 9 === 0 ? C.red[2] : u > 25 ? C.red[0] : C.red[1]); b.r(8, 24, 8, 3, C.red[2]); }
     }
   }));
 
   // ---------- villagers to rescue (34 x 38) ----------
-  const npc = (id, f = 0) => memo('n' + id + f % 2, () => sprite(34, 38, b => {
-    const y = f % 2, face = (skin, cy = 14) => { b.ball(17, cy + y, 8, 7, skin); eyes(b, 13, cy + y, 6); };
-    const body = (c, pant, arm) => { b.box(12, 28, 4, 6, pant); b.box(18, 28, 4, 6, pant); b.r(12, 33, 4, 2, C.wood[0]); b.r(18, 33, 4, 2, C.wood[0]); b.box(10, 20 + y, 14, 10, c); b.box(7, 21 + y, 3, 7, c); b.box(24, 21 + y, 3, 7, c); b.r(7, 27 + y, 3, 2, arm); b.r(24, 27 + y, 3, 2, arm); };
+  const npc = (id, f = 0, walk = false) => memo('n' + id + (walk ? 'w' + f % 4 : f % 2), () => sprite(34, 38, b => {
+    const y = f % 2, l1 = walk && f % 4 === 1 ? 2 : 0, l2 = walk && f % 4 === 3 ? 2 : 0, face = (skin, cy = 14) => { b.ball(17, cy + y, 8, 7, skin); eyes(b, 13, cy + y, 6); };
+    const body = (c, pant, arm) => { b.box(12, 28, 4, 6 - l1, pant); b.box(18, 28, 4, 6 - l2, pant); b.r(12, 33 - l1, 4, 2, C.wood[0]); b.r(18, 33 - l2, 4, 2, C.wood[0]); b.box(10, 20 + y, 14, 10, c); b.box(7, 21 + y, 3, 7, c); b.box(24, 21 + y, 3, 7, c); b.r(7, 27 + y, 3, 2, arm); b.r(24, 27 + y, 3, 2, arm); };
     if (id === 'nuoc') { body(C.clay, C.ink, C.skin[1]); b.ball(17, 4 + y, 4, 3.5, C.grey); b.ball(17, 11 + y, 9, 7, C.grey); face(C.skin); b.poly([[9, 13 + y], [17, 7 + y], [25, 13 + y], [25, 10 + y], [17, 4 + y], [9, 10 + y]], C.grey[2]); b.r(15, 18 + y, 4, 1, '#8c3b3b'); b.ball(28, 27 + y, 4, 4, C.lime); b.r(28, 20 + y, 1, 4, C.pink[1]); }
     if (id === 'ren') { body(C.tan, C.ink, C.tan[1]); b.box(12, 20 + y, 10, 13, C.wood); face(C.tan); b.r(9, 9 + y, 16, 3, C.red[1]); b.r(24, 11 + y, 3, 4, C.red[0]); b.r(13, 18 + y, 8, 3, C.ink[1]); b.r(15, 18 + y, 4, 1, C.tan[0]); b.line(28, 29 + y, 28, 17 + y, C.wood[1], 2); b.box(24, 13 + y, 9, 5, C.grey); }
     if (id === 'do') { body(C.ink, C.cream, C.skin[1]); b.box(11, 28 + y, 12, 4, C.ink); face(C.skin); b.ball(17, 8 + y, 9, 4, C.ink); b.r(10, 8 + y, 14, 1, C.ink[2]); b.poly([[12, 18 + y], [22, 18 + y], [17, 28 + y]], C.cream[2]); b.r(14, 18 + y, 6, 1, C.cream[0]); b.box(25, 20 + y, 5, 10, C.cream); b.r(26, 22 + y, 3, 1, C.red[1]); b.r(26, 25 + y, 3, 1, C.red[1]); }
@@ -276,6 +278,7 @@ const ART = (() => {
     if (id === 'choi') { b.line(20, 2, 11, 12, C.bamboo[1], 2); b.poly([[12, 9], [15, 13], [9, 22], [2, 15]], (x, y) => (x - y + 40) % 3 ? C.straw[1] : C.straw[0]); b.line(10, 10, 14, 14, C.red[1], 2); }
     if (id === 'nhang') { for (const [x, k] of [[8, 5], [12, 2], [16, 5]]) { b.line(x, k, 12 + (x - 12) / 2, 15, C.red[1]); b.p(x, k, C.gold[2]); b.p(x, k - 1, C.gold[1]); } b.box(5, 14, 14, 7, C.brass); b.r(4, 13, 16, 2, C.brass[2]); b.r(7, 21, 2, 2, C.brass[0]); b.r(15, 21, 2, 2, C.brass[0]); }
     if (id === 'gio') { b.poly([[3, 11], [21, 11], [18, 22], [6, 22]], (x, y) => (x + y) % 4 < 2 ? C.straw[1] : C.straw[0]); b.line(4, 11, 8, 4, C.wood[1], 2); b.line(8, 4, 16, 4, C.wood[1], 2); b.line(16, 4, 20, 11, C.wood[1], 2); b.ball(8, 10, 2.5, 2.5, C.lime); b.ball(12, 9, 2.5, 2.5, C.red); b.ball(16, 10, 2.5, 2.5, C.gold); }
+    if (id === 'oc') { b.ball(12, 13, 9, 8, C.clay); for (let i = 0; i < 40; i++) { const a = i * .33, q = 1 + i * .17; b.p(12 + Math.cos(a) * q, 13 + Math.sin(a) * q * .9, i % 3 ? C.cream[1] : C.cream[2]); } b.poly([[3, 15], [9, 21], [16, 22], [3, 22]], C.cream[1]); b.r(3, 21, 14, 1, C.cream[0]); }
     if (id === 'tim') { b.ball(8, 9, 5.5, 5.5, C.red); b.ball(16, 9, 5.5, 5.5, C.red); b.poly([[3, 11], [21, 11], [12, 21]], (x, y) => x + y > 27 ? C.red[0] : C.red[1]); b.r(6, 6, 3, 2, '#ffd0c8'); b.r(6, 8, 1, 2, '#ffd0c8'); }
     if (id === 'xau') { b.line(3, 4, 21, 20, C.red[1], 2); for (const [x, y] of [[7, 8], [11, 11], [15, 15], [18, 18]]) { b.ball(x, y, 4, 4, C.gold); b.r(x - 1, y - 1, 2, 2, C.wood[0]); } b.r(1, 2, 3, 3, C.red[2]); }
     if (id === 'vang') { b.ball(12, 15, 9, 7.5, C.clay); b.r(4, 15, 17, 1, C.clay[0]); b.ball(12, 8, 7, 3, C.gold); b.ball(8, 6, 3, 3, C.gold); b.ball(14, 5, 3.4, 3.4, C.gold); b.r(13, 4, 2, 2, '#fff'); }
@@ -399,8 +402,8 @@ const ART = (() => {
     const c = id === 'tu' ? C.tan : C.skin; b.ball(27, 32 + f % 2, 2.5, 2.5, c); b.ball(39, 31 + f % 2, 2.5, 2.5, c);
   }, false));
 
-  const FONT = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111', '001001010100100', '000010111010000', '000000111000000'];
-  const num = (g, s, x, y, k = 2, c = '#fffaea') => { for (const ch of String(s)) { const m = FONT['/+-'.includes(ch) ? 10 + '/+-'.indexOf(ch) : +ch]; for (let i = 0; i < 15; i++) if (m[i] === '1') { g.fillStyle = OUT; g.fillRect(x + (i % 3) * k + 1, y + (i / 3 | 0) * k + 1, k, k); } for (let i = 0; i < 15; i++) if (m[i] === '1') { g.fillStyle = c; g.fillRect(x + (i % 3) * k, y + (i / 3 | 0) * k, k, k); } x += 4 * k; } return x; };
+  const FONT = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111', '001001010100100', '000010111010000', '000000111000000', '000101010101000'];
+  const num = (g, s, x, y, k = 2, c = '#fffaea') => { for (const ch of String(s)) { const m = FONT['/+-x'.includes(ch) ? 10 + '/+-x'.indexOf(ch) : +ch]; for (let i = 0; i < 15; i++) if (m[i] === '1') { g.fillStyle = OUT; g.fillRect(x + (i % 3) * k + 1, y + (i / 3 | 0) * k + 1, k, k); } for (let i = 0; i < 15; i++) if (m[i] === '1') { g.fillStyle = c; g.fillRect(x + (i % 3) * k, y + (i / 3 | 0) * k, k, k); } x += 4 * k; } return x; };
   // moon that fills from night 1 to night 15
   const moon = n => memo('moon' + n, () => sprite(36, 36, b => {
     for (let y = -15; y <= 15; y++) for (let x = -15; x <= 15; x++) { if (x * x + y * y > 236) continue; const half = Math.sqrt(236 - y * y), lit = x > half * (1 - 2 * n / 15); b.p(18 + x, 18 + y, lit ? ((x + 5) ** 2 + (y - 4) ** 2 < 14 || (x - 6) ** 2 + (y + 5) ** 2 < 8 ? '#e8cf92' : '#fff1c9') : '#28465c'); }

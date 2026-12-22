@@ -135,6 +135,9 @@ function makeSound(ac) {
     sua: (g, t) => { for (let i = 0; i < 2; i++) { osc(g, t + i * .19, 'sawtooth', 430, 210, .08, .24); noise(g, t + i * .19, 'bandpass', 900, 600, 1.4, .07, .34); } },
     thang: (g, t) => { [0, 5, 7, 9, 12, 9, 12, 17].forEach((k, i) => { pluck(g, t + i * .14, 62 + k, .5, .8); pluck(g, t + i * .14, 50 + k, .3, .4); }); gong(g, t + 1.15, .6, 196); drum(g, t + 1.15, .9); },
     thua: (g, t) => { [10, 7, 5, 3, 0].forEach((k, i) => flute(g, t + i * .3, 57 + k, .32, .2)); gong(g, t + 1.5, .5, 98); },
+    chuoi: (g, t) => [0, 4, 7, 12, 16].forEach((k, i) => { osc(g, t + i * .055, 'square', hz(74 + k), hz(74 + k), .1, .1); pluck(g, t + i * .055, 62 + k, .35, .9); }),
+    set: (g, t) => { noise(g, t, 'highpass', 5200, 900, .7, .12, .5); noise(g, t + .03, 'lowpass', 1500, 90, .7, .45, .6); osc(g, t, 'sawtooth', 900, 60, .12, .2); },
+    can: (g, t) => { osc(g, t, 'sawtooth', 300, 140, .07, .3); noise(g, t, 'bandpass', 1500, 700, 2, .05, .4); },
     bam: (g, t) => wood(g, t, .22, 760)
   };
   // shortest gap between two of the same sound, so a crowd does not turn into noise

@@ -10,19 +10,21 @@ const T = p => p[lang === 'en' ? 1 : 0];
 const LAST_NIGHT = 15, BOSS = { 5: 'babi', 10: 'moc', 15: 'chan' };
 const BOSS_NAME = { babi: ['Ông Ba Bị', 'the Sack Man'], moc: ['Mộc Tinh', 'the Tree Demon'], chan: ['Chằn Tinh', 'the Ogre King'] };
 // regular monsters: 12% more health a night, and faster growth after night 5; damage also climbs from there
-const toughness = n => 1 + .12 * (n - 1) + .016 * Math.max(0, n - 5) ** 2, sting = n => 1 + .05 * Math.max(0, n - 5);
+const toughness = n => 1 + .12 * (n - 1) + .042 * Math.max(0, n - 5) ** 2, sting = n => 1 + .09 * Math.max(0, n - 3), might = n => 1 + .11 * (n - 1); // might: damage of charms
 const mapOf = n => n <= 5 ? 'dinh' : n <= 10 ? 'cho' : 'tram';
 // n monsters per night, hp health, dm damage, sp speed, gap time between spawns, alive at once, save seconds to rescue, bags the boss throws
 const DIFF = {
-  de: { t: ['Dễ', 'Easy'], d: ['Quái ít hơn, đánh nhẹ hơn, có 65 giây để cứu người.', 'Fewer, weaker monsters and 65 seconds for each rescue.'], n: .8, hp: .85, dm: .6, sp: .92, gap: 1.2, alive: .85, save: 65, bags: 2 },
+  de: { t: ['Dễ', 'Easy'], d: ['Quái ít hơn, đánh nhẹ hơn, có 65 giây để cứu người.', 'Fewer, weaker monsters and 65 seconds for each rescue.'], n: .8, hp: .75, dm: .55, sp: .92, gap: 1.2, alive: .85, save: 65, bags: 2 },
   thuong: { t: ['Thường', 'Normal'], d: ['Mức cân bằng, có 50 giây để cứu người.', 'The balanced setting, 50 seconds for each rescue.'], n: 1, hp: 1, dm: 1, sp: 1, gap: 1, alive: 1, save: 50, bags: 3 },
-  kho: { t: ['Khó', 'Hard'], d: ['Quái đông, nhanh và đánh đau. Từ đêm 2, đêm nào không có trùm cũng là đêm đặc biệt. Ông Ba Bị ném 5 bị, chỉ có 40 giây để cứu người.', 'More, faster, harder-hitting monsters. From night 2, every night without a boss is special. The Sack Man throws 5 sacks, and rescues last 40 seconds.'], n: 1.3, hp: 1.3, dm: 1.3, sp: 1.12, gap: .8, alive: 1.25, save: 40, bags: 5 }
+  kho: { t: ['Khó', 'Hard'], d: ['Quái đông, nhanh và đánh đau. Từ đêm 2, đêm nào không có trùm cũng là đêm đặc biệt. Ông Ba Bị ném 5 bị, chỉ có 40 giây để cứu người.', 'More, faster, harder-hitting monsters. From night 2, every night without a boss is special. The Sack Man throws 5 sacks, and rescues last 40 seconds.'], n: 1.3, hp: 1.35, dm: 1.35, sp: 1.12, gap: .8, alive: 1.25, save: 40, bags: 5 }
 };
 const D = () => DIFF[G.diff], bestKey = d => d === 'thuong' ? 'best' : 'best_' + d;
 const HEROES = {
   ti: { n: ['Tí', 'Tí'], hp: 100, sp: 88, cd: 3, d: ['100 máu, tốc độ vừa. Lộn nhào né đòn.', '100 health, medium speed. Rolls through hits.'], s: ['Lăn', 'Roll'] },
   man: { n: ['Mận', 'Mận'], hp: 80, sp: 105, cd: 6, d: ['80 máu, chạy nhanh. Quất khăn hất văng quái.', '80 health, fast. Scarf whip knocks monsters back.'], s: ['Khăn', 'Whip'] },
-  tu: { n: ['Bác Tư', 'Uncle Tư'], hp: 140, sp: 75, cd: 10, d: ['140 máu, chậm. Gõ mõ làm quái choáng 2 giây.', '140 health, slow. Gong stuns monsters for 2 seconds.'], s: ['Mõ', 'Gong'] }
+  tu: { n: ['Bác Tư', 'Uncle Tư'], hp: 140, sp: 75, cd: 10, d: ['140 máu, chậm. Gõ mõ làm quái choáng 2 giây.', '140 health, slow. Gong stuns monsters for 2 seconds.'], s: ['Mõ', 'Gong'] },
+  ren: { n: ['Chú thợ rèn', 'Blacksmith'], hp: 120, sp: 80, cd: 7, price: 80, d: ['120 máu. Đập đe hất tung cả bầy. Nâng súng luôn rẻ hơn 40%.', '120 health. Anvil slam sends a crowd flying. Upgrades always cost 40% less.'], s: ['Đập', 'Slam'] },
+  nuoc: { n: ['Bà bán nước', 'Drink seller'], hp: 90, sp: 92, cd: 14, price: 120, d: ['90 máu. Uống trà hồi 18 máu. Đầu mỗi đêm hồi thêm 40 máu.', '90 health. Tea restores 18 health. Restores 40 more at the start of each night.'], s: ['Trà', 'Tea'] }
 };
 // dm damage, r shots per second, rg range in px, mag magazine, res reserve ammo, v bullet speed
 const GUNS = {
@@ -49,8 +51,8 @@ const FOES = {
   den: { hp: 35, dm: 35, sp: 74, r: 11, from: 6, w: 2, coin: 1.6 },
   da: { hp: 130, dm: 15, sp: 46, r: 11, from: 7, w: 2, coin: 3 }, // also on every rainy night
   babi: { hp: 3000, dm: 25, sp: 40, r: 24, boss: 1 },
-  moc: { hp: 4000, dm: 30, sp: 0, r: 30, boss: 1 },
-  chan: { hp: 9000, dm: 40, sp: 46, r: 26, boss: 1 }
+  moc: { hp: 5200, dm: 30, sp: 0, r: 30, boss: 1 },
+  chan: { hp: 13000, dm: 40, sp: 46, r: 26, boss: 1 }
 };
 const ITEMS = {
   xu: { w: 0 }, xau: { w: 0 }, vang: { w: 0 }, tim: { w: 0, t: ['Tim: hồi 15 máu', 'Heart: 15 health'] },
@@ -84,6 +86,25 @@ function makeMoods(diff) { // night 1 and boss nights stay plain
   return m;
 }
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// charms that change how a run plays; each can be taken twice
+const WILD = [
+  ['noxac', 'no', ['Pháo dây chuyền', 'Chain reaction'], ['Quái chết có 25% nổ tung, lan sang con bên cạnh', 'Slain monsters have a 25% chance to explode']],
+  ['lua', 'nhang', ['Dấu chân lửa', 'Fire trail'], ['Dùng kỹ năng để lại lửa trên mặt đất', 'Your skill leaves fire on the ground']],
+  ['cho', 'hero muc', ['Mực nổi giận', 'Angry Mực'], ['Mực lao vào cắn quái', 'Mực charges and bites monsters']],
+  ['lieu', 'tim', ['Liều mạng', 'Last stand'], ['Càng ít máu, bắn càng nhanh', 'The lower your health, the faster you shoot']],
+  ['set', 'bua', ['Thiên lôi', 'Thunder god'], ['Vài giây một lần, sét đánh quái quanh bạn', 'Lightning strikes nearby monsters every few seconds']],
+  ['hutm', 'dua', ['Hút sinh khí', 'Life drain'], ['Hạ 12 con thì hồi 5 máu', 'Every 12 kills restore 5 health']],
+  ['xuyen', 'choi', ['Đạn xuyên táo', 'Piercing shots'], ['Đạn xuyên thêm 1 con', 'Shots pierce 1 more monster']],
+  ['vong', 'keo', ['Pháo hoa', 'Fireworks'], ['Bắn 8 phát thì tung thêm một vòng đạn', 'Every 8th shot also fires a full ring']],
+  ['bang', 'caphe', ['Đạn ướp đá', 'Iced shots'], ['Trúng đạn là quái đi chậm lại', 'Hits slow monsters down']],
+  ['khien', 'mam', ['Hộ thân', 'Guardian'], ['Đầu đêm có khiên, vỡ rồi tự mọc lại', 'Start nights with a shield that grows back']]
+];
+// ---------- the village store: what stays between runs ----------
+const META = Object.assign({ oc: 0, own: {}, perk: {}, start: '', coat: '' }, (() => { try { return JSON.parse(store.get('meta')) || {}; } catch (e) { return {}; } })());
+const saveMeta = () => store.set('meta', JSON.stringify(META)), perk = k => META.perk[k] || 0, perkCost = k => 12 * (perk(k) + 1), unlocked = k => !!HEROES[k] && (!HEROES[k].price || !!META.own[k]);
+const PERKS = { hp: ['tim', ['Ăn khỏe', 'Hearty meals'], ['Máu tối đa +8', 'Max health +8']], dm: ['bua', ['Luyện tay', 'Practice'], ['Sát thương +4%', 'Damage +4%']], sp: ['caphe', ['Dẻo chân', 'Light feet'], ['Tốc độ +2%', 'Speed +2%']], xu: ['xau', ['Của để dành', 'Savings'], ['Vào ván có sẵn thêm 10 xu', 'Start each run with 10 more coins']] };
+const CARRY = { ot: 50, bap: 90, no: 130 }, COATS = { non: [40, ['Nón lá cho Mực', 'A hat for Mực']], choang: [60, ['Khăn choàng đỏ', 'A red cape']] }, REVIVE = 150;
+const shells = n => { META.oc += n; G.earned = (G.earned || 0) + n; saveMeta(); };
 const nightCount = n => 10 + 4 * (n - 1) + Math.floor((n - 1) ** 2 / 4), maxAlive = n => Math.min(30, 8 + 2 * n);
 
 // ---------- the three maps, each 1920 x 1440 ----------
@@ -232,7 +253,7 @@ function soundFrame() { // chooses music and background noise for what is on scr
 }
 
 // ---------- state ----------
-let G = null, mode = 'menu', heroId = HEROES[store.get('hero')] ? store.get('hero') : 'ti', diffId = DIFF[store.get('diff')] ? store.get('diff') : 'thuong';
+let G = null, mode = 'menu', heroId = unlocked(store.get('hero')) ? store.get('hero') : 'ti', diffId = DIFF[store.get('diff')] ? store.get('diff') : 'thuong';
 const cv = $('view'), g = cv.getContext('2d');
 let W = 480, H = 270, S = 2; // view size in game pixels, and screen scale
 const cam = { x: 0, y: 0 }, mouse = { x: 0, y: 0, down: false }, keys = {}, sticks = { l: null, r: null };
@@ -241,27 +262,28 @@ const newGun = id => ({ id, lv: 0, mag: GUNS[id].mag, res: GUNS[id].res });
 function newRun(id, saved) {
   const h = HEROES[id];
   const diff = DIFF[saved?.diff] ? saved.diff : diffId;
-  G = { hero: id, diff, night: saved?.night || 1, coins: saved?.coins || 0, up: saved?.up || { dm: 0, hp: 0, sp: 0, rl: 0, mg: 0, lk: 0 }, kills: saved?.kills || 0, t: 0,
-    bag: saved?.bag || {}, saved: saved?.saved || {}, moods: saved?.moods?.length > LAST_NIGHT ? saved.moods : makeMoods(diff), cp: saved?.cp || null,
-    guns: saved?.guns?.map(o => ({ ...newGun(o.id), lv: o.lv })) || [newGun('ong')], cur: 0, bombs: saved?.bombs ?? 2,
-    p: { x: 970, y: 640, hp: saved?.hp || h.hp, inv: 0, roll: 0, cd: 0, aim: 0, walk: 0, fire: 0, reload: 0, shield: 0, buff: {} }, dog: { x: 940, y: 650, walk: 0 } };
+  G = { hero: id, diff, night: saved?.night || 1, coins: saved ? saved.coins || 0 : perk('xu') * 10, up: saved?.up || { dm: 0, hp: 0, sp: 0, rl: 0, mg: 0, lk: 0 }, kills: saved?.kills || 0, t: 0,
+    bag: saved?.bag || {}, saved: saved?.saved || {}, moods: saved?.moods?.length > LAST_NIGHT ? saved.moods : makeMoods(diff), cp: saved?.cp || null, paid: saved?.paid || 0, earned: saved?.earned || 0, revived: saved?.revived || 0, maxCombo: saved?.maxCombo || 0,
+    guns: saved?.guns?.map(o => ({ ...newGun(o.id), lv: o.lv })) || ['ong', ...(META.start && META.own['gun_' + META.start] ? [META.start] : [])].map(newGun), cur: 0, bombs: saved?.bombs ?? 2,
+    p: { x: 970, y: 640, hp: saved?.hp || h.hp + perk('hp') * 8, inv: 0, roll: 0, cd: 0, aim: 0, walk: 0, fire: 0, reload: 0, shield: 0, buff: {} }, dog: { x: 940, y: 650, walk: 0 } };
+  if (FOLK[id]) G.saved[id] = 1; // a playable villager brings their own help
   startNight();
 }
-const maxHp = () => HEROES[G.hero].hp + G.up.hp * 20;
+const lv = k => G.up[k] || 0, maxHp = () => HEROES[G.hero].hp + G.up.hp * 20 + perk('hp') * 8;
 // what a saved run needs; written at the start of every night
-const saveData = () => ({ hero: G.hero, diff: G.diff, night: G.night, coins: G.coins, up: { ...G.up }, kills: G.kills, bombs: G.bombs, hp: G.p.hp, bag: { ...G.bag }, saved: { ...G.saved }, moods: G.moods, guns: G.guns.map(o => ({ id: o.id, lv: o.lv })) });
-const loadRun = () => { try { const d = JSON.parse(store.get('run')); return d && HEROES[d.hero] && d.night >= 1 && d.night <= LAST_NIGHT ? d : null; } catch (e) { return null; } };
+const saveData = () => ({ hero: G.hero, diff: G.diff, night: G.night, coins: G.coins, up: { ...G.up }, kills: G.kills, bombs: G.bombs, hp: G.p.hp, bag: { ...G.bag }, saved: { ...G.saved }, moods: G.moods, paid: G.paid, earned: G.earned, revived: G.revived, maxCombo: G.maxCombo, guns: G.guns.map(o => ({ id: o.id, lv: o.lv })) });
+const loadRun = () => { try { const d = JSON.parse(store.get('run')); return d && unlocked(d.hero) && d.night >= 1 && d.night <= LAST_NIGHT ? d : null; } catch (e) { return null; } };
 function startNight() {
   const id = mapOf(G.night); loadMap(id);
   if (G.map !== id) { G.map = id; [G.p.x, G.p.y] = MAP.start; G.dog.x = G.p.x - 26; G.dog.y = G.p.y + 8; if (G.night > 1 && G.cp?.night !== G.night) G.cp = saveData(); }
   store.set('run', JSON.stringify({ ...saveData(), cp: G.cp }));
-  Object.assign(G, { foes: [], shots: [], bad: [], drops: [], fx: [], nums: [], beams: [], warn: [], waves: [], boss: null, bossDue: 0, nt: 0, spawnT: 1.5, left: Math.round(nightCount(G.night) * D().n), over: 0, shake: 0, drum: 1 });
+  Object.assign(G, { foes: [], shots: [], bad: [], drops: [], fx: [], nums: [], beams: [], warn: [], waves: [], boss: null, bossDue: 0, nt: 0, gone: [], fires: [], combo: 0, comboT: 0, boltT: 3, guardT: 0, slowmo: 0, freeze: 0, flash: 0, spawnT: 1.5, left: Math.round(nightCount(G.night) * D().n), over: 0, shake: 0, drum: 1 });
   if (BOSS[G.night]) G.bossDue = 1;
   G.boxes = VILLAGE.breakables.map(([p, x, y]) => ({ p, x, y, r: RADIUS[p], hp: 20 }));
   for (const o of G.guns) { o.mag = GUNS[o.id].mag; o.res = GUNS[o.id].res; }
   G.mood = G.moods[G.night] || null; G.flood = G.mood === 'mua' ? 36 : 0; G.gridOld = 1; FIELD = null; G.pathT = 0; G.p.wet = false; if (G.mood === 'mau') G.left = Math.round(G.left * 1.5);
   G.ev = null; G.evT = 6; G.evDone = !!BOSS[G.night]; G.p.slow = 0;
-  G.p.reload = 0; G.p.buff = {}; if (G.saved.nuoc) heal(40);
+  G.p.reload = 0; G.p.buff = {}; if (G.saved.nuoc) heal(40); if (lv('khien')) G.p.shield = Math.max(G.p.shield, 1 + lv('khien'));
   for (let i = 0; i < 5; i++) { const q = freeSpot(300); drop(rollItem(), q.x, q.y, true); } // rewards for exploring
   mode = 'play'; follow(1); closePanel(); sfx('vao_dem'); toast(T(['Đêm ', 'Night ']) + G.night + (G.night % 5 === 1 ? ', ' + T(MAP.n) : '') + (BOSS[G.night] ? ': ' + T(BOSS_NAME[BOSS[G.night]]) + T([' tới', ' is coming']) : G.mood ? `. ${T(MOODS[G.mood].n)}: ${T(MOODS[G.mood].d)}` : ''), 3200);
 }
@@ -273,7 +295,7 @@ function freeSpot(min) {
 // ---------- drops ----------
 const WEIGHT = Object.entries(ITEMS).flatMap(([k, v]) => Array(v.w).fill(k));
 const rollItem = () => pick(WEIGHT);
-function drop(id, x, y, stay = false) { const a = rand(0, TAU), v = stay ? 0 : rand(25, 70); G.drops.push({ id, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, stay }); }
+function drop(id, x, y, stay = false, fast = 1) { const a = rand(0, TAU), v = stay ? 0 : rand(25, 70) * fast; G.drops.push({ id, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, stay }); }
 function dropCoins(n, x, y) { n = Math.floor(n * (G.mood === 'mau' ? 2 : 1) * (1 + G.up.lk * .25) + Math.random()); while (n > 0) { const [id, v] = n >= 20 ? ['vang', 20] : n >= 5 ? ['xau', 5] : ['xu', 1]; drop(id, x, y); n -= v; } }
 function loot(x, y, coin) {
   dropCoins(coin * rand(.5, 1.4), x, y);
@@ -295,12 +317,12 @@ function take(d) {
 }
 
 // ---------- effects ----------
-const num = (s, x, y, c = '#fffaea') => G.nums.push({ s, x, y, c, t: 0 });
+const num = (s, x, y, c = '#fffaea', k = 1) => G.nums.push({ s, x, y, c, k, t: 0 });
 const burst = (x, y, c, n = 8, v = 90) => { for (let i = 0; i < n; i++) { const a = rand(0, TAU), q = rand(.3, 1) * v; G.fx.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - 20, c: pick(c), t: 0, l: rand(.25, .55) }); } };
 const ring = (x, y, r, c) => G.beams.push({ ring: r, x, y, c, t: 0, l: .3 });
 function sweep(r, force, dm, stun = 0) { for (const e of [...G.foes]) { const d = dist(e, G.p); if (d < r + e.r) { const k = FOES[e.k].boss ? .2 : 1; e.kx += (e.x - G.p.x) / (d || 1) * force * k; e.ky += (e.y - G.p.y) / (d || 1) * force * k; if (stun) e.stun = FOES[e.k].boss ? .7 : stun; if (dm) hurtFoe(e, dm); } } }
 function explode(x, y, r, dm, own) {
-  burst(x, y, ['#ffe07a', '#f2ae3d', '#d8434f', '#fffaea'], 26, 190); ring(x, y, r, '#ffe07a'); G.shake = 6; sfx('no_to', x, y, r < 40 ? .5 : 1);
+  burst(x, y, ['#ffe07a', '#f2ae3d', '#d8434f', '#fffaea'], 26, 190); ring(x, y, r, '#ffe07a'); G.shake = Math.max(G.shake, r < 45 ? 3 : 6); sfx('no_to', x, y, r < 40 ? .5 : 1);
   for (const e of [...G.foes]) if (Math.hypot(e.x - x, e.y - 8 - y) < r + e.r) hurtFoe(e, dm);
   for (const b of [...G.boxes]) if (Math.hypot(b.x - x, b.y - y) < r + b.r) smash(b);
   if (own && Math.hypot(G.p.x - x, G.p.y - y) < r) { const d = Math.hypot(G.p.x - x, G.p.y - y) || 1; G.p.kx = (G.p.x - x) / d * 260; G.p.ky = (G.p.y - y) / d * 260; }
@@ -311,19 +333,38 @@ function smash(b) {
   const q = Math.random(); if (q < .55) dropCoins(rand(2, 5), b.x, b.y); else if (q < .78) drop('tim', b.x, b.y); else drop(rollItem(), b.x, b.y);
 }
 function hurtFoe(e, dm) {
-  if (e.dead || e.sub > 0) return; if (e.k === 'moc') dm *= e.open > 0 ? 1.6 : .35; if (G.p.buff.bua > 0) dm *= 2; dm *= 1 + G.up.dm * .15;
-  e.hp -= dm; e.hit = .1; num(Math.max(1, Math.round(dm)), e.x + rand(-6, 6), e.y - e.r * 2 - 8);
+  if (e.dead || e.sub > 0) return; if (e.k === 'moc') dm *= e.open > 0 ? 1.6 : .35; if (G.p.buff.bua > 0) dm *= 2; dm *= (1 + G.up.dm * .15) * (1 + perk('dm') * .04); const crit = dm >= 7 && Math.random() < .1; if (crit) dm *= 2;
+  e.hp -= dm; e.hit = .1; num(Math.max(1, Math.round(dm)), e.x + rand(-6, 6), e.y - e.r * 2 - 8, crit ? '#ffe07a' : '#fffaea', crit ? 2 : 1);
   if (e.hp > 0) return sfx('trung', e.x, e.y, .6);
   e.dead = 1; G.foes.splice(G.foes.indexOf(e), 1); G.kills++; const f = FOES[e.k];
-  burst(e.x, e.y - 10, { troi: ['#8fe0d2', '#e2fff0'], coc: ['#7b4a92', '#f0688d'], chum: ['#b4624a', '#8fe0d2'], nhin: ['#e3bd6c', '#26878a'], da: ['#2f86a0', '#8fe0d2'], den: ['#ffe07a', '#d8434f'], moc: ['#8c5a43', '#36875a', '#93bf47', '#f0688d'], chan: ['#36875a', '#f2ae3d', '#fffaea'], babi: ['#7b4a92', '#e3bd6c', '#fffaea'] }[e.k], f.boss ? 60 : 12); sfx(f.boss ? 'boss_chet' : e.k, e.x, e.y, .8);
+  burst(e.x, e.y - 10, { troi: ['#8fe0d2', '#e2fff0'], coc: ['#7b4a92', '#f0688d'], chum: ['#b4624a', '#8fe0d2'], nhin: ['#e3bd6c', '#26878a'], da: ['#2f86a0', '#8fe0d2'], den: ['#ffe07a', '#d8434f'], moc: ['#8c5a43', '#36875a', '#93bf47', '#f0688d'], chan: ['#36875a', '#f2ae3d', '#fffaea'], babi: ['#7b4a92', '#e3bd6c', '#fffaea'] }[e.k], f.boss ? 60 : 12); sfx(f.boss ? 'boss_chet' : e.k, e.x, e.y, .8); felled(e, f);
   if (e.k === 'den') { explode(e.x, e.y - 6, 48, 60, false); if (dist(e, G.p) < 48) hurtHero(f.dm, e.x, e.y); }
   if (e.k === 'chum') for (const s of [-9, 9]) spawnFoe('troi', e.x + s, e.y);
-  if (f.boss) { for (let i = 0; i < 3; i++) drop('vang', e.x, e.y); for (let i = 0; i < 4; i++) drop(rollItem(), e.x, e.y); G.shake = 10; } else if (!e.extra) loot(e.x, e.y, f.coin); else if (Math.random() < .4) drop('xu', e.x, e.y);
+  if (f.boss) { for (let i = 0; i < 3; i++) drop('vang', e.x, e.y); for (let i = 0; i < 4; i++) drop(rollItem(), e.x, e.y); for (let i = 0; i < 24; i++) drop('xu', e.x, e.y, false, rand(2, 6)); G.shake = 12; G.slowmo = 1.1; G.flash = calm ? 0 : .3; } else if (!e.extra) loot(e.x, e.y, f.coin); else if (Math.random() < .4) drop('xu', e.x, e.y);
 }
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, STEPS = [10, 25, 50, 80, 120, 170, 230, 300];
+function felled(e, f) { // everything a kill sets off: the body flies, the streak grows, charms trigger
+  const p = G.p, d = dist(e, p) || 1; if (G.gone.length < 40) G.gone.push({ c: white(A.foe(e.k), e.k + 0), x: e.x, y: e.y, vx: (e.x - p.x) / d * 120 + e.kx * .3, vy: (e.y - p.y) / d * 90 - 60, t: 0, s: f.boss ? 1.1 : .32, left: e.left });
+  G.combo++; G.comboT = 2.6; G.maxCombo = Math.max(G.maxCombo, G.combo);
+  if (STEPS.includes(G.combo)) { const n = Math.round(G.combo * .4); for (let i = 0; i < n; i++) drop('xu', p.x, p.y - 4, false, rand(1, 2.5)); G.freeze = .05; ring(p.x, p.y - 10, 60, '#ffe07a'); sfx('chuoi'); toast(T(['Chuỗi ', 'Streak ']) + G.combo + T([`! Thưởng ${n} xu`, `! ${n} bonus coins`])); }
+  if (lv('noxac') && !f.boss && Math.random() < .25 * lv('noxac')) G.shots.push({ k: 'bomb', x: e.x, y: e.y - 12, vx: 0, vy: 0, left: 1e9, fuse: .14, f0: .14, br: 42, bd: 22 * might(G.night) });
+  if (lv('hutm') && G.kills % (lv('hutm') > 1 ? 7 : 12) === 0) heal(5);
+}
+function charmTick(dt) {
+  const p = G.p, near = r => G.foes.filter(e => !(e.sub > 0) && dist(e, p) < r);
+  if ((G.comboT -= dt) <= 0) G.combo = 0;
+  if (lv('set') && (G.boltT -= dt) <= 0) { const t = shuffle(near(210)).slice(0, 1 + lv('set')); G.boltT = t.length ? 3.2 : .4; for (const e of t) { G.beams.push({ x: e.x + rand(-14, 14), y: e.y - 190, x2: e.x, y2: e.y - 6, c: '#fff6da', zig: 1, t: 0, l: .22 }); burst(e.x, e.y - 8, ['#fff6da', '#8fe0d2'], 8, 110); hurtFoe(e, 38 * might(G.night)); } if (t.length) sfx('set'); }
+  if (lv('khien') && p.shield < lv('khien') && (G.guardT += dt) > 16) { G.guardT = 0; p.shield++; sfx('nap'); }
+  if (p.trail > 0) { p.trail -= dt; if ((p.trailT = (p.trailT || 0) - dt) <= 0) { p.trailT = .035; fire(p.x, p.y); } }
+  G.fires = G.fires.filter(q => (q.t -= dt) > 0);
+  if (G.fires.length) for (const e of near(400)) { e.hot = (e.hot || 0) - dt; if (e.hot <= 0 && G.fires.some(q => Math.hypot(q.x - e.x, q.y - e.y) < e.r + 8)) { e.hot = .35; hurtFoe(e, 6 * lv('lua') * might(G.night)); if (!e.dead) e.burn = Math.max(e.burn, 1); } }
+}
+const fire = (x, y) => { if (G.fires.length < 60) G.fires.push({ x: x + rand(-4, 4), y: y + rand(-3, 3), t: rand(2.4, 3.2) }); };
 function hurtHero(dm, x, y) {
-  const p = G.p; if (p.inv > 0 || p.roll > 0 || G.over) return; dm = Math.round(dm * D().dm * (BOSS[G.night] ? 1 : sting(G.night))); p.inv = .7;
+  const p = G.p; if (p.inv > 0 || p.roll > 0 || G.over) return; dm = Math.round(dm * D().dm * (BOSS[G.night] ? 1.2 : sting(G.night))); p.inv = .7;
   if (p.shield > 0) { p.shield--; ring(p.x, p.y - 12, 26, '#f7d27a'); sfx('chan_don'); return; }
-  p.hp -= dm; num('-' + dm, p.x, p.y - 34, '#ff7a6b'); G.shake = 4; sfx('dau'); const d = Math.hypot(p.x - x, p.y - y) || 1; p.kx = (p.x - x) / d * 120; p.ky = (p.y - y) / d * 120;
+  p.hp -= dm; num('-' + dm, p.x, p.y - 34, '#ff7a6b'); G.shake = 4; G.hurt = .35; sfx('dau'); const d = Math.hypot(p.x - x, p.y - y) || 1; p.kx = (p.x - x) / d * 120; p.ky = (p.y - y) / d * 120;
+  if (p.hp <= 0 && META.own.hoi && !G.revived) { G.revived = 1; p.hp = Math.round(maxHp() / 2); p.inv = 2.5; sweep(170, 420, 0, 1.2); ring(p.x, p.y - 8, 170, '#8fe07a'); sfx('cuu'); return toast(T(['Tổ tiên phù hộ! Bạn đứng dậy', 'The ancestors lift you back up!'])); }
   if (p.hp <= 0) { p.hp = 0; finish(false); }
 }
 
@@ -364,7 +405,7 @@ function rescueTick(dt) {
 function shoot() {
   const p = G.p, o = G.guns[G.cur], d = GUNS[o.id]; if (p.fire > 0 || p.reload > 0 || p.roll > 0) return;
   if (o.mag <= 0) return reload();
-  o.mag--; p.fire = 1 / d.r; const look = d.look || o.id, dm = d.dm * (1 + o.lv * .2), mx = p.x + Math.cos(p.aim) * 24, my = p.y - 12 + Math.sin(p.aim) * 24; p.flash = .05;
+  o.mag--; p.fire = 1 / d.r / (1 + lv('lieu') * .7 * (1 - p.hp / maxHp())); const look = d.look || o.id, dm = d.dm * (1 + o.lv * .2), mx = p.x + Math.cos(p.aim) * 24, my = p.y - 12 + Math.sin(p.aim) * 24; p.flash = .05;
   if (d.chain) {
     let from = { x: mx, y: my }, seen = [], reach = d.rg; sfx('sao', null, null, .8);
     for (let i = 0; i < d.chain; i++) {
@@ -374,7 +415,9 @@ function shoot() {
     }
     for (const e of seen) { e.slow = d.chain > 3 ? 2.5 : 1; hurtFoe(e, dm); }
     if (!seen.length) for (const b of [...G.boxes]) { const u = (b.x - mx) * Math.cos(p.aim) + (b.y - 6 - my) * Math.sin(p.aim), v = Math.abs((b.x - mx) * Math.sin(p.aim) - (b.y - 6 - my) * Math.cos(p.aim)); if (u > 0 && u < d.rg && v < b.r) { smash(b); break; } }
-  } else for (let i = 0; i < (d.pel || 1); i++) { const a = p.aim + (d.fan ? (i - (d.pel - 1) / 2) * d.fan : d.spread ? rand(-d.spread, d.spread) : 0); G.shots.push({ k: look, bounce: d.bounce, cluster: d.cluster, x: mx, y: my, vx: Math.cos(a) * d.v, vy: Math.sin(a) * d.v, a, left: d.rg, dm, pierce: d.pierce || 1, seen: [], burn: d.burn, boom: d.boom }); }
+  } else for (let i = 0; i < (d.pel || 1); i++) { const a = p.aim + (d.fan ? (i - (d.pel - 1) / 2) * d.fan : d.spread ? rand(-d.spread, d.spread) : 0); G.shots.push({ k: look, bounce: d.bounce, cluster: d.cluster, x: mx, y: my, vx: Math.cos(a) * d.v, vy: Math.sin(a) * d.v, a, left: d.rg, dm, pierce: (d.pierce || 1) + lv('xuyen'), seen: [], burn: d.burn, boom: d.boom }); }
+  if (lv('vong') && (G.ringN = (G.ringN || 0) + 1) >= (lv('vong') > 1 ? 5 : 8)) { G.ringN = 0; for (let i = 0; i < 10; i++) { const a = p.aim + i / 10 * TAU; G.shots.push({ k: 'ong', x: p.x, y: p.y - 12, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, a, left: 150, dm: Math.max(10 * might(G.night) * .7, dm * .5), pierce: 1 + lv('xuyen'), seen: [] }); } }
+  if (d.boom || d.pel) { p.kx = (p.kx || 0) - Math.cos(p.aim) * 45; p.ky = (p.ky || 0) - Math.sin(p.aim) * 45; G.shake = Math.max(G.shake, 2); }
   if (!d.chain) sfx(look, null, null, .75);
 }
 function reload() {
@@ -389,6 +432,9 @@ function skill() {
   const p = G.p; if (p.cd > 0) return; p.cd = HEROES[G.hero].cd;
   if (G.hero === 'ti') { const m = moveDir(); p.rx = m.x || m.y ? m.x : Math.cos(p.aim); p.ry = m.x || m.y ? m.y : Math.sin(p.aim); p.roll = .3; sfx('lan'); }
   if (G.hero === 'man') { sweep(75, 300, 15); ring(p.x, p.y - 8, 75, '#f3e6c6'); sfx('khan'); }
+  if (lv('lua')) { if (G.hero === 'ti') p.trail = .3; else for (let i = 0; i < 12; i++) fire(p.x + Math.cos(i / 12 * TAU) * 38, p.y + Math.sin(i / 12 * TAU) * 30); }
+  if (G.hero === 'ren') { sweep(85, 330, 45 * might(G.night), .5); ring(p.x, p.y - 4, 85, '#f2ae3d'); G.shake = 6; sfx('dam'); }
+  if (G.hero === 'nuoc') { heal(18); ring(p.x, p.y - 8, 40, '#8fe07a'); sfx('hoi'); }
   if (G.hero === 'tu') { sweep(120, 0, 0, 2); ring(p.x, p.y - 8, 120, '#ffe07a'); sfx('mo'); }
 }
 function hitDrum() { // the village drum pushes everything back, once a night
@@ -422,9 +468,10 @@ function step(dt) {
   else p.aim = Math.atan2(mouse.y / S + cam.y - (p.y - 12), mouse.x / S + cam.x - p.x);
   if (p.reload > 0) { p.reload -= dt; if (p.reload <= 0) { const o = G.guns[G.cur], n = Math.min(GUNS[o.id].mag - o.mag, o.res); o.mag += n; o.res -= n; sfx('nap'); } }
   if (firing) shoot(); hitDrum(); if (p.hp < maxHp() * .25 && !G.over) sfx('tim_dap');
-  // dog trots behind and fetches coins
-  const dg = G.dog, coin = G.drops.filter(d => ['xu', 'xau', 'vang'].includes(d.id) && dist(d, p) < 130 && d.t > .5).sort((a, b) => dist(a, dg) - dist(b, dg))[0], goal = coin || { x: p.x - 22, y: p.y + 6 }, dd = dist(dg, goal);
-  if (dist(dg, p) > 400) { dg.x = p.x - 20; dg.y = p.y; } if (dd > (coin ? 3 : 14)) { dg.left = goal.x < dg.x; dg.x += (goal.x - dg.x) / dd * 115 * dt; dg.y += (goal.y - dg.y) / dd * 115 * dt; dg.walk += dt * 10; } else dg.walk = 0;
+  // dog trots behind and fetches coins; with the right charm he bites first
+  const dg = G.dog, prey = lv('cho') && G.foes.filter(e => !(e.sub > 0) && !e.guard && dist(e, p) < 170).sort((a, b) => dist(a, dg) - dist(b, dg))[0], coin = !prey && G.drops.filter(d => ['xu', 'xau', 'vang'].includes(d.id) && dist(d, p) < 130 && d.t > .5).sort((a, b) => dist(a, dg) - dist(b, dg))[0], goal = prey || coin || { x: p.x - 22, y: p.y + 6 }, dd = dist(dg, goal);
+  if (dist(dg, p) > 400) { dg.x = p.x - 20; dg.y = p.y; } if (dd > (prey ? prey.r + 6 : coin ? 3 : 14)) { dg.left = goal.x < dg.x; const run = prey ? 165 : 115; dg.x += (goal.x - dg.x) / dd * run * dt; dg.y += (goal.y - dg.y) / dd * run * dt; dg.walk += dt * 10; } else dg.walk = 0;
+  dg.cd = (dg.cd || 0) - dt; if (prey && dd < prey.r + 10 && dg.cd <= 0) { dg.cd = .65; prey.kx += (prey.x - dg.x) / (dd || 1) * 90; prey.ky += (prey.y - dg.y) / (dd || 1) * 90; hurtFoe(prey, 16 * lv('cho') * might(G.night)); sfx('can', dg.x, dg.y, .8); }
   if (coin && dist(dg, coin) < 9) coin.pull = 2; bump(dg, 5);
   // spawning
   if (!G.over && (G.spawnT -= dt) <= 0) {
@@ -432,7 +479,7 @@ function step(dt) {
     if (G.left > 0 && G.foes.filter(e => !e.guard).length < maxAlive(G.night) * D().alive) { const pool = Object.entries(FOES).filter(([k, f]) => f.from <= G.night || k === 'da' && (G.mood === 'mua' || G.map === 'cho')).flatMap(([k, f]) => Array(f.w).fill(k)); spawnRing(pick(pool)); G.left--; }
     G.spawnT = Math.max(.4, 2 - G.night * .2) * D().gap;
   }
-  if (!G.over) rescueTick(dt);
+  charmTick(dt); if (!G.over) rescueTick(dt);
   for (const e of [...G.foes]) foeTick(e, dt);
   for (let i = 0; i < G.foes.length; i++) for (let j = i + 1; j < G.foes.length; j++) { const a = G.foes[i], b = G.foes[j], dx = a.x - b.x, dy = a.y - b.y, m = (a.r + b.r) * .8, d = Math.hypot(dx, dy) || .1; if (d < m) { const q = (m - d) / 2 / d; a.x += dx * q; a.y += dy * q; b.x -= dx * q; b.y -= dy * q; } }
   // our bullets
@@ -441,7 +488,7 @@ function step(dt) {
     s.x += s.vx * dt; s.y += s.vy * dt; s.left -= Math.hypot(s.vx, s.vy) * dt;
     if (s.k === 'bomb') { if ((s.fuse -= dt) > 0) return true; explode(s.x, s.y + 12, s.br || 55, s.bd || 120, !s.br); return false; }
     const end = () => { if (s.boom) { explode(s.x, s.y + 8, s.boom, s.dm, true); for (let i = 0; i < (s.cluster || 0); i++) { const a = s.a + i * TAU / s.cluster + .6; more.push({ k: 'bomb', x: s.x, y: s.y, vx: Math.cos(a) * 85, vy: Math.sin(a) * 85, left: 1e9, fuse: .45, f0: .45, br: 34, bd: s.dm * .5 }); } } return false; };
-    for (const e of [...G.foes]) if (!s.seen.includes(e) && !(e.sub > 0) && Math.hypot(e.x - s.x, e.y - e.r - s.y) < e.r + 5) { if (s.boom) return end(); s.seen.push(e); if (s.burn) e.burn = s.burn; e.kx += s.vx * .12 / (FOES[e.k].boss ? 8 : 1); e.ky += s.vy * .12 / (FOES[e.k].boss ? 8 : 1); hurtFoe(e, s.dm);
+    for (const e of [...G.foes]) if (!s.seen.includes(e) && !(e.sub > 0) && Math.hypot(e.x - s.x, e.y - e.r - s.y) < e.r + 5) { if (s.boom) return end(); s.seen.push(e); if (s.burn) e.burn = s.burn; if (lv('bang')) e.slow = Math.max(e.slow || 0, .8 * lv('bang')); e.kx += s.vx * .12 / (FOES[e.k].boss ? 8 : 1); e.ky += s.vy * .12 / (FOES[e.k].boss ? 8 : 1); hurtFoe(e, s.dm);
       if (s.bounce > 0) { const t = G.foes.filter(o => !s.seen.includes(o) && !(o.sub > 0) && dist(o, s) < 130).sort((a, b) => dist(a, s) - dist(b, s))[0]; if (!t) return false; s.bounce--; const a = Math.atan2(t.y - t.r - s.y, t.x - s.x), v = Math.hypot(s.vx, s.vy); s.vx = Math.cos(a) * v; s.vy = Math.sin(a) * v; s.a = a; s.left = 160; sfx('nay', s.x, s.y); return true; }
       if (--s.pierce <= 0) return false; }
     for (const b of G.boxes) if (Math.hypot(b.x - s.x, b.y - 7 - s.y) < b.r + 3) { if (s.boom) return end(); smash(b); return --s.pierce > 0; }
@@ -464,9 +511,10 @@ function step(dt) {
     if (d.t > .35 && (q < reach || d.pull)) { const v = d.pull ? 420 : 170; d.x += (p.x - d.x) / (q || 1) * v * dt; d.y += (p.y - d.y) / (q || 1) * v * dt; }
     if (q < 12 && d.t > .35) { take(d); return false; } return d.stay || d.pull || d.t < 30;
   });
+  for (const q of G.gone) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; } G.gone = G.gone.filter(q => q.t < q.s); G.hurt = Math.max(0, (G.hurt || 0) - dt);
   for (const f of G.fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; } G.fx = G.fx.filter(f => f.t < f.l);
   for (const n of G.nums) { n.t += dt; n.y -= 26 * dt; } G.nums = G.nums.filter(n => n.t < .7); for (const b of G.beams) b.t += dt; G.beams = G.beams.filter(b => b.t < b.l); G.shake = Math.max(0, G.shake - dt * 20);
-  if (!G.over && !G.left && !G.bossDue && !G.foes.length && !G.bad.length && !G.ev && G.evDone) { G.over = 3; $('rest').hidden = G.night >= LAST_NIGHT; if (BOSS[G.night]) G.p.hp = maxHp(); G.warn = []; G.waves = []; for (const d of G.drops) if (!d.stay) d.pull = 1; toast(G.night >= LAST_NIGHT ? T(['Trời sáng rồi!', 'Dawn breaks!']) : T(['Trời sáng! Đi nhặt đồ thoải mái rồi vào sạp', 'Dawn! Explore and loot, then visit the stall'])); sfx('ga_gay'); }
+  if (!G.over && !G.left && !G.bossDue && !G.foes.length && !G.bad.length && !G.ev && G.evDone) { G.over = 3; const pay = G.night > G.paid ? Math.round((5 + G.night + (BOSS[G.night] ? 25 : 0) + (G.night === LAST_NIGHT ? 50 : 0)) * { de: .8, thuong: 1, kho: 1.6 }[G.diff]) : 0; if (pay) { G.paid = G.night; shells(pay); const d = loadRun(); if (d) store.set('run', JSON.stringify({ ...d, paid: G.paid, earned: G.earned })); } $('rest').hidden = G.night >= LAST_NIGHT; if (BOSS[G.night]) G.p.hp = maxHp(); G.warn = []; G.waves = []; for (const d of G.drops) if (!d.stay) d.pull = 1; toast((pay ? `+${pay} ${T(['vỏ ốc', 'shells'])}. ` : '') + (G.night >= LAST_NIGHT ? T(['Trời sáng rồi!', 'Dawn breaks!']) : T(['Trời sáng! Đi nhặt đồ thoải mái rồi vào sạp', 'Dawn! Explore and loot, then visit the stall'])), 2800); sfx('ga_gay'); }
   else if (G.over && G.night >= LAST_NIGHT && mode === 'play' && (G.over -= dt) <= 0) { G.over = 1; finish(true); }
 }
 function mocTick(e, dt, d) { // rooted: roots strike at the hero, the open mouth is the weak moment
@@ -492,7 +540,7 @@ const canSee = (a, b, pad = 0) => { // with pad, whether a body that wide can wa
 };
 function foeTick(e, dt) {
   const f = FOES[e.k], p = G.p; e.hit -= dt; e.x += e.kx * dt; e.y += e.ky * dt; e.kx *= .88; e.ky *= .88;
-  if (e.burn > 0) { const b = Math.floor(e.burn * 2); e.burn -= dt; if (Math.floor(e.burn * 2) < b) hurtFoe(e, 4); if (Math.random() < .3) G.fx.push({ x: e.x + rand(-6, 6), y: e.y - rand(4, 20), vx: 0, vy: -40, c: '#f2ae3d', t: 0, l: .3 }); if (e.dead) return; }
+  if (e.burn > 0) { const b = Math.floor(e.burn * 2); e.burn -= dt; if (Math.floor(e.burn * 2) < b) hurtFoe(e, 4 * (1 + (toughness(G.night) - 1) * .6)); if (Math.random() < .3) G.fx.push({ x: e.x + rand(-6, 6), y: e.y - rand(4, 20), vx: 0, vy: -40, c: '#f2ae3d', t: 0, l: .3 }); if (e.dead) return; }
   const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
   if (p.buff.toi > 0 && d < 46 + e.r) { e.gar = (e.gar || 0) - dt; if (e.gar <= 0) { e.gar = .4; hurtFoe(e, 8); if (e.dead) return; } }
   if (e.k === 'moc') return mocTick(e, dt, d);
@@ -533,6 +581,7 @@ function flip(c, x, y, left, sink = 0) { const h = c.height - sink; g.save(); g.
 const shadow = (x, y, w) => { g.fillStyle = 'rgba(8,26,38,.38)'; g.beginPath(); g.ellipse(x + 2, y - 1, w, Math.max(2, w * .35), 0, 0, 7); g.fill(); };
 const WHITE = {};
 const white = (c, key) => WHITE[key] || (WHITE[key] = (() => { const s = A.canvas(c.width, c.height), q = s.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fffaea'; q.fillRect(0, 0, c.width, c.height); return s; })());
+const dogLook = () => META.coat ? 'muc_' + META.coat : 'muc';
 function drawHero() {
   const p = G.p, left = Math.cos(p.aim) < 0; shadow(p.x, p.y, 10); if (p.inv > 0 && Math.floor(p.inv * 14) % 2) return;
   if (p.roll > 0) { g.save(); g.translate(p.x, p.y - 14); g.rotate((1 - p.roll / .3) * TAU * (p.rx < 0 ? -1 : 1)); g.drawImage(A.hero(G.hero), -17, -19); g.restore(); return; }
@@ -560,6 +609,7 @@ function draw() {
   const see = (x, y, w = 60, h = 110) => x > cx - w && x < cx + W + w && y > cy - 20 && y < cy + H + h, list = [];
   for (const q of G.warn) if (q.t > 0) { g.fillStyle = `rgba(216,67,79,${.18 + .3 * (1 - q.t / q.t0)})`; g.beginPath(); g.ellipse(q.x, q.y, q.r, q.r * .7, 0, 0, TAU); g.fill(); g.strokeStyle = '#ff7a6b'; g.beginPath(); g.ellipse(q.x, q.y, q.r * (1 - q.t / q.t0), q.r * .7 * (1 - q.t / q.t0), 0, 0, TAU); g.stroke(); }
   for (const q of G.waves) if (q.r > 0) { g.strokeStyle = '#ffe07a'; g.lineWidth = 5; g.globalAlpha = 1 - q.r / q.max * .6; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
+  for (const q of G.fires) if (see(q.x, q.y)) { const h = 5 + Math.sin(G.t * 14 + q.x) * 2, k = Math.min(1, q.t); g.fillStyle = '#d8434f'; g.fillRect(Math.round(q.x) - 4, Math.round(q.y - h * k), 8, Math.ceil(h * k) + 1); g.fillStyle = '#f2ae3d'; g.fillRect(Math.round(q.x) - 2, Math.round(q.y - h * 1.4 * k), 5, Math.ceil(h * 1.4 * k)); g.fillStyle = '#ffe07a'; g.fillRect(Math.round(q.x) - 1, Math.round(q.y - h * .7 * k), 2, 3); }
   if (p.buff.toi > 0) { g.fillStyle = 'rgba(255,250,234,.16)'; g.beginPath(); g.arc(p.x, p.y - 6, 46, 0, TAU); g.fill(); }
   if (p.buff.nhang > 0) { g.strokeStyle = 'rgba(255,163,181,.5)'; g.beginPath(); g.arc(p.x, p.y - 6, 130, 0, TAU); g.stroke(); }
   for (const o of VILLAGE.props) if (see(o.x, o.y, 100)) list.push([o.y, () => { const c = A.prop(o.p), hide = p.y < o.y - 4 && p.y > o.y - c.height && Math.abs(p.x - o.x) < c.width / 2; if (hide) g.globalAlpha = .5; A.put(g, c, o.x, o.y); g.globalAlpha = 1; }]);
@@ -568,9 +618,9 @@ function draw() {
   for (const d of G.drops) if (see(d.x, d.y) && !(d.t > 24 && !d.stay && !d.pull && Math.floor(d.t * 6) % 2)) list.push([d.y, () => { const z = ['xu', 'xau', 'tim'].includes(d.id) ? 13 : 19, up = Math.round(Math.sin(G.t * 4 + d.x) * 2) + 3; shadow(d.x, d.y + 2, z * .32); if (z > 13) light(d.x, d.y - 8, 20, '255,225,150'); g.drawImage(A.item(d.id), Math.round(d.x - z / 2), Math.round(d.y - z - up + 3), z, z); }]);
   for (const e of G.foes) if (see(e.x, e.y)) list.push([e.y, () => drawFoe(e)]);
   for (const q of G.warn) if (q.t <= 0) list.push([q.y, () => { const h = 26 * Math.min(1, (q.t + .35) / .2); for (const [a, k] of [[-8, .7], [0, 1], [8, .8]]) { g.fillStyle = A.OUT; g.fillRect(q.x + a - 3, q.y - h * k - 1, 7, h * k + 1); g.fillStyle = '#8c5a43'; g.fillRect(q.x + a - 2, q.y - h * k, 5, h * k); g.fillStyle = '#b98157'; g.fillRect(q.x + a - 2, q.y - h * k, 1, h * k); } }]);
-  for (const k in G.saved) { const x = MAP.home[0] + FOLK[k].x, y = MAP.home[1] + FOLK[k].y; if (see(x, y)) list.push([y, () => { shadow(x, y, 9); flip(A.npc(k, Math.floor(G.t * 2)), x, y + 2, k === 'do'); }]); }
+  for (const k in G.saved) if (k !== G.hero) { const x = MAP.home[0] + FOLK[k].x, y = MAP.home[1] + FOLK[k].y; if (see(x, y)) list.push([y, () => { shadow(x, y, 9); flip(A.npc(k, Math.floor(G.t * 2)), x, y + 2, k === 'do'); }]); }
   if (G.ev) { const v = G.ev; list.push([v.y, () => { shadow(v.x, v.y, 9); light(v.x, v.y - 12, 46, '143,224,122'); flip(A.npc(v.id, Math.floor(G.t * 5)), v.x, v.y + 2 - (v.free ? Math.abs(Math.sin(G.t * 7)) * 5 : 0), p.x < v.x); if (!v.free) { g.fillStyle = A.OUT; g.fillRect(v.x - 13, v.y - 44, 26, 4); g.fillStyle = '#8fe07a'; g.fillRect(v.x - 12, v.y - 43, 24 * v.t / D().save, 2); } }]); }
-  list.push([p.y, drawHero], [G.dog.y, () => { shadow(G.dog.x, G.dog.y, 8); g.save(); g.translate(Math.round(G.dog.x), Math.round(G.dog.y)); if (!G.dog.left) g.scale(-1, 1); g.drawImage(A.hero('muc', Math.floor(G.dog.walk)), -13, -28, 26, 29); g.restore(); }]);
+  list.push([p.y, drawHero], [G.dog.y, () => { shadow(G.dog.x, G.dog.y, 8); g.save(); g.translate(Math.round(G.dog.x), Math.round(G.dog.y)); if (!G.dog.left) g.scale(-1, 1); g.drawImage(A.hero(dogLook(), Math.floor(G.dog.walk)), -13, -28, 26, 29); g.restore(); }]);
   list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
   for (const [x, y] of VILLAGE.lamps) if (see(x, y, 60, 90)) light(x, y - 24, 46, '255,190,90'); if (G.map === 'dinh' && see(970, 490, 100)) light(970, 475, 62, '255,190,90'); light(p.x, p.y - 10, 70, '120,110,70');
   for (const s of G.shots) {
@@ -582,9 +632,10 @@ function draw() {
   for (const s of G.bad) if (s.bag) { const up = Math.sin(s.t / s.t0 * Math.PI) * 50; shadow(s.x, s.y + 10, 9); g.fillStyle = A.OUT; g.beginPath(); g.arc(s.x, s.y - up, 11, 0, TAU); g.fill(); g.fillStyle = '#e3bd6c'; g.beginPath(); g.arc(s.x, s.y - up, 10, 0, TAU); g.fill(); g.fillStyle = A.OUT; g.fillRect(s.x - 5, s.y - up - 2, 3, 3); g.fillRect(s.x + 2, s.y - up - 2, 3, 3); }
     else if (s.seed) { g.fillStyle = A.OUT; g.fillRect(s.x - 4, s.y - 4, 8, 8); g.fillStyle = '#f0688d'; g.fillRect(s.x - 3, s.y - 3, 6, 6); g.fillStyle = '#ffa3b5'; g.fillRect(s.x - 3, s.y - 3, 2, 2); }
     else { const d = Math.hypot(s.vx, s.vy); g.strokeStyle = '#fbe3a0'; g.lineWidth = 3; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx / d * 11, s.y - s.vy / d * 11); g.stroke(); g.lineWidth = 1; }
-  for (const b of G.beams) { g.strokeStyle = b.c; g.globalAlpha = 1 - b.t / b.l; g.lineWidth = 3; g.beginPath(); if (b.ring) g.arc(b.x, b.y, b.ring * (.3 + .7 * b.t / b.l), 0, TAU); else { g.moveTo(b.x, b.y); g.lineTo(b.x2, b.y2); } g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
+  for (const b of G.beams) { g.strokeStyle = b.c; g.globalAlpha = 1 - b.t / b.l; g.lineWidth = 3; g.beginPath(); if (b.ring) g.arc(b.x, b.y, b.ring * (.3 + .7 * b.t / b.l), 0, TAU); else { g.moveTo(b.x, b.y); if (b.zig) for (let i = 1; i < 7; i++) g.lineTo(b.x + (b.x2 - b.x) * i / 7 + rand(-9, 9), b.y + (b.y2 - b.y) * i / 7); g.lineTo(b.x2, b.y2); } g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
+  for (const q of G.gone) { g.save(); g.globalAlpha = 1 - q.t / q.s; g.translate(q.x, q.y - q.c.height / 2); g.rotate(q.t * 5 * (q.left ? -1 : 1)); g.drawImage(q.c, -q.c.width / 2, -q.c.height / 2); g.restore(); }
   for (const f of G.fx) { g.fillStyle = f.c; g.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); }
-  for (const n of G.nums) A.num(g, n.s, Math.round(n.x - String(n.s).length * 2), Math.round(n.y), 1, n.c);
+  for (const n of G.nums) A.num(g, n.s, Math.round(n.x - String(n.s).length * 2 * n.k), Math.round(n.y), n.k, n.c);
   weather(cx, cy); g.setTransform(1, 0, 0, 1, 0, 0); hud(cx, cy);
 }
 let fogC = null;
@@ -629,6 +680,9 @@ function hud(cx, cy) {
   if (G.boss && !G.boss.dead) { const w = Math.min(200, W - 40), x = (W - w) / 2, y = narrow ? 88 : 48; R(x - 1, y, w + 2, 8, A.OUT); R(x, y + 1, w, 6, '#4e2f63'); R(x, y + 1, w * G.boss.hp / G.boss.max, 6, '#f0688d'); }
   const arrow = (x, y, z, c) => { const a = Math.atan2(y - p.y, x - p.x); g.save(); g.translate(p.x - cx + Math.cos(a) * 46, p.y - 12 - cy + Math.sin(a) * 46); g.rotate(a); g.scale(z, z); g.fillStyle = A.OUT; g.beginPath(); g.moveTo(6, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(4, 0); g.lineTo(-3, -4); g.lineTo(-3, 4); g.fill(); g.restore(); };
   const off = e => e.x < cx || e.y < cy || e.x > cx + W || e.y > cy + H;
+  if (G.hurt > 0 || p.hp < maxHp() * .25 && !G.over) { const a = Math.max(G.hurt * 1.3, p.hp < maxHp() * .25 ? .16 + .08 * Math.sin(G.t * 5) : 0); for (let i = 0; i < 4; i++) { g.fillStyle = `rgba(200,30,50,${a / 2.2})`; const z = 5 + i * 5; g.fillRect(0, 0, W, z); g.fillRect(0, H - z, W, z); g.fillRect(0, z, z, H - 2 * z); g.fillRect(W - z, z, z, H - 2 * z); } }
+  if (G.flash > 0) { g.fillStyle = `rgba(255,250,234,${G.flash})`; g.fillRect(0, 0, W, H); }
+  if (G.combo > 2) { const big = G.combo >= 25 ? 3 : 2; A.num(g, 'x' + G.combo, 8, 62, big, G.combo >= 50 ? '#ff86a3' : '#ffe07a'); R(8, 64 + big * 5, 40, 3, A.OUT); R(9, 65 + big * 5, 38 * Math.max(0, G.comboT / 2.6), 1, '#ffe07a'); }
   if (G.ev) { const v = G.ev, y = narrow ? 88 : 48, x = Math.round(W / 2) - 38; g.drawImage(A.npc(v.id), 4, 0, 26, 24, x - 4, y - 7, 22, 20); R(x + 20, y, 58, 7, A.OUT); R(x + 21, y + 1, 56 * (v.free ? 1 : v.t / D().save), 5, v.free || v.t > 15 ? '#8fe07a' : '#ff7a6b'); if (off(v)) arrow(v.x, v.y, 1.8 + Math.sin(G.t * 6) * .2, '#8fe07a'); }
   // arrows to monsters out of view (Mực is barking at them)
   G.foes.filter(e => e.x < cx || e.y < cy || e.x > cx + W || e.y > cy + H).slice(0, 8).forEach(e => { const a = Math.atan2(e.y - cy - H / 2, e.x - cx - W / 2), q = Math.min((W / 2 - 8) / Math.abs(Math.cos(a)), (H / 2 - 8) / Math.abs(Math.sin(a))); g.save(); g.translate(W / 2 + Math.cos(a) * q, H / 2 + Math.sin(a) * q); g.rotate(a); g.fillStyle = A.OUT; g.beginPath(); g.moveTo(6, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.fill(); g.fillStyle = '#ff7a6b'; g.beginPath(); g.moveTo(4, 0); g.lineTo(-3, -4); g.lineTo(-3, 4); g.fill(); g.restore(); });
@@ -657,41 +711,65 @@ const slider = (id, label, v) => `<label>${T(label)} <input type="range" id="${i
 const soundBox = () => `<div class="sound">${slider('volM', ['Nhạc', 'Music'], vol.off ? 0 : vol.m)}${slider('volS', ['Hiệu ứng', 'Effects'], vol.off ? 0 : vol.s)}</div>`;
 box.oninput = e => { if (!/^vol[MS]$/.test(e.target.id)) return; wakeSound(); if (vol.off) { vol.off = false; store.set('mute', '0'); vol.m = +$('volM').value; vol.s = +$('volS').value; } vol[e.target.id === 'volM' ? 'm' : 's'] = +e.target.value; store.set('vm', vol.m); store.set('vs', vol.s); applyVolume(); if (e.target.id === 'volS') sfx('bam'); };
 function toggleMute() { vol.off = !vol.off; store.set('mute', vol.off ? '1' : '0'); applyVolume(); if (panel.hidden) toast(vol.off ? T(['Tắt tiếng', 'Sound off']) : T(['Bật tiếng', 'Sound on'])); else redraw?.(); }
-const help = () => `<p id="keys">${document.body.classList.contains('touch') ? T(['Kéo bên trái để đi. Giữ nút đỏ bên phải để bắn, súng tự ngắm con gần nhất; muốn tự ngắm thì giữ rồi kéo.', 'Drag on the left to walk. Hold the red button on the right to shoot: the gun aims at the nearest monster, or drag while holding to aim yourself.']) : T(['WASD để đi, chuột để ngắm và bắn. Space: kỹ năng. Q hoặc chuột phải: ném bom. R: nạp đạn. 1, 2: đổi súng. M: tắt tiếng. Esc: dừng.', 'WASD to walk, mouse to aim and shoot. Space: skill. Q or right click: bomb. R: reload. 1, 2: swap guns. M: mute. Esc: pause.'])} ${T(['Trừ đêm có trùm, mỗi đêm có một người bị ma vây, chạy theo mũi tên xanh để cứu. Đập chum và thùng để lấy tiền, máu. Chấm vàng trên bản đồ nhỏ là đồ đáng nhặt. Chạm vào trống đình để đẩy lùi quái, mỗi đêm một lần. Súng cấp 2 ghép được ở sạp hàng.', 'Except on boss nights, ghosts corner a villager: follow the green arrow to the rescue. Break jars and crates for coins and health. Yellow dots on the small map are worth collecting. Touch the hall drum to push monsters back, once a night. A level 2 gun can be fused at the stall.'])}</p>`;
+const help = () => `<p id="keys">${document.body.classList.contains('touch') ? T(['Kéo bên trái để đi. Giữ nút đỏ bên phải để bắn, súng tự ngắm con gần nhất; muốn tự ngắm thì giữ rồi kéo.', 'Drag on the left to walk. Hold the red button on the right to shoot: the gun aims at the nearest monster, or drag while holding to aim yourself.']) : T(['WASD để đi, chuột để ngắm và bắn. Space: kỹ năng. Q hoặc chuột phải: ném bom. R: nạp đạn. 1, 2: đổi súng. M: tắt tiếng. Esc: dừng.', 'WASD to walk, mouse to aim and shoot. Space: skill. Q or right click: bomb. R: reload. 1, 2: swap guns. M: mute. Esc: pause.'])} ${T(['Trừ đêm có trùm, mỗi đêm có một người bị ma vây, chạy theo mũi tên xanh để cứu. Đập chum và thùng để lấy tiền, máu. Chấm vàng trên bản đồ nhỏ là đồ đáng nhặt. Chạm vào trống đình để đẩy lùi quái, mỗi đêm một lần. Súng cấp 2 ghép được ở sạp hàng. Hạ quái liên tiếp để nối chuỗi lấy thưởng.', 'Except on boss nights, ghosts corner a villager: follow the green arrow to the rescue. Break jars and crates for coins and health. Yellow dots on the small map are worth collecting. Touch the hall drum to push monsters back, once a night. A level 2 gun can be fused at the stall. Chain kills for bonus coins.'])}</p>`;
+const homeBtn = () => btn('home', `<span class="oc">${pic('item oc')}${T(['Kho làng', 'Village store'])}: ${META.oc}</span>`);
+const runCharms = () => { const l = [...WILD, ...CHARMS].filter(c => lv(c[0])); return l.length ? `<div class="folk">${l.map(c => `<div>${pic(c[1].includes(' ') ? c[1] : 'item ' + c[1])}<span><b>${T(c[2])}</b>${lv(c[0]) > 1 ? ' x' + lv(c[0]) : ''}<br>${T(c[3])}</span></div>`).join('')}</div>` : ''; };
+function openHome() { // spend snail shells on things that last
+  show(() => {
+    const cost = c => `<span class="cost">${c} ${T(['vỏ ốc', 'shells'])}</span>`, can = c => META.oc >= c ? '' : 'disabled', have = on => `<span class="cost">${on ? T(['Đang dùng', 'In use']) : T(['Bấm để dùng', 'Tap to use'])}</span>`;
+    return top_(`<h2>${T(['Kho làng', 'Village store'])}</h2>`) + `<p class="oc">${pic('item oc')}<b>${META.oc}</b> ${T(['vỏ ốc. Qua mỗi đêm là có thêm, thua cũng không mất.', 'shells. You earn more for every night survived, and never lose them.'])}</p>
+<h3>${T(['Mạnh lên mãi mãi', 'Lasting strength'])}</h3><div class="cards small stall">${Object.entries(PERKS).map(([k, [i, n, d]]) => btn('perk ' + k, `${pic('item ' + i)}<h3>${T(n)}</h3><span>${T(d)}</span><span>${T(['Cấp ', 'Level '])}${perk(k)}/5</span>${perk(k) < 5 ? cost(perkCost(k)) : `<span class="cost">${T(['Đã tối đa', 'Maxed'])}</span>`}`, perk(k) < 5 ? can(perkCost(k)) : 'disabled')).join('')}</div>
+<h3>${T(['Người mới', 'New heroes'])}</h3><div class="cards small stall">${Object.entries(HEROES).filter(([, h]) => h.price).map(([k, h]) => btn('own ' + k, `${pic(`armed ${k} ong`)}<h3>${T(h.n)}</h3><span>${T(h.d)}</span>${META.own[k] ? `<span class="cost">${T(['Đã mở, chọn ở màn hình đầu', 'Unlocked, pick on the title screen'])}</span>` : cost(h.price)}`, META.own[k] ? 'disabled' : can(h.price))).join('')}
+${btn('own hoi', `${pic('item nhang')}<h3>${T(['Tổ tiên phù hộ', 'Ancestors\' blessing'])}</h3><span>${T(['Mỗi ván được đứng dậy một lần khi gục', 'Get back up once per run'])}</span>${META.own.hoi ? `<span class="cost">${T(['Đã có', 'Owned'])}</span>` : cost(REVIVE)}`, META.own.hoi ? 'disabled' : can(REVIVE))}</div>
+<h3>${T(['Súng mang theo từ đầu ván', 'A second gun from the start'])}</h3><div class="cards small stall">${Object.entries(CARRY).map(([k, c]) => btn('gun ' + k, `${pic('gun ' + k)}<h3>${T(GUNS[k].n)}</h3><span>${T(GUNS[k].d)}</span>${META.own['gun_' + k] ? have(META.start === k) : cost(c)}`, `aria-pressed="${META.start === k}" ${META.own['gun_' + k] ? '' : can(c)}`)).join('')}</div>
+<h3>${T(['Diện đồ cho Mực', 'Dress up Mực'])}</h3><div class="cards small stall">${Object.entries(COATS).map(([k, [c, n]]) => btn('coat ' + k, `${pic('hero muc_' + k)}<h3>${T(n)}</h3>${META.own['coat_' + k] ? have(META.coat === k) : cost(c)}`, `aria-pressed="${META.coat === k}" ${META.own['coat_' + k] ? '' : can(c)}`)).join('')}</div>
+<div class="row stick">${btn('menu', T(['Xong', 'Done']), 'class="go"')}</div>`;
+  });
+}
+function buyHome(a, v) {
+  const pay = c => META.oc >= c && (META.oc -= c, sfx('ghep'), true);
+  if (a === 'perk' && perk(v) < 5 && pay(perkCost(v))) META.perk[v] = perk(v) + 1;
+  if (a === 'own' && !META.own[v] && pay(v === 'hoi' ? REVIVE : HEROES[v].price)) { META.own[v] = 1; if (HEROES[v]) { heroId = v; store.set('hero', v); } }
+  for (const [act, list, slot] of [['gun', CARRY, 'start'], ['coat', COATS, 'coat']]) if (a === act) { const key = act + '_' + v; if (META.own[key]) META[slot] = META[slot] === v ? '' : v; else if (pay(act === 'gun' ? list[v] : list[v][0])) { META.own[key] = 1; META[slot] = v; } }
+  saveMeta();
+}
 function openMenu() {
   loadMap('dinh');
-  mode = 'menu'; show(() => top_(`<div class="brand">${pic('avatar')}<div><h1>Ma Rằm</h1><p>${T(['Giữ làng mười lăm đêm trăng', 'Ghosts of the full moon'])}</p></div></div>`) + `<p>${T(['Giữ làng qua 15 đêm, ba vùng đất, ba trùm. Chọn người ra trận.', 'Hold out for 15 nights across three lands and three bosses. Choose your hero.'])}</p><div class="cards">${Object.entries(HEROES).map(([k, h]) => btn('hero ' + k, `${pic(`armed ${k} ong`)}<h3>${T(h.n)}</h3><span>${T(h.d)}</span>`, `aria-pressed="${k === heroId}"`)).join('')}</div><h3>${T(['Độ khó', 'Difficulty'])}</h3><div class="levels" role="group">${Object.entries(DIFF).map(([k, d]) => btn('diff ' + k, T(d.t), `aria-pressed="${k === diffId}"`)).join('')}</div><p>${T(DIFF[diffId].d)}${+store.get(bestKey(diffId)) ? ` <b>${T(['Kỷ lục: qua ', 'Best: '])}${store.get(bestKey(diffId))}${T([' đêm.', ' nights.'])}</b>` : ''}</p><div class="row">${loadRun() ? btn('cont', T(['Chơi tiếp đêm ', 'Continue night ']) + loadRun().night, 'class="go"') : ''}${btn('play', loadRun() ? T(['Ván mới', 'New run']) : T(['Vào làng', 'Enter the village']), loadRun() ? '' : 'class="go"')}</div>${soundBox()}${help()}<div class="links"><a href="../index.html">${T(['Về trang chủ', 'Home page'])}</a>${document.documentElement.requestFullscreen ? btn('full', T(['Toàn màn hình', 'Full screen'])) : ''}</div>`);
+  mode = 'menu'; show(() => top_(`<div class="brand">${pic('avatar')}<div><h1>Ma Rằm</h1><p>${T(['Giữ làng mười lăm đêm trăng', 'Ghosts of the full moon'])}</p></div></div>`) + `<p>${T(['Giữ làng qua 15 đêm, ba vùng đất, ba trùm. Chọn người ra trận.', 'Hold out for 15 nights across three lands and three bosses. Choose your hero.'])}</p><div class="cards">${Object.entries(HEROES).filter(([k]) => unlocked(k)).map(([k, h]) => btn('hero ' + k, `${pic(`armed ${k} ong`)}<h3>${T(h.n)}</h3><span>${T(h.d)}</span>`, `aria-pressed="${k === heroId}"`)).join('')}</div><h3>${T(['Độ khó', 'Difficulty'])}</h3><div class="levels" role="group">${Object.entries(DIFF).map(([k, d]) => btn('diff ' + k, T(d.t), `aria-pressed="${k === diffId}"`)).join('')}</div><p>${T(DIFF[diffId].d)}${+store.get(bestKey(diffId)) ? ` <b>${T(['Kỷ lục: qua ', 'Best: '])}${store.get(bestKey(diffId))}${T([' đêm.', ' nights.'])}</b>` : ''}</p><div class="row stick">${loadRun() ? btn('cont', T(['Chơi tiếp đêm ', 'Continue night ']) + loadRun().night, 'class="go"') : ''}${btn('play', loadRun() ? T(['Ván mới', 'New run']) : T(['Vào làng', 'Enter the village']), loadRun() ? '' : 'class="go"')}${homeBtn()}</div>${soundBox()}${help()}<div class="links"><a href="../index.html">${T(['Về trang chủ', 'Home page'])}</a>${document.documentElement.requestFullscreen ? btn('full', T(['Toàn màn hình', 'Full screen'])) : ''}</div>`);
 }
 let shop = null;
 const fuseCost = o => FUSE_COST + (G.bag[FUSE[o.id][1]] ? 0 : FUSE[o.id][2]), ING = { mam: ['mâm đồng', 'brass tray'], bua: ['bùa vàng', 'yellow charm'], nhang: ['lư hương', 'incense burner'], no_: ['dừa nổ', 'coconut bomb'] };
 const upCost = o => Math.round(25 * (o.lv + 1) * (1 + .12 * o.lv) * (G.saved.ren ? .6 : 1));
 function openShop() {
-  mode = 'shop'; const pool = [...CHARMS]; shop = { picks: G.saved.do ? 2 : 1, got: [], charms: Array.from({ length: G.saved.do ? 4 : 3 }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]) };
+  mode = 'shop'; const n = G.saved.do ? 4 : 3, wild = shuffle(WILD.filter(c => lv(c[0]) < 2)).slice(0, n - 1); // mostly charms that change how you play
+  shop = { picks: G.saved.do ? 2 : 1, got: [], charms: shuffle([...wild, ...shuffle([...CHARMS]).slice(0, n - wild.length)]) };
   show(() => {
     const buy = Object.keys(GUNS).filter(k => GUNS[k].cost && !G.guns.some(o => o.id === k || GUNS[o.id].base?.includes(k))), can = c => G.coins >= c ? '' : 'disabled', coins = c => `<span class="cost">${c} ${T(['xu', c === 1 ? 'coin' : 'coins'])}</span>`;
     return top_(`<h2>${T(['Qua đêm ', 'Night '])}${G.night}${T(['', ' survived'])}</h2>`) + `<p>${T(['Bạn có ', 'You have '])}<b>${G.coins}</b> ${T(['xu', 'coins'])}. ${T(['Máu ', 'Health '])}${Math.ceil(G.p.hp)}/${maxHp()}.</p>${Object.keys(G.saved).length ? `<div class="folk">${Object.keys(G.saved).map(k => `<div>${pic('npc ' + k)}<span><b>${T(FOLK[k].n)}</b><br>${T(FOLK[k].d)}</span></div>`).join('')}</div>` : ''}<h3>${shop.picks > 1 ? T(['Chọn hai lá bùa, miễn phí', 'Pick two charms, free']) : T(['Chọn một lá bùa, miễn phí', 'Pick one charm, free'])}</h3>
-<div class="cards small ${shop.picks > 1 ? 'stall' : ''}">${shop.charms.map((c, i) => btn('charm ' + i, `${pic('item ' + c[1])}<h3>${T(c[2])}</h3><span>${T(c[3])}</span>`, `aria-pressed="${shop.got.includes(i)}" ${shop.got.length >= shop.picks && !shop.got.includes(i) ? 'disabled' : ''}`)).join('')}</div>
+<div class="cards small ${shop.picks > 1 ? 'stall' : ''}">${shop.charms.map((c, i) => btn('charm ' + i, `${pic(c[1].includes(' ') ? c[1] : 'item ' + c[1])}<h3>${T(c[2])}</h3><span>${T(c[3])}</span>${WILD.includes(c) ? `<span class="cost">${lv(c[0]) && !shop.got.includes(i) ? T(['Đã có, lấy thêm để mạnh gấp đôi', 'Owned, take again to double it']) : T(['Bùa lạ', 'Wild charm'])}</span>` : ''}`, `aria-pressed="${shop.got.includes(i)}" ${shop.got.length >= shop.picks && !shop.got.includes(i) ? 'disabled' : ''}`)).join('')}</div>
 ${G.guns.some(o => FUSE[o.id]) ? `<h3>${T(['Ghép súng', 'Fuse a gun'])}</h3><div class="cards small fuse">${G.guns.map((o, i) => { if (!FUSE[o.id]) return ''; const [to, ing] = FUSE[o.id], low = o.lv < 1, own = G.bag[ing], c = fuseCost(o), it = GUNS[ing] && ing !== 'no_' ? T(GUNS[ing].n) : T(ING[ing]); return btn('fuse ' + i, `<span class="mix">${pic('gun ' + o.id)}<b>+</b>${pic((GUNS[ing] ? 'gun ' : 'item ') + ing.replace('_', ''))}<b>=</b>${pic('gun ' + to)}</span><h3>${T(GUNS[to].n)}</h3><span>${T(GUNS[to].d)}</span><span class="need">${low ? T([`Cần nâng ${GUNS[o.id].n[0]} lên cấp 2 trước`, `Upgrade ${GUNS[o.id].n[1]} to level 2 first`]) : own ? T(['Đã có ', 'You have: ']) + it : T(['Chưa có ', 'Missing: ']) + it + T([', giá đã gồm mua kèm', ', included in the price'])}</span>${coins(c)}`, low ? 'disabled' : can(c)); }).join('')}</div>` : ''}
 <h3>${T(['Sạp hàng', 'Market stall'])}</h3><div class="cards small stall">${G.guns.map((o, i) => { const c = upCost(o); return btn('up ' + i, `${pic('gun ' + o.id)}<h3>${T(['Nâng ', 'Upgrade '])}${T(GUNS[o.id].n)}</h3><span>${T(['Sát thương +20%, đang cấp ', 'Damage +20%, now level '])}${o.lv + 1}</span>${coins(c)}`, can(c)); }).join('')}${btn('heal', `${pic('item dua')}<h3>${T(['Hồi đầy máu', 'Full health'])}</h3>${coins(20)}`, G.p.hp >= maxHp() ? 'disabled' : can(20))}${btn('bomb', `${pic('item no')}<h3>${T(['Thêm 1 dừa nổ', '1 more bomb'])}</h3>${coins(15)}`, can(15))}${buy.map(k => btn('buy ' + k, `${pic('gun ' + k)}<h3>${T(GUNS[k].n)}</h3><span>${T(GUNS[k].d)}${G.guns.length > 1 ? T([`, thay ${GUNS[G.guns[1].id].n[0]}`, `, replaces ${GUNS[G.guns[1].id].n[1]}`]) : ''}</span>${coins(GUNS[k].cost)}`, can(GUNS[k].cost))).join('')}</div><div class="row stick"><p class="mood">${G.moods[G.night + 1] ? `<b>${T(['Đêm tới: ', 'Tomorrow: '])}${T(MOODS[G.moods[G.night + 1]].n)}</b>, ${T(MOODS[G.moods[G.night + 1]].d)}` : BOSS[G.night + 1] ? T(['Đêm tới: ', 'Tomorrow: ']) + T(BOSS_NAME[BOSS[G.night + 1]]) + T([' xuất hiện', ' arrives']) : ''}${mapOf(G.night + 1) !== G.map ? ` <b>${T(['Lên đường tới ', 'Moving on to: '])}${T(MAPS[mapOf(G.night + 1)].n)}.</b>` : ''}</p>${btn('next', T(['Sang đêm ', 'Start night ']) + (G.night + 1), 'class="go"')}</div>`;
   });
 }
 function finish(win) {
+  if (!win) { const n = Math.floor((G.night > G.paid ? 1 : 0) * G.night / 2) + 1; shells(n); } if (G.cp) { G.cp.paid = G.paid; G.cp.revived = 0; }
   mode = 'end'; store.set('run', ''); const best = Math.max(+store.get(bestKey(G.diff)) || 0, win ? LAST_NIGHT : G.night - 1); store.set(bestKey(G.diff), best); sfx(win ? 'thang' : 'thua');
-  show(() => top_(`<h2>${win ? T(['Trăng rằm bình yên', 'Peace under the full moon']) : T(['Bạn gục ở đêm ', 'You fell on night ']) + G.night}</h2>`) + `<p>${T(['Mức ', 'Difficulty: '])}<b>${T(D().t)}</b>. ${T(['Hạ ', 'Monsters beaten: '])}${G.kills}${T([' con quái, còn ', '. Coins left: '])}${G.coins}${T([' xu. Kỷ lục: qua ', '. Best: '])}${best}${T([' đêm.', ' nights survived.'])}</p><div class="row">${!win && G.cp ? btn('cp', T(['Chơi lại từ đêm ', 'Retry from night ']) + G.cp.night, 'class="go"') : ''}${btn('again', T(['Chơi lại từ đầu', 'Start over']), !win && G.cp ? '' : 'class="go"')}${btn('menu', T(['Đổi nhân vật, độ khó', 'Change hero or difficulty']))}</div>`);
+  show(() => top_(`<h2>${win ? T(['Trăng rằm bình yên', 'Peace under the full moon']) : T(['Bạn gục ở đêm ', 'You fell on night ']) + G.night}</h2>`) + `<p>${T(['Mức ', 'Difficulty: '])}<b>${T(D().t)}</b>. ${T(['Hạ ', 'Monsters beaten: '])}${G.kills}${T([' con quái, còn ', '. Coins left: '])}${G.coins}${T([' xu. Kỷ lục: qua ', '. Best: '])}${best}${T([' đêm.', ' nights survived.'])} ${T(['Chuỗi dài nhất: ', 'Longest streak: '])}${G.maxCombo}.</p><p class="oc big">${pic('item oc')}<b>+${G.earned}</b> ${T(['vỏ ốc trong ván này', 'shells from this run'])}</p>${runCharms()}<div class="row">${!win && G.cp ? btn('cp', T(['Chơi lại từ đêm ', 'Retry from night ']) + G.cp.night, 'class="go"') : ''}${btn('again', T(['Chơi lại từ đầu', 'Start over']), !win && G.cp ? '' : 'class="go"')}${homeBtn()}${btn('menu', T(['Đổi nhân vật, độ khó', 'Change hero or difficulty']))}</div>`);
 }
-function pause() { if (mode !== 'play') return; mode = 'pause'; show(() => top_(`<h2>${T(['Tạm dừng', 'Paused'])}, ${T(['mức ', ''])}${T(D().t)}</h2>`) + `<div class="row">${btn('resume', T(['Chơi tiếp', 'Resume']), 'class="go"')}${btn('menu', T(['Về màn hình đầu', 'Back to title']))}</div>${soundBox()}${help()}`); }
+function pause() { if (mode !== 'play') return; mode = 'pause'; show(() => top_(`<h2>${T(['Tạm dừng', 'Paused'])}, ${T(['mức ', ''])}${T(D().t)}</h2>`) + `<div class="row">${btn('resume', T(['Chơi tiếp', 'Resume']), 'class="go"')}${btn('menu', T(['Về màn hình đầu', 'Back to title']))}</div>${runCharms()}${soundBox()}${help()}`); }
 box.onclick = e => {
   const b = e.target.closest('button[data-act]'); if (!b) return; const [a, v] = b.dataset.act.split(' ');
-  wakeSound(); if (!['fuse', 'buy', 'up', 'heal', 'bomb', 'next'].includes(a)) sfx('bam');
+  wakeSound(); if (!['fuse', 'buy', 'up', 'heal', 'bomb', 'next', 'perk', 'own'].includes(a)) sfx('bam');
   const pay = c => G.coins >= c && (G.coins -= c, sfx('mua_do'), true);
   if (a === 'full') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); return; }
   if (a === 'lang') { lang = v; store.set('lang', v); }
+  if (a === 'home') return openHome(); if (['perk', 'own', 'gun', 'coat'].includes(a)) buyHome(a, v);
   if (a === 'diff') { diffId = v; store.set('diff', v); }
   if (a === 'hero') { heroId = v; store.set('hero', v); }
   if (a === 'cont') { const d = loadRun(); newRun(d.hero, d); return; }
-  if (a === 'cp') { const d = G.cp; newRun(d.hero, { ...d, cp: d }); return; }
+  if (a === 'cp') { const d = G.cp; const { cp, ...rest } = d; newRun(d.hero, { ...d, earned: 0, cp: rest }); return; }
   if (a === 'play' || a === 'again') { newRun(a === 'play' ? heroId : G.hero); follow(1); return; } if (a === 'menu') return openMenu(); if (a === 'resume') { mode = 'play'; return closePanel(); }
-  if (a === 'charm' && shop.got.length < shop.picks && !shop.got.includes(+v)) { shop.got.push(+v); const k = shop.charms[v][0]; G.up[k]++; if (k === 'hp') G.p.hp += 20; }
+  if (a === 'charm' && shop.got.length < shop.picks && !shop.got.includes(+v)) { shop.got.push(+v); const k = shop.charms[v][0]; G.up[k] = lv(k) + 1; if (k === 'hp') G.p.hp += 20; }
   if (a === 'up' && pay(upCost(G.guns[v]))) G.guns[v].lv++; if (a === 'heal' && pay(20)) G.p.hp = maxHp(); if (a === 'bomb' && pay(15)) G.bombs++;
   if (a === 'fuse' && G.guns[v].lv > 0 && pay(fuseCost(G.guns[v]))) { const o = G.guns[v]; G.guns[v] = { ...newGun(FUSE[o.id][0]), lv: o.lv }; G.cur = +v; sfx('ghep'); toast(T(['Ghép thành công: ', 'Fused: ']) + T(GUNS[G.guns[v].id].n)); }
   if (a === 'buy' && pay(GUNS[v].cost)) { G.bag[v] = 1; G.guns[1] = newGun(v); G.cur = 1; } if (a === 'next') { G.night++; return startNight(); }
@@ -725,9 +803,10 @@ $('pause').onclick = pause; $('rest').onclick = () => mode === 'play' && openSho
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 layout(); loadMap('dinh');
 let last = 0, idle = 0;
+function advance(dt) { G.flash = Math.max(0, G.flash - dt); if (G.freeze > 0) { G.freeze -= dt; return; } const slow = G.slowmo > 0; if (slow) G.slowmo -= dt; step(slow ? dt * .25 : dt); }
 function loop(t) {
   requestAnimationFrame(loop); soundFrame(); const dt = Math.min(.05, (t - last) / 1000); last = t;
-  if (G && mode !== 'menu') { if (mode === 'play') { step(dt); follow(Math.min(1, dt * 7)); } draw(); return; }
+  if (G && mode !== 'menu') { if (mode === 'play') { advance(dt); follow(Math.min(1, dt * 7)); } draw(); return; }
   idle += dt; const x = Math.round(clamp(700 + Math.sin(idle * .08) * 260, 0, Math.max(0, WW - W))), y = clamp(400, 0, Math.max(0, WH - H)); g.setTransform(1, 0, 0, 1, -x, -y); g.drawImage(GROUND, x, y, W, H, x, y, W, H); for (const o of VILLAGE.props) if (o.x > x - 100 && o.x < x + W + 100 && o.y > y && o.y < y + H + 110) A.put(g, A.prop(o.p), o.x, o.y); for (const [a, b] of VILLAGE.lamps) { g.drawImage(A.prop('long'), a - 7, b - 34); light(a, b - 24, 46, '255,190,90'); }
 }
 openMenu(); requestAnimationFrame(loop);

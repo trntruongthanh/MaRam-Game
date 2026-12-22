@@ -12,7 +12,10 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 ## Trong game có gì
 
 - **15 đêm, 3 vùng đất:** Sân Đình (đêm 1–5), Chợ Nổi (6–10), Rừng Tràm (11–15).
-- **3 nhân vật:** Tí, Mận và Bác Tư, mỗi người một kỹ năng, cùng chó Mực đi theo nhặt xu.
+- **5 nhân vật:** Tí, Mận, Bác Tư, và mở thêm Chú thợ rèn, Bà bán nước. Chó Mực đi theo nhặt xu.
+- **10 lá bùa lạ** đổi hẳn lối chơi: quái nổ dây chuyền, dấu chân lửa, sét đánh, Mực cắn quái...
+- **Vỏ ốc và Kho làng:** thua vẫn giữ được, dùng để mạnh lên và mở đồ mới cho ván sau.
+- **Chuỗi hạ quái:** hạ liên tiếp để nhận thưởng.
 - **11 khẩu súng chế từ đồ dân gian:** ống thụt, súng bắp, súng ớt, nỏ thần, đèn ông sao, ống lói và 5 khẩu ghép.
 - **6 loại quái và 3 trùm** lấy cảm hứng từ chuyện kể: ma trơi, ma da, Ông Ba Bị, Mộc Tinh, Chằn Tinh...
 - **Cứu dân làng:** ai được cứu sẽ giúp lại bạn đến hết ván.
