@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Thiết kế Ma Rằm</title>
+<meta name="claude:search" content="Visual design sheet for an original top-down pixel art survival shooter set in a Vietnamese village at night. Shows playable heroes, folk-made guns, monsters and bosses, fifteen waves tied to the phases of the moon, villagers to rescue, special nights, three maps and pick-up items, all with stats. Readers can put any gun in the heroes' hands and switch between Vietnamese and English. Deep teal night, cream moon and lotus pink look. Also known as a game design document, GDD or concept art sheet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#12343f;--deep:#0c2630;--moon:#fff1c9;--pink:#ff86a3;--ink:#10212b;--soft:#b9d6d2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--night);color:var(--moon);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bungee,'Be Vietnam Pro',sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5.4vw,52px)}h2{font-size:clamp(27px,3.6vw,40px)}h3{font-size:20px}
+p{margin:0;max-width:66ch}
+canvas{display:block;image-rendering:pixelated;max-width:100%}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.cream{background:var(--moon);color:var(--ink)}.deep{background:var(--deep)}
+.lead{margin:12px 0 28px}
+header{padding:32px max(5vw,16px) 18px}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:start}
+header p{grid-column:1/-1}.brand{display:flex;gap:18px;align-items:center}.brand canvas{width:88px;border:3px solid var(--moon)}
+.lang{display:flex;border:2px solid var(--moon)}
+.lang button{min-width:52px;min-height:44px;border:0;background:none;color:var(--moon);font:700 15px 'Be Vietnam Pro',sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--moon);color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#scene{width:100%;height:auto}
+.cap{padding:12px max(5vw,16px);background:var(--deep);color:var(--soft);font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);background:var(--deep)}
+nav a{flex:none;color:var(--moon);padding:11px 14px 11px 0;font-weight:600;text-underline-offset:5px}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px}
+.stand{background:#2f7d5c;height:190px;display:flex;align-items:flex-end;justify-content:center;border-bottom:18px solid #c98863;margin-bottom:16px}
+.stand canvas{width:auto;height:160px;max-width:none}
+.team p{margin-top:8px}.sub{color:var(--pink);font-weight:600}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.pick button{background:var(--deep);border:2px solid transparent;color:var(--moon);min-height:60px;padding:6px 12px;font:600 14px 'Be Vietnam Pro',sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.pick button[aria-pressed=true]{border-color:var(--pink);background:#1d4c59}.pick canvas{width:69px}
+.stat{display:grid;grid-template-columns:104px 1fr 44px;gap:10px;align-items:center;font-size:14px;margin-top:6px}
+.stat i{display:block;height:10px;background:color-mix(in srgb,currentColor 18%,transparent)}.stat i b{display:block;height:100%;background:var(--pink)}
+.cream .stat i b{background:#b34f50}.stat span:last-child{text-align:right;font-weight:700}
+.guns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}
+.guns article{display:grid;grid-template-columns:184px minmax(0,1fr);gap:20px;align-items:start}
+.guns canvas{width:184px}.guns p{margin:6px 0 10px}
+.how{font-weight:700;color:#97283c}
+.foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 32px}
+.foes .pic{height:150px;display:flex;align-items:flex-end;margin-bottom:12px}
+.mix{display:flex;gap:10px;align-items:center}.mix canvas{height:44px;width:auto}.big canvas{width:230px;margin:12px 0}.foes p{margin-top:6px}.nums{font-weight:700;color:var(--pink);margin-top:6px}
+.boss{margin-top:44px;padding-top:36px;border-top:2px solid #2d5a66}.boss .pic{height:250px}
+.scroll{overflow-x:auto}
+.waves{display:grid;grid-template-columns:repeat(15,minmax(44px,1fr));gap:6px;min-width:900px;align-items:end;margin-top:28px;text-align:center}
+.waves div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.waves i{display:block;width:100%;background:#26878a}.waves .b i{background:var(--pink)}.waves b{font-size:15px}
+.waves .new{height:84px}.waves .new canvas{max-width:54px;height:auto}.waves .m{width:36px;margin:8px 0 2px}
+.waves span{font-size:13px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;margin-top:32px}.rules h3{margin-bottom:6px}
+.maps{display:grid;gap:44px}.maps article{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px 32px;align-items:center}
+.maps canvas{width:100%;height:auto}.maps p{margin-top:10px}
+.items{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 24px}
+.items canvas{width:96px;height:96px;margin-bottom:10px}.items p{margin-top:4px;font-size:15px}.items .how{color:#97283c}
+.next{background:#ff9bb3;color:var(--ink)}.next ol{margin:20px 0 0;padding-left:1.3em;display:grid;gap:10px;max-width:72ch}
+@media(max-width:960px){.team,.foes,.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.guns{grid-template-columns:minmax(0,1fr)}.items{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}.maps article,.foes,.rules,.team{grid-template-columns:minmax(0,1fr)}.guns article{grid-template-columns:minmax(0,1fr);gap:8px}.boss .pic{height:auto}.foes .pic{height:auto}}
+</style></head><body>
+<header><div class="in">
+<div class="brand"><canvas data-a='["avatar"]'></canvas><h1 data-en="Ma Rằm">Ma Rằm</h1></div>
+<div class="lang" role="group" aria-label="Tiếng Việt / English"><button id="vi">VN</button><button id="en">EN</button></div>
+<p data-en="A top-down pixel shooter. Hold the village for 15 nights. The fuller the moon, the more spirits come.">Game bắn súng pixel nhìn từ trên xuống. Giữ làng qua 15 đêm, trăng càng tròn thì ma quỷ kéo về càng đông.</p>
+</div></header>
+<canvas id="scene" role="img" aria-label="Game"></canvas>
+<p class="cap" style="max-width:none" data-en="Game screen mock-up: health and coins top left, the current night on the moon, monsters left top right, two gun slots and a bomb slot at the bottom.">Phác thảo màn chơi: góc trái là máu và xu, mặt trăng ở giữa là đêm hiện tại, góc phải là số quái còn lại, bên dưới là 2 ô súng và ô bom.</p>
+<nav><a href="#heroes" data-en="Heroes">Nhân vật</a><a href="#guns" data-en="Guns">Súng</a><a href="#fuse" data-en="Fusions">Ghép súng</a><a href="#foes" data-en="Monsters">Quái</a><a href="#nights" data-en="15 nights">15 đêm</a><a href="#folk" data-en="Villagers">Dân làng</a><a href="#maps" data-en="Maps">Map</a><a href="#items" data-en="Items">Item</a></nav>
+<main>
+<section class="band" id="heroes"><div class="in"><h2 data-en="Three villagers and one dog">Ba người giữ làng và một con chó</h2>
+<p class="lead" data-en="Pick a gun to see it in their hands.">Bấm vào một khẩu súng để xem nhân vật cầm trên tay.</p>
+<div class="pick" id="pick"></div><div class="team" id="team"></div></div></section>
+<section class="band cream" id="guns"><div class="in"><h2 data-en="Six guns made from things around the house">Sáu khẩu súng chế từ đồ trong nhà</h2>
+<p class="lead" data-en="Carry up to two. The pop gun never runs out of ammo, so you are never empty-handed.">Mang tối đa hai khẩu. Ống thụt có đạn vô hạn nên không bao giờ tay không.</p>
+<div class="guns" id="gunlist"></div></div></section>
+<section class="band" id="fuse"><div class="in"><h2 data-en="Fuse a level 2 gun into a new one">Súng cấp 2 ghép thành súng mới</h2>
+<p class="lead" data-en="Fusing happens at the market stall for 50 coins. The ingredient counts once you have picked it up in that run. If you never found it, you can buy it along with the fusion.">Ghép ở sạp hàng, giá 50 xu. Nguyên liệu chỉ cần từng nhặt được trong ván đó. Chưa có thì mua kèm, giá cao hơn.</p><div class="foes" id="fuselist"></div></div></section>
+<section class="band deep" id="foes"><div class="in"><h2 data-en="Monsters out of old folk tales">Quái bước ra từ chuyện kể ngày xưa</h2>
+<p class="lead" data-en="Each one forces a different way of moving. Health shown is the base value, before the nightly increase.">Mỗi con ép người chơi di chuyển một kiểu khác nhau. Máu ghi bên dưới là mức gốc, chưa cộng theo đêm.</p>
+<div class="foes" id="foelist"></div><div class="foes boss" id="bosslist"></div></div></section>
+<section class="band" id="nights"><div class="in"><h2 data-en="Fuller moon, bigger crowd">Trăng tròn dần, quái đông dần</h2>
+<p class="lead" id="sum" style="margin-bottom:0"></p><div class="scroll" tabindex="0"><div class="waves" id="waves"></div></div>
+<div class="rules"><div><h3 data-en="They get tougher">Trâu dần lên</h3><p data-en="Regular monsters gain 12% of their base health each night, more after night 5, when they also hit harder. Bosses keep the health shown.">Máu quái thường tăng thêm 12% mức gốc mỗi đêm, sau đêm 5 tăng nhanh hơn và đánh cũng đau hơn. Trùm giữ nguyên máu đã ghi.</p></div>
+<div><h3 data-en="The screen never floods">Không tràn màn hình</h3><p data-en="At most 10 at once on night one, 2 more each night, never above 30. The rest wait their turn.">Cùng lúc có tối đa 10 con ở đêm đầu, mỗi đêm thêm 2, nhiều nhất là 30. Số còn lại xếp hàng vào sau.</p></div>
+<div><h3 data-en="Between nights">Nghỉ giữa hai đêm</h3><p data-en="Pick 1 of 3 charms to grow stronger, then spend coins to buy or upgrade guns.">Chọn 1 trong 3 lá bùa để tăng sức mạnh, rồi dùng xu mua hoặc nâng cấp súng.</p></div>
+<div><h3 data-en="Easy">Mức Dễ</h3><p data-en="20% fewer monsters, 40% less damage, slightly slower. The boss throws 2 sacks.">Quái ít hơn 20%, sát thương giảm 40%, đi chậm hơn một chút. Trùm ném 2 bị.</p></div>
+<div><h3 data-en="Normal">Mức Thường</h3><p data-en="Every number on this page is for Normal.">Mọi con số trên trang này là của mức Thường.</p></div>
+<div><h3 data-en="Hard">Mức Khó</h3><p id="hardnote" data-en="30% more monsters with 30% more health, 30% more damage, 12% faster. Nights 2 to 4 are all special. The boss throws 5 sacks.">Quái đông hơn 30%, máu nhiều hơn 30%, sát thương tăng 30%, nhanh hơn 12%. Đêm 2 đến 4 đều là đêm đặc biệt. Trùm ném 5 bị.</p></div></div></div></section>
+<section class="band cream" id="folk"><div class="in"><h2 data-en="Rescue the villagers, they pay you back">Cứu dân làng, họ sẽ giúp lại</h2>
+<p class="lead" data-en="Each night, ghosts corner one person somewhere on the map. You have 50 seconds (65 on Easy, 40 on Hard) to clear them and reach that person. Fail, and they can turn up again on a later night.">Mỗi đêm ma vây một người ở đâu đó trên map. Có 50 giây (mức Dễ 65, mức Khó 40) để dẹp hết ma và chạy tới. Cứu hụt thì đêm sau người đó vẫn có thể xuất hiện lại.</p><div class="team" id="folklist"></div>
+<h2 style="margin-top:52px" data-en="Three nights with their own rules">Ba kiểu đêm có luật riêng</h2><div class="rules" id="moods" style="margin-top:20px"></div></div></section>
+<section class="band deep" id="maps"><div class="in"><h2 style="margin-bottom:28px" data-en="Three maps, three ways to fight">Ba map, mỗi map một cách đánh</h2><div class="maps" id="maplist"></div></div></section>
+<section class="band cream" id="items"><div class="in"><h2 style="margin-bottom:28px" data-en="Dropped by monsters and broken jars">Đồ rớt ra khi hạ quái và đập chum</h2><div class="items" id="itemlist"></div></div></section>
+<section class="band next"><div class="in"><h2 data-en="Where the game stands">Game đang tới đâu</h2><ol>
+<li data-en="Playable from night 1 to night 15: 3 heroes, 11 guns, 6 monsters, 3 bosses and 3 maps.">Chơi được từ đêm 1 đến đêm 15: 3 nhân vật, 11 khẩu súng, 6 loại quái, 3 trùm và 3 map.</li>
+<li data-en="A run is saved at the start of every night. After a defeat you can retry from night 6 or 11 once you have reached it.">Ván được lưu vào đầu mỗi đêm. Thua thì chơi lại được từ đêm 6 hoặc 11 nếu đã tới đó.</li>
+<li data-en="Controls: WASD and mouse on computers, two virtual sticks on phones.">Điều khiển: máy tính dùng WASD và chuột, điện thoại dùng hai cần ảo.</li></ol></div></section>
+</main>
+<script src="art.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),A=ART;let lang='vi',held='bap';
+try{lang=localStorage.getItem('lang')==='en'?'en':'vi'}catch(e){}
+const L=p=>Array.isArray(p)?p[lang==='en'?1:0]:p;
+const HEROES=[
+ {id:'ti',n:['Tí','Tí'],s:['Chăn trâu, lanh tay','Quick buffalo herder'],hp:100,sp:100,d:['Kỹ năng Lộn nhào: lăn một đoạn, không dính đòn, hồi 3 giây. Dễ chơi nhất.','Skill, Roll: tumble a short way and take no damage, 3 second cooldown. Easiest to play.']},
+ {id:'man',n:['Mận','Mận'],s:['Lái ghe chợ nổi','Floating market boat pilot'],hp:80,sp:120,d:['Kỹ năng Quất khăn: hất văng mọi quái sát người, hồi 6 giây. Chạy nhanh nhưng mỏng máu.','Skill, Scarf whip: knocks back everything close by, 6 second cooldown. Fast but fragile.']},
+ {id:'tu',n:['Bác Tư','Uncle Tư'],s:['Trưởng xóm','Hamlet chief'],hp:140,sp:85,d:['Kỹ năng Gõ mõ: quái quanh mình choáng 2 giây, hồi 10 giây. Chậm mà lì đòn.','Skill, Wooden gong: stuns nearby monsters for 2 seconds, 10 second cooldown. Slow but tough.']},
+ {id:'muc',n:['Mực','Mực'],s:['Chó đi theo','Dog companion'],d:['Theo mọi nhân vật. Tự nhặt xu gần đó và sủa về phía quái sắp nhào vào từ ngoài màn hình. Không bị thương.','Follows any hero. Picks up nearby coins and barks toward monsters about to rush in from off screen. Cannot be hurt.']}];
+const GUNS=[
+ {id:'ong',n:['Ống thụt','Bamboo pop gun'],h:['Súng khởi đầu, đạn vô hạn','Starter gun, endless ammo'],d:['Đồ chơi ống tre bắn hạt. Bắn từng viên, chắc tay.','A bamboo toy that fires pellets. One steady shot at a time.'],dm:12,r:4,rg:70},
+ {id:'bap',n:['Súng bắp','Corn gun'],h:['Xả nhanh','Rapid fire'],d:['Bắn bỏng ngô liên thanh, đạn hơi tản. Băng 60 viên.','Sprays popcorn with a slight spread. 60 round magazine.'],dm:7,r:12,rg:60},
+ {id:'ot',n:['Súng ớt','Chilli gun'],h:['Áp sát','Close range'],d:['Mỗi phát 6 mảnh ớt cay, quái dính ớt cháy thêm 2 giây. Băng 6 viên.','6 hot chilli shards per shot, and monsters hit burn for 2 more seconds. 6 round magazine.'],dm:54,r:1.2,rg:30,t:'6 × 9'},
+ {id:'no',n:['Nỏ thần','Magic crossbow'],h:['Xuyên hàng','Pierces a line'],d:['Một mũi tên xuyên tối đa 4 con. Tầm xa nhất. Băng 5 mũi.','One bolt goes through up to 4 monsters. Longest range. 5 bolt magazine.'],dm:55,r:1.1,rg:100},
+ {id:'loi',n:['Ống lói','Bamboo cannon'],h:['Nổ diện rộng','Wide blast'],d:['Đại bác tre. Nổ trúng cả đám, nhưng đứng gần cũng bị hất ngã. Băng 2 quả.','Hits a whole crowd, but knocks you down too if you stand close. 2 shot magazine.'],dm:90,r:.6,rg:75},
+ {id:'sao',n:['Đèn ông sao','Star lantern'],h:['Nảy qua 3 con','Chains to 3'],d:['Tia sáng nối từ con này sang con kế, làm chậm ma. Băng 40 nhịp.','A beam that jumps from one monster to the next and slows spirits. 40 pulse magazine.'],dm:9,r:5,rg:50}];
+const FOES=[
+ {id:'troi',k:3,w:1,n:['Ma trơi','Ghost flame'],hp:20,a:5,d:['Bay thẳng vào người theo bầy. Yếu, nhưng đông là bị quây.','Flies straight at you in swarms. Weak, but dangerous once you are surrounded.']},
+ {id:'coc',k:3,w:2,n:['Cóc tía','Purple toad'],hp:45,a:10,d:['Ngồi im rồi nhảy vọt tới chỗ bạn vừa đứng. Đổi hướng là né được.','Sits still, then leaps to where you just stood. Change direction to dodge.']},
+ {id:'chum',k:3,w:3,n:['Chum ma','Haunted jar'],hp:90,a:12,d:['Chậm và lì. Vỡ ra sẽ thả thêm 2 con ma trơi.','Slow and tough. Releases 2 ghost flames when it breaks.']},
+ {id:'nhin',k:3,w:4,n:['Bù nhìn','Scarecrow'],hp:70,a:12,d:['Đứng xa phóng rơm nhọn. Phải nấp hoặc ưu tiên hạ trước.','Throws sharp straw from afar. Take cover or bring it down first.']},
+ {id:'den',k:3,w:6,n:['Đèn lồng nổ','Bomb lantern'],hp:35,a:35,d:['Chạy tới, nhấp nháy rồi nổ. Bắn sớm thì nó nổ luôn đám quái bên cạnh.','Runs up, blinks, then explodes. Shoot it early to blow up the monsters beside it.']},
+ {id:'da',k:3,w:7,n:['Ma da','Water ghost'],hp:130,a:15,d:['Lặn mất rồi trồi lên gần bạn, kéo chân làm chậm 1 giây.','Dives out of sight, surfaces near you and grabs your legs, slowing you for 1 second.']}];
+const BOSS=[
+ {id:'babi',k:3,w:5,n:['Ông Ba Bị','Sack Man'],hp:3000,a:25,d:['Ném ba cái bị, mỗi bị bung ra một bầy ma trơi. Hết bị thì lao thẳng vào người.','Throws three sacks, each releasing a swarm of ghost flames. Out of sacks, he charges.']},
+ {id:'moc',k:3,w:10,n:['Mộc Tinh','Tree Demon'],hp:4000,a:30,d:['Cắm rễ một chỗ, rễ trồi lên theo vệt báo trước. Chỉ mất máu mạnh khi há miệng.','Rooted in place. Roots burst up along a warning line. Takes heavy damage only while its mouth is open.']},
+ {id:'chan',k:3,w:15,n:['Chằn Tinh','Ogre King'],hp:9000,a:40,d:['Trùm cuối đêm rằm. Bổ rìu, dậm đất, còn nửa máu thì phá luôn vật cản trên map.','Final boss of the full moon. Swings an axe, stomps the ground, and smashes the cover on the map at half health.']}];
+const MAPS=[
+ {id:'dinh',n:['Sân Đình, đêm 1 đến 5','Village Hall, nights 1 to 5'],d:['Sân gạch rộng, chum và thùng làm chỗ nấp. Quái vào từ bốn phía. Đình nằm giữa một ngôi làng rộng gấp 20 lần khung hình, camera đi theo nhân vật.','A wide brick yard with jars and crates for cover. Monsters come from all four sides. The hall sits in a village 20 screens wide in area, and the camera follows you.'],x:['Nét riêng: gõ trống đình một lần mỗi đêm, đẩy lùi toàn bộ quái.','Special: beat the hall drum once a night to push back every monster.']},
+ {id:'cho',n:['Chợ Nổi, đêm 6 đến 10','Floating Market, nights 6 to 10'],d:['Sàn gỗ nối nhau bằng lối hẹp, quái dồn thành hàng. Nỏ thần và ống lói rất mạnh ở đây.','Wooden decks joined by narrow walkways, so monsters line up. The crossbow and cannon shine here.'],x:['Nét riêng: rơi xuống nước mất 10 máu và bơi chậm, ma da rình sẵn.','Special: falling in costs 10 health and slows you, with water ghosts waiting.']},
+ {id:'tram',n:['Rừng Tràm, đêm 11 đến 15','Cajuput Forest, nights 11 to 15'],d:['Bảy cù lao giữa bèo xanh, nối nhau bằng đường đất. Lội bèo được nhưng đi chậm hẳn.','Seven islands in green duckweed joined by mud paths. You can wade, but slowly.'],x:['Nét riêng: sương dâng mỗi 30 giây làm tầm nhìn hẹp lại quanh lồng đèn.','Special: fog rises every 30 seconds and you see only around the lanterns.']}];
+const ITEMS=[
+ ['tim',['Tim','Heart'],['Hồi 15 máu, rớt nhiều nhất','Restores 15 health, the most common drop']],
+ ['banhmi',['Bánh mì','Bánh mì'],['Hồi 30 máu','Restores 30 health']],['dua',['Dừa tươi','Fresh coconut'],['Hồi 60 máu, hiếm','Restores 60 health, rare']],
+ ['caphe',['Cà phê sữa đá','Iced milk coffee'],['Chạy nhanh hơn 35% trong 8 giây','Run 35% faster for 8 seconds']],['mam',['Mâm đồng','Brass tray'],['Chặn 3 đòn kế tiếp','Blocks the next 3 hits']],
+ ['nhang',['Lư hương','Incense burner'],['Quái quanh bạn chậm một nửa trong 6 giây','Nearby monsters move at half speed for 6 seconds']],['keo',['Kẹo kéo','Pull candy'],['Hút hết xu và đồ trên map','Pulls in every coin and item on the map']],
+ ['no',['Dừa nổ','Coconut bomb'],['Bom ném tay, 120 sát thương vùng','Thrown bomb, 120 area damage']],['bua',['Bùa vàng','Yellow charm'],['Sát thương gấp đôi trong 8 giây','Double damage for 8 seconds']],['toi',['Tỏi','Garlic'],['Quái lại gần bị đốt trong 8 giây','Burns monsters that come close for 8 seconds']],['choi',['Chổi chà','Yard broom'],['Quét văng mọi quái quanh mình','Sweeps away every monster around you']],
+ ['gio',['Giỏ đạn','Ammo basket'],['Nạp đầy cả hai súng','Refills both guns']],['xu',['Xu cổ','Old coin'],['1 xu, để mua và nâng súng','1 coin, buys and upgrades guns']],['xau',['Xâu tiền','String of coins'],['5 xu','5 coins']],['vang',['Hũ vàng','Pot of gold'],['20 xu, rất hiếm','20 coins, very rare']]];
+const FUSE=[['ong','item','mam','ong2',['Ống thụt nảy','Ricochet gun'],['Đạn nảy sang 3 con nữa.','Shots bounce to 3 more monsters.']],['bap','gun','ot','bap2',['Bỏng ngô cay','Spicy popcorn'],['Bắn liên thanh và gây cháy. Bắt đầu từ súng ớt cũng được.','Rapid fire that burns. Starting from the chilli gun works too.']],['no','item','bua','no2',['Nỏ ba mũi','Triple crossbow'],['Ba mũi một lần, mũi nào cũng xuyên 4 con.','Three bolts at once, each piercing 4.']],['sao','item','nhang','sao2',['Đèn kéo quân','Parade lantern'],['Tia nảy qua 6 con và làm chậm lâu hơn.','Beam chains to 6 and slows for longer.']],['loi','item','no','loi2',['Ống lói kép','Double cannon'],['Nổ xong bung thêm 4 quả nổ nhỏ.','Each blast scatters 4 smaller ones.']]];
+const FOLK=[['nuoc',['Bà bán nước','Drink seller'],['Hồi 40 máu đầu mỗi đêm.','Restores 40 health at the start of each night.']],['ren',['Chú thợ rèn','Blacksmith'],['Nâng súng rẻ hơn 40%.','Gun upgrades cost 40% less.']],['do',['Thầy đồ','Old scholar'],['Được chọn 2 trong 4 lá bùa.','Pick 2 of 4 charms.']],['be',['Bé Bi','Little Bi'],['Tặng hũ vàng 20 xu. Chỉ xuất hiện khi đã cứu đủ ba người kia.','Gives 20 coins. Appears once the other three are safe.']]];
+const MOODS=[[['Trăng máu','Blood moon'],['Quái đông gấp rưỡi, tiền rớt gấp đôi.','Half again as many monsters, double coins.']],[['Đêm sương','Foggy night'],['Chỉ thấy rõ quanh mình và lồng đèn, trong sương lấp ló mắt đỏ. Vật phẩm rớt nhiều hơn.','You see only near yourself and the lanterns, with red eyes in the fog. More items drop.']],[['Đêm mưa','Rainy night'],['Nước ao dâng lên, ma da lặn dưới vũng nước rồi trồi lên kéo chân.','Ponds overflow. Water ghosts travel as puddles, then surface and grab your legs.']]];
+const count=n=>10+4*(n-1)+Math.floor((n-1)**2/4);
+const bar=(l,v,p)=>`<div class="stat"><span>${l}</span><i><b style="width:${p}%"></b></i><span>${v}</span></div>`;
+const pic=(t,...a)=>`<canvas data-a='${JSON.stringify([t,...a])}'></canvas>`;
+const paint=root=>root.querySelectorAll('canvas[data-a]').forEach(c=>{const[t,id,x,k]=JSON.parse(c.dataset.a),s=t==='armed'?A.armed(id,x):A[t](id);c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);if(t==='foe'&&k)c.style.width=s.width*k+'px'});
+const fill=(id,h)=>{$(id).innerHTML=h;paint($(id))};
+const foe=f=>`<article><div class="pic">${pic('foe',f.id,0,f.k)}</div><h3>${L(f.n)}</h3><p class="nums">${L([`Từ đêm ${f.w}, ${f.hp} máu, ${f.a} sát thương`,`From night ${f.w}, ${f.hp} HP, ${f.a} damage`])}</p><p>${L(f.d)}</p></article>`;
+const boss=f=>foe(f).replace(L(['Từ đêm','From night']),L(['Trùm đêm','Boss of night']));
+function team(){
+ fill('pick',GUNS.map(g=>`<button data-g="${g.id}" aria-pressed="${g.id===held}">${pic('gun',g.id)}${L(g.n)}</button>`).join(''));
+ fill('team',HEROES.map(h=>`<article><div class="stand">${h.hp?pic('armed',h.id,held):pic('hero',h.id)}</div><h3>${L(h.n)}</h3><p class="sub" style="margin-top:2px">${L(h.s)}</p>${h.hp?bar(L(['Máu','Health']),h.hp,h.hp/1.4)+bar(L(['Tốc độ','Speed']),h.sp+'%',h.sp/1.2):''}<p>${L(h.d)}</p></article>`).join(''));
+}
+function render(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-en]').forEach(e=>{e.dataset.vi??=e.textContent;e.textContent=e.dataset[lang]});
+ document.title=L(['Thiết kế Ma Rằm','Ma Rằm design']);
+ $('scene').setAttribute('aria-label',L(['Phác thảo màn chơi ở Sân Đình','Mock-up of the game screen at the Village Hall']));
+ for(const i of['vi','en'])$(i).setAttribute('aria-pressed',i===lang);
+ team();
+ fill('gunlist',GUNS.map(g=>`<article>${pic('gun',g.id)}<div><h3>${L(g.n)}</h3><p class="how">${L(g.h)}</p><p>${L(g.d)}</p>${bar(L(['Sát thương','Damage']),g.t||g.dm,g.dm/.9)}${bar(L(['Phát/giây','Shots/sec']),L([String(g.r).replace('.',','),g.r]),g.r/.12)}${bar(L(['Tầm bắn','Range']),g.rg,g.rg)}</div></article>`).join(''));
+ fill('foelist',FOES.map(foe).join(''));fill('bosslist',BOSS.map(boss).join(''));
+ const all=[...FOES,...BOSS],tot=Array.from({length:15},(_,i)=>count(i+1)).reduce((a,b)=>a+b);
+ $('sum').textContent=L([`Đêm đầu ${count(1)} con, đêm rằm ${count(15)} con, cả ván ${tot} con chưa tính trùm và quái đẻ thêm. Hình phía trên cột là quái mới xuất hiện đêm đó, cột hồng là đêm có trùm.`,`Night one brings ${count(1)} monsters and the full moon brings ${count(15)}. A full run is ${tot}, not counting bosses and spawned extras. The picture above a bar is the newcomer that night, and pink bars are boss nights.`]);
+ fill('waves',Array.from({length:15},(_,i)=>{const n=i+1,f=all.find(x=>x.w===n);return`<div class="${n%5?'':'b'}"><div class="new">${f?pic('foe',f.id):''}</div><b>${count(n)}</b><i style="height:${count(n)*1.3}px"></i><canvas class="m" data-a='["moon",${n}]'></canvas><span>${L(['Đêm '+n,'Night '+n])}</span></div>`}).join(''));
+ fill('fuselist',FUSE.map(([a,t,i,to,n,d])=>`<article><div class="mix">${pic('gun',a)}<b>+</b>${pic(t,i)}</div><div class="big">${pic('gun',to)}</div><h3>${L(n)}</h3><p>${L(d)}</p></article>`).join(''));
+ fill('folklist',FOLK.map(([id,n,d])=>`<article><div class="stand">${pic('npc',id)}</div><h3>${L(n)}</h3><p>${L(d)}</p></article>`).join(''));
+ fill('moods',MOODS.map(([n,d])=>`<div><h3>${L(n)}</h3><p>${L(d)}</p></div>`).join(''));
+ fill('maplist',MAPS.map(m=>`<article>${pic('map',m.id)}<div><h3>${L(m.n)}</h3><p>${L(m.d)}</p><p class="sub">${L(m.x)}</p></div></article>`).join(''));
+ fill('itemlist',ITEMS.map(([id,n,d])=>`<article>${pic('item',id)}<h3>${L(n)}</h3><p>${L(d)}</p></article>`).join(''));
+}
+for(const i of['vi','en'])$(i).onclick=()=>{lang=i;try{localStorage.setItem('lang',i)}catch(e){}render()};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){held=b.dataset.g;team();$('pick').querySelector(`[data-g=${held}]`).focus()}};
+render();paint(document.querySelector('.brand'));
+
+// living mock-up of the game screen
+const sc=$('scene'),g=sc.getContext('2d');let W,H,ox;
+const size=()=>{W=innerWidth<600?270:480;H=W===270?250:innerWidth>1100?232:270;ox=Math.round((480-W)/2);sc.width=W;sc.height=H;g.imageSmoothingEnabled=false};
+const mob=[['troi',330,140],['troi',352,160],['troi',344,186],['coc',300,216],['chum',372,214],['nhin',382,146],['den',160,212],['da',122,170],['troi',150,136]];
+function frame(t){
+ const oy=270-H>0?14:0;g.setTransform(1,0,0,1,0,0);g.save();g.translate(-ox,-oy);
+ const hx=236,hy=186,ppl=mob.map(([id,x,y],i)=>{const dx=hx-x,dy=hy-y,d=Math.hypot(dx,dy),s=((t*.5+i*3)%14);return[A.foe(id,t+i>>1),x+dx/d*s,y+dy/d*s]});
+ ppl.push([A.armed('ti','bap',t>>1),hx+12,hy,.2,-12],[A.hero('muc',t>>1),202,196]);
+ A.drawMap(g,'dinh',ppl);
+ A.glow(g,hx,hy-14,60,'255,214,140',.3);
+ for(let i=0;i<5;i++){const k=((t*7+i*17)%85),x=hx+42+k,y=hy-14-k*(.12+(i%3-1)*.16);if(k<78){g.fillStyle='#f2ae3d';g.fillRect(x-4|0,y+1|0,4,1);g.fillStyle='#10212b';g.fillRect((x|0)-1,(y|0)-1,5,5);g.fillStyle='#fffaea';g.fillRect(x|0,y|0,3,3)}}
+ if(t%2)A.glow(g,hx+40,hy-13,13,'255,225,130',.9);
+ [['xu',268,212],['banhmi',160,170],['caphe',258,122]].forEach(([i,x,y],k)=>g.drawImage(A.item(i),x,y+Math.round(Math.sin(t/3+k)),14,14));
+ g.restore();
+ // HUD, no words so it needs no translation
+ const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ R(8,8,28,28,'#10212b');R(9,9,26,26,'#2f7d5c');g.drawImage(A.hero('ti'),2,0,30,24,9,11,26,22);
+ R(39,9,72,10,'#10212b');R(40,10,70,8,'#5a2436');R(40,10,55,8,'#d8434f');R(40,10,55,2,'#ff7a6b');for(let x=54;x<110;x+=14)R(x,10,1,8,'#10212b');
+ g.drawImage(A.item('xu'),38,21,14,14);A.num(g,128,54,23);
+ g.drawImage(A.moon(4),W/2-18|0,4);A.num(g,'4/15',W/2-15|0,40);
+ g.drawImage(A.foe('troi'),W-58,5);A.num(g,19,W-30,13,3);
+ const bx=(W/2|0)-66,by=H-36;R(bx,by,58,28,'#10212b');R(bx+1,by+1,56,26,'#fff1c9');g.drawImage(A.gun('bap'),bx+6,by+3);
+ R(bx+61,by+6,40,22,'#10212b');R(bx+62,by+7,38,20,'#28566a');g.drawImage(A.gun('ong'),bx+64,by+10,34,16);
+ R(bx+104,by+6,28,22,'#10212b');R(bx+105,by+7,26,20,'#28566a');g.drawImage(A.item('no'),bx+106,by+7,18,18);A.num(g,2,bx+123,by+15);
+ A.num(g,'42/60',bx+9,by-14);
+}
+let t=0;size();frame(0);const sized=()=>{size();frame(t)};addEventListener('resize',sized);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden&&scrollY<innerHeight*1.5)frame(++t)},120);
+}
+</script></body></html>

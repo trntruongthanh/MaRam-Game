@@ -1,0 +1,62 @@
+<p align="center"><img src="brand/avatar-512.png" width="200" alt="Avatar game Ma Rằm"></p>
+
+<h1 align="center">Ma Rằm</h1>
+<p align="center"><b>Giữ làng mười lăm đêm trăng</b></p>
+<p align="center">Tác giả: <a href="https://github.com/trntruongthanh"><b>Thanh Tran</b></a></p>
+
+Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duyệt. Mỗi đêm trăng tròn thêm một chút, và ma quỷ kéo về làng đông hơn một chút. Bạn phải trụ qua đủ mười lăm đêm.
+
+*A top-down pixel art survival shooter set in the Vietnamese countryside. [English summary below](#english).*
+
+## Trong game có gì
+
+- **15 đêm, 3 vùng đất:** Sân Đình (đêm 1–5), Chợ Nổi (6–10), Rừng Tràm (11–15).
+- **3 nhân vật:** Tí, Mận và Bác Tư, mỗi người một kỹ năng, cùng chó Mực đi theo nhặt xu.
+- **11 khẩu súng chế từ đồ dân gian:** ống thụt, súng bắp, súng ớt, nỏ thần, đèn ông sao, ống lói và 5 khẩu ghép.
+- **6 loại quái và 3 trùm** lấy cảm hứng từ chuyện kể: ma trơi, ma da, Ông Ba Bị, Mộc Tinh, Chằn Tinh...
+- **Cứu dân làng:** ai được cứu sẽ giúp lại bạn đến hết ván.
+- **Đêm đặc biệt:** trăng máu, đêm sương, đêm mưa.
+- **3 mức độ khó**, tự lưu ván vào đầu mỗi đêm, có tiếng Việt và tiếng Anh.
+
+## Cách chơi
+
+| | Máy tính | Điện thoại |
+|---|---|---|
+| Di chuyển | WASD hoặc phím mũi tên | Kéo ngón trái |
+| Ngắm và bắn | Chuột | Kéo ngón phải |
+| Kỹ năng | Space | Nút kỹ năng |
+| Ném bom | Q hoặc chuột phải | Nút Bom |
+| Đổi súng | 1, 2 hoặc lăn chuột | Nút Đổi súng |
+| Nạp đạn | R | Tự nạp khi hết băng |
+| Tắt tiếng, tạm dừng | M, Esc | Nút Dừng |
+
+## Chạy trên máy
+
+Tải mã nguồn về rồi mở `index.html` bằng trình duyệt. Không cần cài đặt gì thêm.
+
+```bash
+git clone https://github.com/trntruongthanh/MaRam-Game.git
+```
+
+## Mã nguồn
+
+Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toàn bộ hình ảnh và âm thanh được tạo bằng code.
+
+| Tệp | Nội dung |
+|---|---|
+| `index.html` | Trang game và giao diện |
+| `game.js` | Luật chơi, map, quái, trùm, sạp hàng |
+| `audio.js` | Nhạc nền và hiệu ứng, tổng hợp bằng Web Audio |
+| `design/art.js` | Toàn bộ pixel art |
+| `design/index.html` | Trang thiết kế: nhân vật, súng, quái, map, vật phẩm |
+| `tools/avatar.js` | Xuất avatar ra PNG: `node tools/avatar.js` |
+
+## English
+
+**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns, villagers to rescue, and nights of fog, rain and blood moon. Open `index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
+
+## Tác giả
+
+**Thanh Tran** ([@trntruongthanh](https://github.com/trntruongthanh))
+
+© 2026 Thanh Tran
