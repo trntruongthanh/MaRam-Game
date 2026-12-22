@@ -394,6 +394,11 @@ function skill() {
 function hitDrum() { // the village drum pushes everything back, once a night
   if (!G.drum || Math.hypot(G.p.x - MAP.drum[0], G.p.y - MAP.drum[1]) > 36) return; G.drum = 0; sweep(420, 420, 0, 1); ring(MAP.drum[0], MAP.drum[1] - 15, 300, '#ff7a6b'); G.shake = 8; sfx('trong'); toast(T(['Tùng! Quái bị đẩy lùi', 'Boom! Monsters pushed back']));
 }
+const isTouch = () => document.body.classList.contains('touch');
+function autoTarget(jars) {
+  const p = G.p, reach = Math.min(GUNS[G.guns[G.cur].id].rg + 10, 240), near = (list, far) => list.filter(e => !(e.sub > 0) && dist(e, p) < far + (e.r || 0)).sort((a, b) => dist(a, p) - dist(b, p)).find(e => canSee(p, e));
+  return near(G.foes, reach) || jars && near(G.boxes, Math.min(reach, 110));
+}
 function moveDir() {
   if (sticks.l) { const { dx, dy } = sticks.l, d = Math.hypot(dx, dy); return d < 8 ? { x: 0, y: 0 } : { x: dx / d, y: dy / d }; }
   const x = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), y = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0), d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d };
@@ -410,8 +415,10 @@ function step(dt) {
   const w = p.roll <= 0 && wet(p.x, p.y); p.dip = Math.max(0, (p.dip || 0) - dt);
   if (w && !p.wet) { burst(p.x, p.y, ['#7fd0d2', '#2f86a0', '#fffaea'], 10); if (MAP.fall && !p.dip && !G.over) { p.dip = 1.5; const n = Math.min(MAP.fall, Math.ceil(p.hp) - 1); if (n > 0) { p.hp -= n; num('-' + n, p.x, p.y - 34, '#ff7a6b'); } sfx('tom'); } } p.wet = w;
   let firing = mouse.down;
-  if (sticks.r) { const { dx, dy } = sticks.r; if (Math.hypot(dx, dy) > 10) { p.aim = Math.atan2(dy, dx); firing = true; } else firing = false; }
-  else if (document.body.classList.contains('touch')) { if (p.moving) p.aim = Math.atan2(m.y, m.x); }
+  if (isTouch()) { // holding the right side fires at the nearest monster; dragging takes over the aim
+    const r = sticks.r, t = autoTarget(!!r); firing = !!r;
+    if (r && Math.hypot(r.dx, r.dy) > 18) p.aim = Math.atan2(r.dy, r.dx); else if (t) p.aim = Math.atan2(t.y - (t.r || 8) - (p.y - 12), t.x - p.x); else if (p.moving) p.aim = Math.atan2(m.y, m.x);
+  }
   else p.aim = Math.atan2(mouse.y / S + cam.y - (p.y - 12), mouse.x / S + cam.x - p.x);
   if (p.reload > 0) { p.reload -= dt; if (p.reload <= 0) { const o = G.guns[G.cur], n = Math.min(GUNS[o.id].mag - o.mag, o.res); o.mag += n; o.res -= n; sfx('nap'); } }
   if (firing) shoot(); hitDrum(); if (p.hp < maxHp() * .25 && !G.over) sfx('tim_dap');
@@ -511,6 +518,7 @@ function foeTick(e, dt) {
   if (e.nav > 0) { e.nav -= dt; [mx, my] = [-my * e.side * .9 + mx * .3, mx * e.side * .9 + my * .3]; }
   e.x += mx * v * dt; e.y += my * v * dt; const hit = bump(e, f.boss ? 16 : e.r * .7, f.fly);
   if (hit) { if (f.boss && hit.s && G.boxes.includes(hit.s)) smash(hit.s); else if (hit.nx * mx + hit.ny * my < -.4 && !(e.nav > 0)) { e.nav = .9; if (Math.random() < .15) e.side *= -1; } }
+  if (!f.boss && !(e.sub > 0) && d < e.r + 5) { e.x = p.x - dx / d * (e.r + 5); e.y = p.y - dy / d * (e.r + 5); }
   if (d < e.r + 7 && !(e.sub > 0) && e.k !== 'den') { if (e.k === 'da' && !(p.inv > 0) && !(p.roll > 0)) p.slow = 1; hurtHero(e.k === 'chan' ? 20 : f.dm, e.x, e.y); }
   if (!f.boss && d > 700) { const q = spawnRing(e.k); G.foes.pop(); e.x = q.x; e.y = q.y; }
 }
@@ -518,7 +526,7 @@ function foeTick(e, dt) {
 // ---------- drawing ----------
 function layout() {
   const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1; S = Math.max(1, Math.round(Math.sqrt(w * h / 125000) * dpr)) / dpr;
-  W = Math.ceil(w / S); H = Math.ceil(h / S); cv.width = W; cv.height = H; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px'; g.imageSmoothingEnabled = false;
+  W = Math.ceil(w / S); H = Math.ceil(h / S); cv.width = W; cv.height = H; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px'; document.body.style.setProperty('--s', S + 'px'); g.imageSmoothingEnabled = false;
 }
 function follow(k) { const p = G.p, a = Math.min(26, aimDist() * .16); const tx = clamp(p.x + Math.cos(p.aim) * a - W / 2, 0, Math.max(0, WW - W)), ty = clamp(p.y - 10 + Math.sin(p.aim) * a - H / 2, 0, Math.max(0, WH - H)); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; }
 function flip(c, x, y, left, sink = 0) { const h = c.height - sink; g.save(); g.translate(Math.round(x), Math.round(y)); if (left) g.scale(-1, 1); g.drawImage(c, 0, 0, c.width, h, -Math.round(c.width / 2), -h, c.width, h); g.restore(); if (sink) { g.fillStyle = 'rgba(190,235,235,.7)'; g.fillRect(Math.round(x) - 9, Math.round(y) - 1, 18, 1); g.fillRect(Math.round(x) - 12, Math.round(y) + 1, 7, 1); g.fillRect(Math.round(x) + 6, Math.round(y) + 1, 7, 1); } }
@@ -594,6 +602,18 @@ function weather(cx, cy) {
   }
 }
 const moonNow = () => { const c = A.moon(G.night), m = MOODS[G.mood]; return !m ? c : GLOW['m' + G.night + G.mood] || (GLOW['m' + G.night + G.mood] = (() => { const s = A.canvas(c.width, c.height), q = s.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = m.moon; q.fillRect(0, 0, 99, 99); return s; })()); };
+// on-screen controls: a walking stick on the left, a fire button on the right, round buttons beside it
+let padKey = '';
+function touchPad(cd) {
+  const w = innerWidth, h = innerHeight, disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x / S, y / S, r / S, 0, TAU); g.fill(); }, edge = (x, y, r, c) => { g.strokeStyle = c; g.lineWidth = 1.5; g.beginPath(); g.arc(x / S, y / S, r / S, 0, TAU); g.stroke(); g.lineWidth = 1; };
+  const l = sticks.l, r = sticks.r, lx = l ? l.x0 : 76, ly = l ? l.y0 : h - 84, rx = r ? r.x0 : w - 74, ry = r ? r.y0 : h - 84, knob = (s, x, y) => { const d = Math.max(1, Math.hypot(s.dx, s.dy) / 40); return [x + s.dx / d, y + s.dy / d]; };
+  disc(lx, ly, 50, l ? 'rgba(12,38,48,.4)' : 'rgba(12,38,48,.28)'); edge(lx, ly, 50, 'rgba(255,241,201,.55)'); disc(...(l ? knob(l, lx, ly) : [lx, ly]), 21, l ? 'rgba(255,241,201,.85)' : 'rgba(255,241,201,.5)');
+  disc(rx, ry, 46, r ? 'rgba(216,67,79,.8)' : 'rgba(216,67,79,.5)'); edge(rx, ry, 46, 'rgba(255,241,201,.8)'); const [ax, ay] = r ? knob(r, rx, ry) : [rx, ry], q = 1 / S;
+  edge(ax, ay, 13, '#fff1c9'); g.fillStyle = '#fff1c9'; for (const [a, b, c, d] of [[-22, -1.5, 13, 3], [9, -1.5, 13, 3], [-1.5, -22, 3, 13], [-1.5, 9, 3, 13]]) g.fillRect((ax + a) * q, (ay + b) * q, c * q, d * q);
+  const other = G.guns[1 - G.cur], sec = Math.ceil(G.p.cd), key = [other?.id, G.bombs, sec, lang, G.hero].join(); if (key === padKey) return; padKey = key;
+  const put = (id, art, label) => { $(id).innerHTML = `${art ? '<canvas></canvas>' : ''}<b>${label}</b>`; if (art) { const c = $(id).firstChild; c.width = art.width; c.height = art.height; c.getContext('2d').drawImage(art, 0, 0); } };
+  put('bSwap', other && A.gun(other.id), ''); $('bSwap').hidden = !other; put('bBomb', A.item('no'), G.bombs); $('bBomb').classList.toggle('off', !G.bombs); put('bSkill', null, sec || T(HEROES[G.hero].s)); $('bSkill').classList.toggle('off', sec > 0);
+}
 function hud(cx, cy) {
   const p = G.p, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }, narrow = W < 330;
   R(6, 6, 26, 26, A.OUT); R(7, 7, 24, 24, '#2f7d5c'); g.drawImage(A.hero(G.hero), 2, 0, 30, 24, 7, 9, 24, 20);
@@ -612,23 +632,22 @@ function hud(cx, cy) {
   if (G.ev) { const v = G.ev, y = narrow ? 88 : 48, x = Math.round(W / 2) - 38; g.drawImage(A.npc(v.id), 4, 0, 26, 24, x - 4, y - 7, 22, 20); R(x + 20, y, 58, 7, A.OUT); R(x + 21, y + 1, 56 * (v.free ? 1 : v.t / D().save), 5, v.free || v.t > 15 ? '#8fe07a' : '#ff7a6b'); if (off(v)) arrow(v.x, v.y, 1.8 + Math.sin(G.t * 6) * .2, '#8fe07a'); }
   // arrows to monsters out of view (Mực is barking at them)
   G.foes.filter(e => e.x < cx || e.y < cy || e.x > cx + W || e.y > cy + H).slice(0, 8).forEach(e => { const a = Math.atan2(e.y - cy - H / 2, e.x - cx - W / 2), q = Math.min((W / 2 - 8) / Math.abs(Math.cos(a)), (H / 2 - 8) / Math.abs(Math.sin(a))); g.save(); g.translate(W / 2 + Math.cos(a) * q, H / 2 + Math.sin(a) * q); g.rotate(a); g.fillStyle = A.OUT; g.beginPath(); g.moveTo(6, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.fill(); g.fillStyle = '#ff7a6b'; g.beginPath(); g.moveTo(4, 0); g.lineTo(-3, -4); g.lineTo(-3, 4); g.fill(); g.restore(); });
-  const o = G.guns[G.cur], other = G.guns[1 - G.cur], y = H - 34, x = Math.round(W / 2) - 62;
-  R(x, y, 56, 28, A.OUT); R(x + 1, y + 1, 54, 26, '#fff1c9'); g.drawImage(A.gun(o.id), x + 5, y + 3); R(x + 58, y + 6, 38, 22, A.OUT); R(x + 59, y + 7, 36, 20, '#28566a'); if (other) g.drawImage(A.gun(other.id), x + 60, y + 9, 34, 16);
-  R(x + 98, y + 6, 26, 22, A.OUT); R(x + 99, y + 7, 24, 20, '#28566a'); g.drawImage(A.item('no'), x + 99, y + 7, 17, 17); A.num(g, G.bombs, x + 114, y + 15);
+  const touch = isTouch(), o = G.guns[G.cur], other = G.guns[1 - G.cur], y = H - 34, x = Math.round(W / 2) - (touch ? 38 : 62);
+  R(x, y, 56, 28, A.OUT); R(x + 1, y + 1, 54, 26, '#fff1c9'); g.drawImage(A.gun(o.id), x + 5, y + 3); if (!touch) { R(x + 58, y + 6, 38, 22, A.OUT); R(x + 59, y + 7, 36, 20, '#28566a'); if (other) g.drawImage(A.gun(other.id), x + 60, y + 9, 34, 16);
+  R(x + 98, y + 6, 26, 22, A.OUT); R(x + 99, y + 7, 24, 20, '#28566a'); g.drawImage(A.item('no'), x + 99, y + 7, 17, 17); A.num(g, G.bombs, x + 114, y + 15); }
   const end = A.num(g, o.mag, x + 2, y - 13, 2, o.mag ? '#fffaea' : '#ff7a6b'); if (o.res !== Infinity) A.num(g, '/' + o.res, end, y - 13);
-  const cd = p.cd / HEROES[G.hero].cd; R(x, y + 30, 124, 3, A.OUT); R(x + 1, y + 31, 122 * (1 - cd), 1, cd ? '#8fe0d2' : '#ffe07a');
-  if (!document.body.classList.contains('touch')) { const a = Math.round(mouse.x / S), b = Math.round(mouse.y / S), q = 4 + (p.flash > 0 ? 2 : 0); for (const [c, z] of [[A.OUT, 1], ['#fffaea', 0]]) { R(a - q - 5 - z, b - z, 5 + 2 * z, 1 + 2 * z, c); R(a + q + 1 - z, b - z, 5 + 2 * z, 1 + 2 * z, c); R(a - z, b - q - 5 - z, 1 + 2 * z, 5 + 2 * z, c); R(a - z, b + q + 1 - z, 1 + 2 * z, 5 + 2 * z, c); } }
-  for (const s of [sticks.l, sticks.r]) if (s) { g.fillStyle = 'rgba(255,241,201,.18)'; g.beginPath(); g.arc(s.x0 / S, s.y0 / S, 30, 0, TAU); g.fill(); const d = Math.max(1, Math.hypot(s.dx, s.dy) / 50); g.fillStyle = 'rgba(255,241,201,.6)'; g.beginPath(); g.arc(s.x0 / S + s.dx / d / S, s.y0 / S + s.dy / d / S, 12, 0, TAU); g.fill(); }
+  const cd = p.cd / HEROES[G.hero].cd; if (!touch) { R(x, y + 30, 124, 3, A.OUT); R(x + 1, y + 31, 122 * (1 - cd), 1, cd ? '#8fe0d2' : '#ffe07a'); } else touchPad(cd);
+  if (!touch) { const a = Math.round(mouse.x / S), b = Math.round(mouse.y / S), q = 4 + (p.flash > 0 ? 2 : 0); for (const [c, z] of [[A.OUT, 1], ['#fffaea', 0]]) { R(a - q - 5 - z, b - z, 5 + 2 * z, 1 + 2 * z, c); R(a + q + 1 - z, b - z, 5 + 2 * z, 1 + 2 * z, c); R(a - z, b - q - 5 - z, 1 + 2 * z, 5 + 2 * z, c); R(a - z, b + q + 1 - z, 1 + 2 * z, 5 + 2 * z, c); } }
 }
 
 // ---------- menus ----------
 const panel = $('panel'), box = $('box'); let redraw = null, toastT;
 function toast(s, ms = 1900) { $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), ms); }
-function closePanel() { panel.hidden = true; $('bSkill').textContent = T(HEROES[G.hero].s); $('pause').hidden = false; $('rest').hidden = !G.over; $('pads').classList.add('on'); cv.focus(); }
+function closePanel() { panel.hidden = true; padKey = ''; $('pause').hidden = false; $('rest').hidden = !G.over; $('pads').classList.add('on'); cv.focus(); }
 function show(fn) {
   redraw = () => {
     box.innerHTML = fn(); box.querySelectorAll('canvas[data-a]').forEach(c => { const [t, ...a] = c.dataset.a.split(' '), s = A[t](...a); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); });
-    document.documentElement.lang = lang; document.title = 'Ma Rằm'; $('pause').textContent = T(['Dừng', 'Pause']); $('rest').textContent = T(['Vào sạp hàng', 'Visit the stall']) + (document.body.classList.contains('touch') ? '' : ' (Enter)'); $('bBomb').textContent = T(['Bom', 'Bomb']); $('bSwap').textContent = T(['Đổi súng', 'Swap']); $('bSkill').textContent = T(HEROES[G?.hero || heroId].s);
+    document.documentElement.lang = lang; document.title = 'Ma Rằm'; $('pause').textContent = T(['Dừng', 'Pause']); $('rest').textContent = T(['Vào sạp hàng', 'Visit the stall']) + (document.body.classList.contains('touch') ? '' : ' (Enter)'); padKey = ''; $('bBomb').setAttribute('aria-label', T(['Ném bom', 'Throw a bomb'])); $('bSwap').setAttribute('aria-label', T(['Đổi súng', 'Swap guns']));
   };
   redraw(); panel.hidden = false; $('pause').hidden = $('rest').hidden = true; $('pads').classList.remove('on'); mouse.down = false; sticks.l = sticks.r = null; for (const k in keys) keys[k] = 0;
 }
@@ -638,7 +657,7 @@ const slider = (id, label, v) => `<label>${T(label)} <input type="range" id="${i
 const soundBox = () => `<div class="sound">${slider('volM', ['Nhạc', 'Music'], vol.off ? 0 : vol.m)}${slider('volS', ['Hiệu ứng', 'Effects'], vol.off ? 0 : vol.s)}</div>`;
 box.oninput = e => { if (!/^vol[MS]$/.test(e.target.id)) return; wakeSound(); if (vol.off) { vol.off = false; store.set('mute', '0'); vol.m = +$('volM').value; vol.s = +$('volS').value; } vol[e.target.id === 'volM' ? 'm' : 's'] = +e.target.value; store.set('vm', vol.m); store.set('vs', vol.s); applyVolume(); if (e.target.id === 'volS') sfx('bam'); };
 function toggleMute() { vol.off = !vol.off; store.set('mute', vol.off ? '1' : '0'); applyVolume(); if (panel.hidden) toast(vol.off ? T(['Tắt tiếng', 'Sound off']) : T(['Bật tiếng', 'Sound on'])); else redraw?.(); }
-const help = () => `<p id="keys">${document.body.classList.contains('touch') ? T(['Kéo ngón trái để đi, kéo ngón phải để ngắm và bắn.', 'Drag with the left thumb to walk, with the right thumb to aim and shoot.']) : T(['WASD để đi, chuột để ngắm và bắn. Space: kỹ năng. Q hoặc chuột phải: ném bom. R: nạp đạn. 1, 2: đổi súng. M: tắt tiếng. Esc: dừng.', 'WASD to walk, mouse to aim and shoot. Space: skill. Q or right click: bomb. R: reload. 1, 2: swap guns. M: mute. Esc: pause.'])} ${T(['Trừ đêm có trùm, mỗi đêm có một người bị ma vây, chạy theo mũi tên xanh để cứu. Đập chum và thùng để lấy tiền, máu. Chấm vàng trên bản đồ nhỏ là đồ đáng nhặt. Chạm vào trống đình để đẩy lùi quái, mỗi đêm một lần. Súng cấp 2 ghép được ở sạp hàng.', 'Except on boss nights, ghosts corner a villager: follow the green arrow to the rescue. Break jars and crates for coins and health. Yellow dots on the small map are worth collecting. Touch the hall drum to push monsters back, once a night. A level 2 gun can be fused at the stall.'])}</p>`;
+const help = () => `<p id="keys">${document.body.classList.contains('touch') ? T(['Kéo bên trái để đi. Giữ nút đỏ bên phải để bắn, súng tự ngắm con gần nhất; muốn tự ngắm thì giữ rồi kéo.', 'Drag on the left to walk. Hold the red button on the right to shoot: the gun aims at the nearest monster, or drag while holding to aim yourself.']) : T(['WASD để đi, chuột để ngắm và bắn. Space: kỹ năng. Q hoặc chuột phải: ném bom. R: nạp đạn. 1, 2: đổi súng. M: tắt tiếng. Esc: dừng.', 'WASD to walk, mouse to aim and shoot. Space: skill. Q or right click: bomb. R: reload. 1, 2: swap guns. M: mute. Esc: pause.'])} ${T(['Trừ đêm có trùm, mỗi đêm có một người bị ma vây, chạy theo mũi tên xanh để cứu. Đập chum và thùng để lấy tiền, máu. Chấm vàng trên bản đồ nhỏ là đồ đáng nhặt. Chạm vào trống đình để đẩy lùi quái, mỗi đêm một lần. Súng cấp 2 ghép được ở sạp hàng.', 'Except on boss nights, ghosts corner a villager: follow the green arrow to the rescue. Break jars and crates for coins and health. Yellow dots on the small map are worth collecting. Touch the hall drum to push monsters back, once a night. A level 2 gun can be fused at the stall.'])}</p>`;
 function openMenu() {
   loadMap('dinh');
   mode = 'menu'; show(() => top_(`<div class="brand">${pic('avatar')}<div><h1>Ma Rằm</h1><p>${T(['Giữ làng mười lăm đêm trăng', 'Ghosts of the full moon'])}</p></div></div>`) + `<p>${T(['Giữ làng qua 15 đêm, ba vùng đất, ba trùm. Chọn người ra trận.', 'Hold out for 15 nights across three lands and three bosses. Choose your hero.'])}</p><div class="cards">${Object.entries(HEROES).map(([k, h]) => btn('hero ' + k, `${pic(`armed ${k} ong`)}<h3>${T(h.n)}</h3><span>${T(h.d)}</span>`, `aria-pressed="${k === heroId}"`)).join('')}</div><h3>${T(['Độ khó', 'Difficulty'])}</h3><div class="levels" role="group">${Object.entries(DIFF).map(([k, d]) => btn('diff ' + k, T(d.t), `aria-pressed="${k === diffId}"`)).join('')}</div><p>${T(DIFF[diffId].d)}${+store.get(bestKey(diffId)) ? ` <b>${T(['Kỷ lục: qua ', 'Best: '])}${store.get(bestKey(diffId))}${T([' đêm.', ' nights.'])}</b>` : ''}</p><div class="row">${loadRun() ? btn('cont', T(['Chơi tiếp đêm ', 'Continue night ']) + loadRun().night, 'class="go"') : ''}${btn('play', loadRun() ? T(['Ván mới', 'New run']) : T(['Vào làng', 'Enter the village']), loadRun() ? '' : 'class="go"')}</div>${soundBox()}${help()}<div class="links"><a href="../index.html">${T(['Về trang chủ', 'Home page'])}</a>${document.documentElement.requestFullscreen ? btn('full', T(['Toàn màn hình', 'Full screen'])) : ''}</div>`);
@@ -696,6 +715,8 @@ cv.addEventListener('pointerdown', e => {
 });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; return; } for (const s of [sticks.l, sticks.r]) if (s?.id === e.pointerId) { s.dx = e.clientX - s.x0; s.dy = e.clientY - s.y0; } });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerType === 'mouse') mouse.down = false; for (const k of ['l', 'r']) if (sticks[k]?.id === e.pointerId) sticks[k] = null; });
+for (const t of ['touchstart', 'touchmove', 'gesturestart']) cv.addEventListener(t, e => e.preventDefault(), { passive: false }); // no zoom, scroll or magnifier while playing
+for (const b of $('pads').children) b.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('wheel', () => mode === 'play' && swap(), { passive: true });
 for (const [id, f] of [['bSkill', skill], ['bBomb', bomb], ['bSwap', swap]]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play') f(); });
 $('pause').onclick = pause; $('rest').onclick = () => mode === 'play' && openShop(); addEventListener('resize', layout);

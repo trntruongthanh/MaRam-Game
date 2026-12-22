@@ -23,11 +23,11 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 
 | | Máy tính | Điện thoại |
 |---|---|---|
-| Di chuyển | WASD hoặc phím mũi tên | Kéo ngón trái |
-| Ngắm và bắn | Chuột | Kéo ngón phải |
+| Di chuyển | WASD hoặc phím mũi tên | Kéo bên trái màn hình |
+| Ngắm và bắn | Chuột | Giữ nút đỏ để tự ngắm và bắn, kéo để tự ngắm |
 | Kỹ năng | Space | Nút kỹ năng |
-| Ném bom | Q hoặc chuột phải | Nút Bom |
-| Đổi súng | 1, 2 hoặc lăn chuột | Nút Đổi súng |
+| Ném bom | Q hoặc chuột phải | Nút trái dừa |
+| Đổi súng | 1, 2 hoặc lăn chuột | Nút hình súng |
 | Nạp đạn | R | Tự nạp khi hết băng |
 | Tắt tiếng, tạm dừng | M, Esc | Nút Dừng |
 
