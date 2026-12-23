@@ -22,9 +22,11 @@ h1,h2,h3{font-family:Bungee,'Be Vietnam Pro',sans-serif;font-weight:400;line-hei
 h1{font-size:clamp(30px,6vw,50px);padding-top:.15em}h2{font-size:clamp(24px,4vw,34px)}h3{font-size:17px}p{margin:0}
 button{font:600 16px 'Be Vietnam Pro',system-ui,sans-serif;color:var(--moon);background:var(--night);border:2px solid transparent;min-height:44px;padding:8px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+body.pad{cursor:none}.pad #box :focus{outline:3px solid var(--moon);outline-offset:3px}
 button[aria-pressed=true]{border-color:var(--pink);background:#1d4c59}
 button:disabled{opacity:.45;cursor:default}
 .go{background:var(--pink);color:var(--ink);font-size:18px;padding:10px 28px}
+#hint{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);background:var(--moon);color:var(--ink);padding:8px 16px;font-weight:700;font-size:17px;line-height:1.35;text-align:center;width:max-content;max-width:min(92vw,560px);pointer-events:none;z-index:1}#hint[hidden]{display:none}
 .panel{position:fixed;inset:0;overflow:auto;background:rgba(8,26,34,.92);display:grid;padding:20px 16px;z-index:3}
 .panel[hidden]{display:none}.panel>div{margin:auto;width:min(860px,100%);display:flex;flex-direction:column;gap:16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -44,21 +46,30 @@ button:disabled{opacity:.45;cursor:default}
 .touch #pause{left:auto;bottom:auto;right:7px;top:calc(var(--s)*86);min-height:40px;padding:6px 12px}
 @media(max-height:480px){.touch #pause{top:8px;right:calc(var(--s)*84)}.touch #toast{top:92px}}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.touch #toast{bottom:auto;top:200px}
+.touch #toast{bottom:auto;top:200px}.touch #hint{bottom:auto;top:252px}@media(max-height:480px){.touch #hint{top:auto;bottom:12px;font-size:14px;max-width:calc(100vw - 420px)}}
 #pads{display:none}.touch #pads.on{display:block}
 #pause{position:fixed;left:8px;bottom:8px;z-index:2;background:rgba(16,33,43,.7);font-size:14px}
 #pause[hidden],#rest[hidden]{display:none}
 #rest{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:2;background:var(--pink);color:var(--ink)}
 .cards.pets canvas{height:60px}.stall{grid-template-columns:repeat(4,minmax(0,1fr))}.stick{position:sticky;bottom:-20px;z-index:1}
 @media(max-width:640px){#rest{top:150px}.cards.fuse button{grid-template-columns:minmax(0,1fr)}.cards.fuse .mix canvas{grid-row:auto;height:34px;width:auto}.cards,.cards.fuse{grid-template-columns:minmax(0,1fr)}.cards button{grid-template-columns:96px minmax(0,1fr);column-gap:12px}.cards button canvas{grid-row:1/9;height:64px;width:84px;object-fit:contain;align-self:center}.cards.pets{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.pets button{grid-template-columns:minmax(0,1fr);padding:10px}.cards.pets button canvas{grid-row:auto;height:52px;width:auto;justify-self:start}}
+.shopping #view{cursor:default}.shopping #rest{top:8px;left:auto;right:8px;transform:none}.shopping #toast{bottom:auto;top:64px}
+#deal{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(94vw,640px);padding:10px 12px 10px 14px;background:rgba(16,33,43,.94);font-size:14px;line-height:1.35}
+#deal[hidden]{display:none}#deal canvas{height:44px;width:auto;flex:none}#deal div{flex:1 1 auto}#deal button{flex:none;background:var(--pink);color:var(--ink);font-weight:700}#deal .why{color:var(--pink);font-weight:700}
+.touch.shopping #pause{top:60px;right:8px}
+@media(max-width:640px){#deal{width:94vw;gap:10px}.touch #deal{bottom:150px}}
+@media(max-height:480px){.touch #deal{max-width:calc(100vw - 280px);bottom:8px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Ma Rằm"></canvas>
-<div id="toast" role="status"></div>
+<div id="toast" role="status"></div><div id="hint" role="status" hidden></div>
+<div id="deal" role="status" hidden></div>
 <div id="pads"><button id="bSwap"></button><button id="bBomb"></button><button id="bSkill"></button></div>
 <button id="pause" hidden></button><button id="rest" hidden></button>
 <div class="panel" id="panel"><div id="box"><h1>Ma Rằm</h1></div></div>
 <script src="../design/art.js"></script>
 <script src="audio.js"></script>
+<script src="pad.js"></script>
+<script src="shop.js"></script>
 <script src="game.js"></script>
 </body></html>

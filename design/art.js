@@ -170,6 +170,12 @@ const ART = (() => {
     if (id === 'nuoc') { body(C.clay, C.ink, C.skin[1]); b.ball(17, 4 + y, 4, 3.5, C.grey); b.ball(17, 11 + y, 9, 7, C.grey); face(C.skin); b.poly([[9, 13 + y], [17, 7 + y], [25, 13 + y], [25, 10 + y], [17, 4 + y], [9, 10 + y]], C.grey[2]); b.r(15, 18 + y, 4, 1, '#8c3b3b'); b.ball(28, 27 + y, 4, 4, C.lime); b.r(28, 20 + y, 1, 4, C.pink[1]); }
     if (id === 'ren') { body(C.tan, C.ink, C.tan[1]); b.box(12, 20 + y, 10, 13, C.wood); face(C.tan); b.r(9, 9 + y, 16, 3, C.red[1]); b.r(24, 11 + y, 3, 4, C.red[0]); b.r(13, 18 + y, 8, 3, C.ink[1]); b.r(15, 18 + y, 4, 1, C.tan[0]); b.line(28, 29 + y, 28, 17 + y, C.wood[1], 2); b.box(24, 13 + y, 9, 5, C.grey); }
     if (id === 'do') { body(C.ink, C.cream, C.skin[1]); b.box(11, 28 + y, 12, 4, C.ink); face(C.skin); b.ball(17, 8 + y, 9, 4, C.ink); b.r(10, 8 + y, 14, 1, C.ink[2]); b.poly([[12, 18 + y], [22, 18 + y], [17, 28 + y]], C.cream[2]); b.r(14, 18 + y, 6, 1, C.cream[0]); b.box(25, 20 + y, 5, 10, C.cream); b.r(26, 22 + y, 3, 1, C.red[1]); b.r(26, 25 + y, 3, 1, C.red[1]); }
+    if (id === 'thuoc') { b.ball(17, 5 + y, 4, 3.5, C.cream); body(C.leaf, C.ink, C.skin[1]); b.ball(17, 11 + y, 9, 7, C.cream); face(C.skin); b.poly([[9, 14 + y], [17, 9 + y], [25, 14 + y], [25, 10 + y], [17, 5 + y], [9, 10 + y]], C.cream[1]); b.r(9, 10 + y, 16, 2, C.lime[1]); b.r(15, 18 + y, 4, 1, '#8c3b3b'); b.line(8, 20 + y, 22, 29 + y, C.wood[1], 2); b.box(22, 25 + y, 9, 7, C.straw); b.r(23, 23 + y, 2, 3, C.leaf[2]); b.r(26, 22 + y, 2, 4, C.lime[1]); b.r(29, 23 + y, 2, 3, C.pink[1]); }
+    if (id === 'trong') { body(C.red, C.cream, C.tan[1]); b.r(15, 20 + y, 4, 10, C.gold[1]); face(C.tan); b.ball(17, 8 + y, 8, 3, C.ink); b.r(9, 9 + y, 16, 3, C.red[1]); b.r(9, 9 + y, 16, 1, C.red[2]); b.poly([[24, 9 + y], [30, 6 + y], [28, 12 + y]], C.red[0]); b.r(12, 18 + y, 10, 2, C.ink[1]); b.r(15, 19 + y, 4, 1, C.tan[0]); b.ball(17, 28 + y, 7, 5, C.red); b.ball(17, 27 + y, 5.5, 3, C.cream); b.line(5, 22 + y, 13, 26 + y, C.wood[2], 2); b.line(29, 22 + y, 21, 26 + y, C.wood[2], 2); }
+    if (id === 'phao') { b.ball(8, 17 + y, 3, 5, C.ink); b.ball(26, 17 + y, 3, 5, C.ink); body(C.pink, C.ink, C.skin[1]); b.ball(17, 11 + y, 9, 7, C.ink); face(C.skin); b.poly([[9, 13 + y], [17, 8 + y], [25, 13 + y], [25, 8 + y], [17, 5 + y], [9, 8 + y]], C.ink[1]); b.r(7, 13 + y, 3, 2, C.red[2]); b.r(25, 13 + y, 3, 2, C.red[2]); b.r(15, 18 + y, 4, 1, '#8c3b3b'); b.line(29, 15 + y, 29, 32 + y, C.straw[1]); for (let k = 0; k < 4; k++) { b.r(26, 17 + k * 4 + y, 3, 3, C.red[1]); b.r(30, 18 + k * 4 + y, 3, 3, C.red[2]); } b.r(28, 12 + y, 3, 3, C.gold[2]); }
+    if (id === 'chai') { body(C.teal, C.ink, C.tan[1]); face(C.tan, 15); b.r(13, 20 + y, 8, 2, C.grey[2]); b.r(15, 19 + y, 4, 1, C.tan[0]); b.poly([[17, 1 + y], [30, 11 + y], [27, 13 + y], [7, 13 + y], [4, 11 + y]], (px, py) => py > 11 + y || (py - y) % 4 === 3 || px > 22 ? C.straw[0] : px < 14 ? C.straw[2] : C.straw[1]); b.line(27, 34, 30, 3 + y, C.bamboo[1], 2); b.line(30, 4 + y, 32, 18 + y, C.cream[0]); b.ball(4, 29 + y, 3.4, 2.4, C.ghost); b.poly([[1, 26 + y], [1, 32 + y], [3, 29 + y]], C.ghost[0]); }
+    if (id === 'san') { body(C.wood, C.leaf, C.tan[1]); b.poly([[10, 20 + y], [24, 20 + y], [22, 26 + y], [12, 26 + y]], C.leaf[1]); face(C.tan); b.ball(17, 9 + y, 8.5, 4, C.ink); b.r(9, 10 + y, 16, 2, C.leaf[2]); b.poly([[22, 10 + y], [27, 1 + y], [26, 11 + y]], C.red[2]); b.r(15, 18 + y, 4, 1, C.tan[0]); b.line(23, 27 + y, 33, 21 + y, C.wood[2], 2); b.line(26, 17 + y, 32, 30 + y, C.brass[1], 2); b.line(6, 17 + y, 9, 27 + y, C.wood[1], 3); b.r(4, 14 + y, 1, 4, C.cream[2]); b.r(6, 13 + y, 1, 4, C.cream[2]); }
+    if (id === 'chu') { body(C.plum, C.ink, C.skin[1]); b.r(15, 20 + y, 4, 10, C.gold[1]); face(C.skin); b.ball(17, 7 + y, 9, 4, C.red); b.r(8, 8 + y, 18, 2, C.gold[1]); b.ball(17, 3 + y, 2, 2, C.gold); b.r(12, 18 + y, 4, 1, C.ink[1]); b.r(18, 18 + y, 4, 1, C.ink[1]); b.r(15, 20 + y, 4, 1, '#8c3b3b'); }
     if (id === 'be') { b.box(12, 30, 4, 4, C.skin); b.box(18, 30, 4, 4, C.skin); b.box(11, 23 + y, 12, 8, C.skin); b.poly([[12, 22 + y], [22, 22 + y], [23, 31 + y], [11, 31 + y]], C.red[1]); b.r(16, 25 + y, 2, 3, C.gold[1]); b.ball(17, 16 + y, 8, 7, C.skin); eyes(b, 13, 16 + y, 6); b.ball(17, 8 + y, 4, 3, C.ink); b.r(16, 20 + y, 3, 1, '#8c3b3b'); b.r(11, 19 + y, 2, 1, '#f58d78'); b.r(21, 19 + y, 2, 1, '#f58d78'); }
   }));
 
@@ -222,7 +228,7 @@ const ART = (() => {
   }));
 
   // ---------- monsters ----------
-  const SIZE = { troi: [26, 32], coc: [36, 28], chum: [32, 42], nhin: [40, 46], den: [30, 40], da: [34, 44], babi: [72, 68], moc: [82, 78], mocz: [82, 78], chan: [88, 80] };
+  const SIZE = { troi: [26, 32], coc: [36, 28], chum: [32, 42], nhin: [40, 46], den: [30, 40], da: [34, 44], ran: [40, 36], cop: [50, 38], trang: [36, 46], babi: [72, 68], moc: [82, 78], mocz: [82, 78], chan: [88, 80] };
   const foe = (id, f = 0) => memo('f' + id + f % 2, () => sprite(...SIZE[id], b => {
     const y = f % 2, glare = (x1, x2, yy, c = '#ffef8a') => { b.r(x1, yy, 3, 3, c); b.r(x2, yy, 3, 3, c); b.r(x1 + 1, yy + 1, 1, 2, OUT); b.r(x2 + 1, yy + 1, 1, 2, OUT); };
     if (id === 'troi') {
@@ -268,6 +274,28 @@ const ART = (() => {
       b.r(13, 12, 3, 4, OUT); b.r(19, 12, 3, 4, OUT); b.p(14, 13, C.red[2]); b.p(20, 13, C.red[2]); b.r(15, 19, 5, 1, OUT);
       b.ball(9, 7, 3, 2, C.lime); b.p(9, 6, C.pink[1]);
     }
+    if (id === 'ran') { // hooded snake, facing right
+      b.ball(16, 29, 14, 6, C.leaf); b.ball(15, 26, 10, 4.5, C.leaf); b.ball(15, 24, 6, 3, [C.leaf[0], C.leaf[0], C.leaf[1]]); b.line(4, 30, 1, 25 + y, C.leaf[1], 3);
+      for (const [x, k] of [[5, 30], [10, 32], [17, 32], [23, 31], [9, 26], [20, 26]]) b.r(x, k, 3, 2, C.lime[1]);
+      b.line(20, 25, 25, 17 + y, C.leaf[1], 7); b.poly([[17, 14 + y], [20, 5 + y], [30, 4 + y], [34, 13 + y], [29, 22 + y], [21, 22 + y]], (x) => x > 30 ? C.leaf[0] : x < 21 ? C.leaf[2] : C.leaf[1]);
+      b.poly([[23, 12 + y], [30, 12 + y], [28, 24 + y], [23, 24 + y]], (x, k) => k % 3 ? C.lime[2] : C.lime[0]); b.ball(28, 9 + y, 7, 5, C.leaf); glare(24, 31, 6 + y); b.r(28, 12 + y, 6, 1, OUT); b.r(30, 13 + y, 1, 2, '#fff'); b.line(34, 13 + y, 38, 14 + y + y, C.red[2]);
+    }
+    if (id === 'cop') { // ghost tiger, facing right
+      b.line(8, 20, 3, 12 + y, C.gold[1], 3); b.line(3, 12 + y, 6, 6 + y, C.ink[1], 3);
+      b.box(9 + y, 27, 5, 9, C.gold); b.box(16 - y, 28, 4, 8, [C.gold[0], C.gold[0], C.gold[1]]); b.box(26 + y, 28, 4, 8, [C.gold[0], C.gold[0], C.gold[1]]); b.box(31 - y, 27, 5, 9, C.gold);
+      b.ball(20, 22, 14, 8, C.gold); for (const x of [10, 15, 20, 25]) b.line(x, 15, x - 2, 22, C.ink[1], 2); b.ball(20, 28, 9, 2, C.cream);
+      b.ball(30, 7 + y, 3, 3, C.gold); b.ball(43, 7 + y, 3, 3, C.gold); b.r(29, 7 + y, 2, 2, C.pink[1]); b.r(43, 7 + y, 2, 2, C.pink[1]);
+      b.ball(37, 16 + y, 10, 9, C.gold); b.ball(38, 20 + y, 6, 4.5, C.cream); b.r(35, 7 + y, 5, 1, C.ink[1]); b.r(37, 7 + y, 1, 5, C.ink[1]); b.r(35, 10 + y, 5, 1, C.ink[1]); for (const x of [28, 45]) { b.r(x, 14 + y, 2, 1, C.ink[1]); b.r(x, 18 + y, 2, 1, C.ink[1]); }
+      glare(31, 41, 13 + y, '#8fe0d2'); b.r(37, 18 + y, 3, 2, C.pink[0]); b.r(34, 21 + y, 9, 2, OUT); b.r(35, 21 + y, 1, 3, '#fff'); b.r(41, 21 + y, 1, 3, '#fff');
+    }
+    if (id === 'trang') { // risen corpse in burial clothes, arms stretched out to the right
+      b.box(12, 36, 5, 8 - y, C.ink); b.box(19, 36, 5, 7 + y, C.ink);
+      b.poly([[10, 19], [25, 19], [27, 39], [8, 39]], (x, k) => x > 22 ? C.cream[0] : (x * 5 + k * 3) % 17 === 0 ? C.cream[0] : C.cream[1]); b.r(9, 28, 17, 3, C.plum[1]); b.r(20, 31, 3, 6, C.plum[0]);
+      b.box(20, 20 + y, 11, 4, C.cream); b.r(31, 20 + y, 4, 3, C.ghost[0]); b.box(17, 25 - y, 12, 4, C.cream); b.r(29, 25 - y, 4, 3, C.ghost[0]);
+      b.ball(17, 11, 9, 8.5, ['#5f8790', '#93b9b8', '#c9e0d8']); b.ball(16, 5, 8.5, 4, C.ink); b.line(8, 6, 7, 17 + y, C.ink[1], 2);
+      b.ball(14, 11, 2.5, 2.5, [OUT, OUT, OUT]); b.ball(21, 11, 2.5, 2.5, [OUT, OUT, OUT]); b.p(14, 11, C.red[2]); b.p(21, 11, C.red[2]); b.r(14, 16, 8, 2, OUT); b.p(15, 16, '#fff'); b.p(19, 16, '#fff');
+      b.r(16, 1, 5, 9, C.gold[2]); b.r(18, 2, 1, 6, C.red[1]); b.r(17, 4, 3, 1, C.red[1]);
+    }
     if (id === 'babi') {
       b.ball(13, 30, 11, 14, C.straw); b.ball(59, 30, 11, 14, C.straw); b.r(9, 16, 8, 3, C.wood[0]); b.r(55, 16, 8, 3, C.wood[0]);
       b.line(8, 27, 14, 27, OUT, 2); b.line(16, 28, 20, 26, OUT, 2); b.r(10, 33, 9, 2, OUT); b.r(55, 26, 3, 3, OUT); b.r(62, 26, 3, 3, OUT); b.r(56, 33, 8, 2, OUT);
@@ -309,6 +337,7 @@ const ART = (() => {
 
   // ---------- items (24 x 24) ----------
   const item = id => memo('i' + id, () => sprite(24, 24, b => {
+    if (id === 'buala') { b.poly([[6, 2], [18, 2], [19, 20], [12, 23], [5, 20]], (x, y) => x > 16 ? C.plum[0] : x < 8 ? C.plum[2] : C.plum[1]); b.r(8, 4, 8, 1, C.gold[2]); b.r(11, 6, 2, 11, C.gold[2]); b.r(8, 9, 8, 1, C.gold[2]); b.r(8, 13, 8, 1, C.gold[2]); b.p(3, 5, '#fff'); b.p(21, 9, '#fff'); b.p(2, 16, C.gold[2]); }
     if (id === 'banhmi') { b.poly([[2, 14], [7, 7], [17, 4], [22, 8], [19, 14], [8, 19], [3, 18]], (x, y) => x + y * 2 > 40 ? C.brass[0] : x + y * 2 < 29 ? C.brass[2] : C.brass[1]); b.line(5, 16, 20, 9, C.leaf[2], 2); b.line(6, 17, 20, 11, C.red[1]); for (const x of [8, 12, 16]) b.line(x, 12 - x / 4, x + 2, 9 - x / 5 + 2, C.cream[1]); }
     if (id === 'dua') { b.ball(12, 14, 9, 8, C.lime); b.e(12, 8, 5, 2.4, C.cream[1]); b.e(12, 8, 3, 1.2, '#b8e8e0'); b.line(13, 8, 17, 1, C.pink[1], 2); }
     if (id === 'caphe') { b.poly([[5, 6], [19, 6], [17, 22], [7, 22]], (x, y) => y < 10 ? '#d8ecec' : y < 17 ? (x < 9 ? '#8c5a43' : '#5b3831') : '#f3e6c6'); b.box(8, 8, 4, 4, C.ghost); b.box(13, 10, 4, 4, C.ghost); b.box(5, 3, 14, 3, C.grey); b.line(15, 3, 17, 0, C.red[1], 2); }
@@ -362,6 +391,24 @@ const ART = (() => {
     if (id === 'lu') return sprite(22, 24, b => { b.ball(11, 14, 9, 9, C.clay); b.box(5, 3, 12, 4, C.clay); b.e(11, 4, 4, 1, '#26565e'); b.r(3, 13, 16, 1, C.clay[0]); });
     if (id === 'trong') return sprite(32, 34, b => { b.line(6, 32, 11, 22, C.wood[1], 3); b.line(26, 32, 21, 22, C.wood[0], 3); b.ball(16, 15, 14, 12, C.red); b.ball(14, 15, 10, 10, C.brass); b.ball(14, 15, 8, 8, C.cream); b.ball(14, 15, 3, 3, C.red); });
     if (id === 'sap') return sprite(62, 54, b => { for (const x of [6, 53]) b.box(x, 14, 3, 38, C.wood); b.box(5, 32, 52, 16, C.wood); b.r(6, 38, 50, 1, C.wood[0]); [C.lime, C.gold, C.red, C.pink, C.lime, C.gold, C.red].forEach((c, i) => b.ball(11 + i * 6.6, 31 + i % 2, 3.6, 3.6, c)); for (let x = 2; x < 60; x++) { const k = (x >> 3) % 2; b.r(x, 5, 1, 12 + (x % 8 > 1 && x % 8 < 6 ? 3 : 1), k ? C.cream[1] : C.red[1]); b.p(x, 5, k ? C.cream[2] : C.red[2]); } b.r(4, 2, 54, 4, C.wood[1]); });
+    if (id === 'tiem' || id === 'tiemd') return sprite(132, 104, b => { // the shop: open with its lights on, or shuttered for the night
+      const open = id === 'tiem', wall = open ? C.wood : ['#46303a', '#6b4540', '#8a5d4c'];
+      b.box(4, 97, 124, 7, C.grey); b.box(9, 44, 114, 54, wall); for (let y = 50; y < 96; y += 6) b.r(10, y, 112, 1, wall[0]);
+      for (const x of [15, 88]) {
+        b.box(x, 58, 30, 25, C.wood); b.r(x + 2, 60, 26, 21, open ? '#ffcf70' : '#2c2a3c'); if (!open) { for (let k = 61; k < 81; k += 4) b.r(x + 2, k, 26, 2, wall[0]); continue; }
+        b.r(x + 4, 62, 22, 17, '#ffe9a8'); b.r(x + 2, 76, 26, 5, C.wood[0]); (x < 50 ? [C.lime, C.red, C.gold, C.pink] : [C.clay, C.brass, C.clay, C.teal]).forEach((c, i) => b.ball(x + 6 + i * 6, 74, 3, 4, c));
+      }
+      b.box(51, 54, 31, 44, C.wood); if (open) { b.r(54, 57, 25, 41, '#ffcf70'); b.r(58, 61, 17, 37, '#ffe9a8'); b.r(54, 57, 25, 6, C.red[1]); for (const x of [56, 62, 68, 74]) b.r(x, 57, 3, 11, C.red[2]); } else { b.r(54, 57, 25, 41, '#4a2430'); b.r(66, 57, 1, 41, OUT); b.box(63, 76, 7, 6, C.brass); }
+      for (let x = 6; x < 126; x++) { const k = (x >> 3) % 2; b.r(x, 42, 1, 10 + (x % 8 > 1 && x % 8 < 6 ? 3 : 1), k ? C.cream[open ? 1 : 0] : C.red[open ? 1 : 0]); }
+      b.poly([[22, 8], [110, 8], [131, 43], [1, 43]], (x, y) => y % 6 === 0 ? '#7c2f3d' : (x + (y / 6 | 0) * 3) % 7 === 0 ? '#93404a' : y < 20 ? '#cf6a5c' : '#b34f50'); b.box(20, 5, 92, 5, C.clay);
+      b.box(42, 17, 48, 21, C.wood); b.box(44, 19, 44, 17, C.cream); b.box(49, 25, 18, 4, C.teal); b.box(52, 29, 4, 5, C.wood); b.r(66, 24, 2, 6, C.teal[0]); b.ball(78, 27, 5, 5, C.gold); b.r(77, 26, 3, 3, C.wood[0]);
+    });
+    if (id === 'be_') return sprite(28, 26, b => { b.box(3, 5, 22, 20, C.wood); b.box(1, 3, 26, 6, C.red); b.r(2, 8, 24, 1, C.gold[1]); b.box(9, 13, 10, 8, C.gold); });
+    if (id === 'quay') return sprite(90, 32, b => { b.box(3, 8, 84, 23, C.wood); for (let x = 12; x < 84; x += 10) b.r(x, 10, 1, 20, C.wood[0]); b.box(1, 4, 88, 7, C.straw); b.r(4, 17, 82, 2, C.gold[0]); });
+    if (id === 'de') return sprite(38, 30, b => { b.box(9, 18, 20, 11, C.wood); b.r(10, 23, 18, 1, C.wood[0]); b.poly([[1, 7], [36, 7], [36, 12], [25, 14], [24, 19], [14, 19], [13, 14], [6, 12]], (x, y) => y < 9 ? C.grey[2] : x > 24 || y > 15 ? C.grey[0] : C.grey[1]); });
+    if (id === 'lo') return sprite(46, 52, b => { b.box(29, 1, 9, 16, C.clay); b.ball(23, 32, 20, 19, C.clay); b.box(4, 34, 38, 16, C.clay); for (let y = 24; y < 49; y += 6) b.r(6, y, 34, 1, C.clay[0]); b.ball(23, 38, 10, 9, [OUT, OUT, OUT]); b.r(13, 38, 20, 10, OUT); b.poly([[14, 48], [16, 38], [20, 43], [23, 33], [27, 42], [31, 37], [32, 48]], (x, y) => y > 44 ? C.gold[2] : y > 39 ? C.gold[1] : C.red[2]); });
+    if (id === 'cong') return sprite(44, 48, b => { b.box(3, 5, 4, 42, C.red); b.box(37, 5, 4, 42, C.red); b.box(1, 3, 42, 5, C.red); b.line(17, 8, 17, 14, C.cream[0]); b.line(27, 8, 27, 14, C.cream[0]); b.ball(22, 25, 13, 13, C.brass); b.ball(22, 25, 9, 9, [C.brass[2], C.brass[1], C.brass[0]]); b.ball(22, 25, 4, 4, C.gold); });
+    if (id === 'bao') return sprite(34, 28, b => { b.ball(10, 18, 9, 9, C.straw); b.ball(24, 19, 9, 8, C.cream); b.r(7, 7, 6, 4, C.straw[0]); b.ball(24, 12, 6, 3, C.lime); b.ball(10, 8, 4, 2, C.gold); });
     if (id === 'thung') return sprite(24, 24, b => { b.box(2, 7, 20, 15, C.wood); b.r(2, 12, 20, 1, C.wood[0]); b.r(2, 17, 20, 1, C.wood[0]); [C.red, C.gold, C.lime, C.pink].forEach((c, i) => b.ball(5 + i * 4.6, 6 + i % 2, 3.2, 3.2, c)); });
     if (id === 'gieng') return sprite(36, 42, b => { b.box(5, 6, 3, 24, C.wood); b.box(28, 6, 3, 24, C.wood); b.poly([[18, 0], [35, 10], [1, 10]], (x, y) => y % 4 === 0 ? C.straw[0] : C.straw[1]); b.ball(18, 30, 15, 10, C.grey); b.e(18, 26, 11, 5, '#153f4c'); b.line(18, 10, 18, 24, C.cream[0]); });
     if (id === 'long') return sprite(14, 20, b => { b.r(6, 0, 2, 3, C.wood[2]); b.ball(7, 9, 6, 6, C.red); b.r(6, 4, 2, 10, C.gold[2]); b.r(4, 3, 6, 1, C.gold[1]); b.r(4, 15, 6, 1, C.gold[1]); b.r(6, 16, 2, 4, C.pink[1]); });
@@ -383,6 +430,23 @@ const ART = (() => {
     if (id === 'sen') return sprite(26, 18, b => { b.ball(9, 13, 8, 4, C.lime); b.ball(20, 12, 5, 3, C.leaf); b.poly([[12, 11], [7, 4], [11, 5], [13, 1], [15, 5], [19, 4], [15, 11]], (x) => x > 14 ? C.pink[0] : x < 11 ? C.pink[2] : C.pink[1]); });
     if (id === 'rao') return sprite(40, 20, b => { for (let x = 2; x < 38; x += 6) b.box(x, 2, 3, 16, C.bamboo); b.box(1, 6, 38, 2, C.bamboo); b.box(1, 12, 38, 2, C.bamboo); });
   });
+
+  // inside of the shop, 496 x 288: plank walls 66 high, brick floor, the way out at the bottom
+  const shopRoom = () => memo('shopRoom', () => sprite(496, 288, b => {
+    const q = rng(51); b.r(0, 0, 496, 288, C.wood[0]); b.r(6, 0, 484, 66, C.wood[1]);
+    for (let x = 6; x < 490; x += 14) { b.r(x, 0, 1, 66, C.wood[0]); b.r(x + 1, 0, 1, 66, '#a06d4e'); for (let i = 0; i < 3; i++) b.r(x + 3 + q() * 8, q() * 60, 1, 5, C.wood[0]); }
+    b.r(6, 0, 484, 6, C.wood[0]); b.r(6, 60, 484, 6, C.wood[0]); b.r(6, 60, 484, 1, C.wood[2]);
+    for (let y = 66; y < 282; y++) for (let x = 6; x < 490; x++) { const row = y / 8 | 0, sx = x + row % 2 * 8, k = ((sx / 16 | 0) * 7 + row * 13) % 11; b.p(x, y, y % 8 === 0 || sx % 16 === 0 ? '#8d5a48' : k === 0 ? '#c98863' : k === 5 ? '#a8694f' : '#b87556'); }
+    for (let i = 0; i < 12; i++) { g_(b, 66 + i, .32 * (1 - i / 12)); }
+    b.box(272, 16, 212, 38, C.straw); b.r(274, 18, 208, 34, '#7a4d3c'); for (let y = 22; y < 52; y += 6) b.r(274, y, 208, 1, C.wood[0]); // board the guns hang on
+    b.box(20, 12, 142, 30, C.red); b.r(23, 15, 136, 24, C.red[0]); for (let i = 0; i < 4; i++) { b.r(39 + i * 34, 18, 6, 18, C.gold[1]); b.r(41 + i * 34, 20, 2, 14, C.red[1]); }
+    b.box(184, 14, 76, 5, C.straw); b.box(184, 34, 76, 5, C.straw); for (let i = 0; i < 8; i++) { b.ball(190 + i * 9, 9, 3.5, 4, [C.clay, C.teal, C.lime, C.gold][i % 4]); b.ball(190 + i * 9, 29, 3.5, 4, [C.gold, C.clay, C.red, C.teal][i % 4]); }
+    b.box(292, 142, 116, 84, C.red); b.r(296, 146, 108, 76, C.red[0]); for (let x = 300; x < 400; x += 12) { b.r(x, 149, 6, 2, C.gold[1]); b.r(x, 217, 6, 2, C.gold[1]); } b.ball(350, 184, 22, 16, C.gold); b.ball(350, 184, 18, 12, C.red); // rug
+    b.r(20, 160, 246, 58, 'rgba(27,33,48,.28)'); // soot around the forge
+    b.r(298, 280, 44, 8, '#ffcf70'); b.r(302, 262, 36, 18, C.leaf[0]); b.r(304, 264, 32, 14, C.leaf[1]); for (let x = 306; x < 334; x += 4) b.r(x, 266, 2, 10, C.leaf[2]);
+    for (const x of [6, 484]) b.r(x, 0, 6, 288, C.wood[0]);
+  }, false));
+  const g_ = (b, y, a) => b.r(6, y, 484, 1, `rgba(16,20,34,${a})`);
 
   // ---------- maps (480 x 270) ----------
   const W = 480, H = 270;
@@ -495,5 +559,5 @@ const ART = (() => {
     [[-.46, .34], [.45, .28], [-.36, .6], [.38, .56], [-.27, .16], [.28, .12]].slice(0, wide ? 6 : 4).forEach(([u, v], i) => set(foe('troi', (t >> 1) + i), c + u * W, floor * (wide ? v : v * .5 + .62) + 20 + bob(i), u > 0));
     set(armed('man', 'no', t >> 2 & 1), c - 37, y0 + 5, true); set(armed('tu', 'loi', t >> 2 & 1), c + 47, y0 + 5); set(armed('ti', 'bap2', t >> 2 & 1), c + 12, y0 + 9); set(hero('muc', t >> 2 & 1), c - 74, y0 + 11);
   }
-  return { avatar, poster, hero, npc, gun, foe, item, prop, map, drawMap, armed, moon, num, glow, put, canvas, brush, C, W, H, OUT };
+  return { avatar, poster, hero, npc, gun, foe, item, prop, shopRoom, map, drawMap, armed, moon, num, glow, put, canvas, brush, C, W, H, OUT };
 })();

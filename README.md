@@ -18,22 +18,27 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 - **Vỏ ốc và Kho làng:** thua vẫn giữ được, dùng để mạnh lên và mở đồ mới cho ván sau.
 - **Chuỗi hạ quái:** hạ liên tiếp để nhận thưởng.
 - **11 khẩu súng chế từ đồ dân gian:** ống thụt, súng bắp, súng ớt, nỏ thần, đèn ông sao, ống lói và 5 khẩu ghép.
-- **6 loại quái và 3 trùm** lấy cảm hứng từ chuyện kể: ma trơi, ma da, Ông Ba Bị, Mộc Tinh, Chằn Tinh...
-- **Cứu dân làng:** ai được cứu sẽ giúp lại bạn đến hết ván.
+- **9 loại quái và 3 trùm** lấy cảm hứng từ chuyện kể: ma trơi, ma da, cọp tinh, quỷ nhập tràng, Ông Ba Bị, Mộc Tinh, Chằn Tinh...
+- **Quái đầu đàn:** từ đêm 8, hạ con to phát sáng để nhặt một lá bùa.
+- **Cửa hàng trong làng:** trời sáng thì bước vào, đi lại giữa các quầy để lấy bùa, mua súng, nâng và ghép súng.
+- **Cứu dân làng:** 8 người, mỗi người một cách giúp lại bạn đến hết ván.
 - **Đêm đặc biệt:** trăng máu, đêm sương, đêm mưa.
-- **3 mức độ khó**, tự lưu ván vào đầu mỗi đêm, có tiếng Việt và tiếng Anh.
+- **3 mức độ khó**, tự lưu ván vào đầu mỗi đêm, thua thì chơi lại từ mốc gần nhất, có tiếng Việt và tiếng Anh.
 
 ## Cách chơi
 
-| | Máy tính | Điện thoại |
-|---|---|---|
-| Di chuyển | WASD hoặc phím mũi tên | Kéo bên trái màn hình |
-| Ngắm và bắn | Chuột | Giữ nút đỏ để tự ngắm và bắn, kéo để tự ngắm |
-| Kỹ năng | Space | Nút kỹ năng |
-| Ném bom | Q hoặc chuột phải | Nút trái dừa |
-| Đổi súng | 1, 2 hoặc lăn chuột | Nút hình súng |
-| Nạp đạn | R | Tự nạp khi hết băng |
-| Tắt tiếng, tạm dừng | M, Esc | Nút Dừng |
+| | Máy tính | Điện thoại | Tay cầm |
+|---|---|---|---|
+| Di chuyển | WASD hoặc phím mũi tên | Kéo bên trái màn hình | Cần bên trái hoặc nút mũi tên |
+| Ngắm và bắn | Chuột | Giữ nút đỏ để tự ngắm và bắn, kéo để tự ngắm | Giữ RT để bắn và tự ngắm, gạt cần bên phải để tự ngắm |
+| Kỹ năng | Space | Nút kỹ năng | A hoặc LB |
+| Ném bom | Q hoặc chuột phải | Nút trái dừa | B hoặc LT |
+| Đổi súng | 1, 2 hoặc lăn chuột | Nút hình súng | Y hoặc RB |
+| Nạp đạn | R | Tự nạp khi hết băng | X |
+| Mua đồ trong cửa hàng | E, Space hoặc Enter | Bấm nút trên thẻ món đồ | A |
+| Tắt tiếng, tạm dừng | M, Esc | Nút Dừng | Menu (Start) để dừng |
+
+Tên nút theo tay cầm Xbox. Cắm hoặc kết nối tay cầm rồi bấm một nút bất kỳ là chơi được, kể cả trong menu; tay cầm PlayStation và Nintendo hiện đúng tên nút của mình.
 
 ## Chạy trên máy
 
@@ -53,7 +58,9 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 |---|---|
 | `index.html`, `site.js` | Trang chủ của website |
 | `play/index.html` | Trang game và giao diện |
-| `play/game.js` | Luật chơi, map, quái, trùm, sạp hàng |
+| `play/game.js` | Luật chơi, map, quái, trùm |
+| `play/shop.js` | Cửa hàng trong làng: đi lại, mua đồ, nâng và ghép súng |
+| `play/pad.js` | Điều khiển bằng tay cầm |
 | `play/audio.js` | Nhạc nền và hiệu ứng, tổng hợp bằng Web Audio |
 | `design/art.js` | Toàn bộ pixel art |
 | `design/index.html` | Trang thiết kế: nhân vật, súng, quái, map, vật phẩm |
