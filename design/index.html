@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--night:#12343f;--deep:#0c2630;--moon:#fff1c9;--pink:#ff86a3;--ink:#10212b;--soft:#b9d6d2}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
+html{scroll-padding-top:88px}
 body{margin:0;background:var(--night);color:var(--moon);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Bungee,'Be Vietnam Pro',sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,5.4vw,52px)}h2{font-size:clamp(27px,3.6vw,40px)}h3{font-size:20px}
@@ -17,9 +17,12 @@ canvas{display:block;image-rendering:pixelated;max-width:100%}
 .band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
 .cream{background:var(--moon);color:var(--ink)}.deep{background:var(--deep)}
 .lead{margin:12px 0 28px}
-header{padding:32px max(5vw,16px) 18px}
-header .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:start}
-header p{grid-column:1/-1}.brand{display:flex;gap:18px;align-items:center}.brand canvas{width:88px;border:3px solid var(--moon)}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(5vw,16px);background:var(--deep);border-bottom:2px solid #2d5a66}
+.back{display:inline-flex;align-items:center;gap:.5em;min-height:48px;padding:6px 18px;background:var(--moon);color:var(--ink);font-family:Bungee,'Be Vietnam Pro',sans-serif;text-decoration:none;font-size:18px;line-height:1.3}
+.back:hover{background:#fff}.back svg{flex:none}
+header{padding:28px max(5vw,16px) 18px}
+header .in{display:grid;gap:10px}
+.brand{display:flex;gap:18px;align-items:center}.brand canvas{width:88px;border:3px solid var(--moon)}
 .lang{display:flex;border:2px solid var(--moon)}
 .lang button{min-width:52px;min-height:44px;border:0;background:none;color:var(--moon);font:700 15px 'Be Vietnam Pro',sans-serif;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--moon);color:var(--ink)}
@@ -65,9 +68,10 @@ nav a{flex:none;color:var(--moon);padding:11px 14px 11px 0;font-weight:600;text-
 @media(max-width:960px){.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}.team,.foes,.rules,.gear{grid-template-columns:repeat(2,minmax(0,1fr))}.guns{grid-template-columns:minmax(0,1fr)}.items{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}.ladder,.gear{grid-template-columns:minmax(0,1fr)}.odds{font-size:13px}.odds th,.odds td{padding:10px 4px}.maps article,.foes,.rules,.team{grid-template-columns:minmax(0,1fr)}.guns article{grid-template-columns:minmax(0,1fr);gap:8px}.boss .pic{height:auto}.foes .pic{height:auto}}
 </style></head><body>
+<div class="top"><a class="back" href="../index.html"><svg width="18" height="18" viewBox="0 0 9 9" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v2H5v1h4v3H5v1h1v2H4V8H3V7H2V6H1V5H0V4h1V3h1V2h1V1h1z"/></svg><span data-en="Back">Quay lại</span></a>
+<div class="lang" role="group" aria-label="Tiếng Việt / English"><button id="vi">VN</button><button id="en">EN</button></div></div>
 <header><div class="in">
 <div class="brand"><canvas data-a='["avatar"]'></canvas><h1 data-en="Ma Rằm">Ma Rằm</h1></div>
-<div class="lang" role="group" aria-label="Tiếng Việt / English"><button id="vi">VN</button><button id="en">EN</button></div>
 <p data-en="A top-down pixel shooter. Hold the village for 15 nights. The fuller the moon, the more spirits come.">Game bắn súng pixel nhìn từ trên xuống. Giữ làng qua 15 đêm, trăng càng tròn thì ma quỷ kéo về càng đông.</p>
 </div></header>
 <canvas id="scene" role="img" aria-label="Game"></canvas>
