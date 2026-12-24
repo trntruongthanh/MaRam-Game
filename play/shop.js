@@ -18,7 +18,7 @@ function openShop() {
     G.shop = { night: G.night, picks: G.saved.do ? 2 : 1, got: [], charms: shuffle([...wild, ...shuffle([...CHARMS]).slice(0, n - wild.length)]) };
   }
   for (const d of G.drops) if (d.pull && (COIN[d.id] || d.gun)) { if (d.gun) takeGun(d.gun); else G.coins += COIN[d.id]; d.gone = 1; } G.drops = G.drops.filter(d => !d.gone); // coins and guns still flying over
-  const p = G.p; Object.assign(p, { x: ROOM.door, y: 256, kx: 0, ky: 0, inv: 0, roll: 0, reload: 0, flash: 0, wet: false, moving: 0, walk: 0, aim: 0 });
+  const p = G.p; Object.assign(p, { x: ROOM.door, y: 256, kx: 0, ky: 0, inv: 0, roll: 0, reload: 0, flash: 0, swing: null, wet: false, moving: 0, walk: 0, aim: 0 });
   Object.assign(G, { nums: [], fx: [], beams: [], hurt: 0, shake: 0, flash: 0, slowmo: 0, freeze: 0 }); G.dog.x = p.x - 24; G.dog.y = p.y + 4;
   G.shop.in = 1; G.shop.at = null; mode = 'shop'; document.body.classList.add('shopping'); hideDeal(); closePanel(); labels(); follow(1); sfx('xu');
   $('toast').classList.remove('on'); if (!G.toldShop) { G.toldShop = 1; toast(T(['Đi tới món đồ để xem giá và mua', 'Walk up to anything to see its price and buy it']), 3200); }
@@ -56,11 +56,12 @@ function stands() {
     if (!FUSE[o.id]) return; const [to, ing] = FUSE[o.id], own = G.bag[ing], f = fuseCost(o), it = ing !== 'no_' && GUNS[ing] ? T(GUNS[ing].n) : T(FUSE_NAMES[ing]);
     list.push({ id: 'fuse' + i, kind: 'forge', x: 184 + i * 58, y: 194, gun: to, rk: o.rk, art: pic(`rgun ${to} ${o.rk}`), name: n + ' + ' + it + ' = ' + T(GUNS[to].n), text: T(GUNS[to].d) + '. ' + ultText({ id: to, rk: o.rk }) + '. ' + (own ? T(['Đã có ', 'You have: ']) + it : T([`Chưa có ${it}, giá đã gồm mua kèm`, `Missing: ${it}, included in the price`])), cost: f, verb: ['Ghép', 'Fuse'], why: o.lv < 1 ? T(['Cần nâng súng lên cấp 2 trước', 'Upgrade the gun to level 2 first']) : poor(f), act: () => { G.guns[i] = newGun(to, o.rk, o.lv); G.cur = i; sfx('ghep'); toast(T(['Ghép thành công: ', 'Fused: ']) + T(GUNS[to].n)); } });
   });
+  list.push(...bladeStands(poor));
   for (const k in G.saved) if (k !== G.hero && HELPERS[k]) list.push({ id: 'folk' + k, kind: 'folk', folk: k, x: HELPERS[k][0], y: HELPERS[k][1], art: pic('npc ' + k), name: T(FOLK[k].n), text: T(FOLK[k].d) });
   list.push({ id: 'gate', kind: 'gong', x: 434, y: 238, art: pic('prop cong'), name: T(['Gõ chiêng sang đêm ', 'Ring in night ']) + (G.night + 1), text: T(['Xem đêm tới có gì rồi lên đường', 'See what tomorrow brings, then set off']), verb: ['Gõ', 'Ring'], act: openGate });
   return list;
 }
-const FURNITURE = () => [...G.shop.charms.map((c, i) => ['be_', 42 + i * 34, 92, 11, 12]), ['quay', 222, 98, 44, 14], ...G.guns.flatMap((o, i) => [['de', 60 + i * 60, 196, 13, 10], ...(FUSE[o.id] ? [['lo', 184 + i * 58, 198, 19, 14]] : [])]), ['cong', 434, 228, 18, 6], ['bao', 26, 262, 14, 10], ['lu', 474, 268, 9, 8], ['thung', 452, 272, 11, 9], ['thung', 60, 268, 11, 9]]; // art, x, y at the feet, half width, depth
+const FURNITURE = () => [...G.shop.charms.map((c, i) => ['be_', 42 + i * 34, 92, 11, 12]), ['quay', 222, 98, 44, 14], ...G.guns.flatMap((o, i) => [['de', 60 + i * 60, 196, 13, 10], ...(FUSE[o.id] ? [['lo', 184 + i * 58, 198, 19, 14]] : [])]), ['de', ...BLADE_SPOTS.up, 13, 10], ['be_', ...BLADE_SPOTS.sale, 11, 10], ['cong', 434, 228, 18, 6], ['bao', 26, 262, 14, 10], ['lu', 474, 268, 9, 8], ['thung', 452, 272, 11, 9], ['thung', 60, 268, 11, 9]]; // art, x, y at the feet, half width, depth
 
 // ---------- one tick ----------
 function shopTick(dt) {
@@ -93,6 +94,7 @@ function deal(e) {
 
 // ---------- drawing ----------
 function drawShop() {
+  animate();
   const p = G.p, s = G.shop, fit = (v, size, room, a, b) => size >= room + a + b ? -(size - room) / 2 : clamp(v - size / 2, -a, room - size + b), cx = Math.round(fit(p.x, W, ROOM.w, 0, 0)), cy = Math.round(fit(p.y - 10, H, ROOM.h, 26, 34)), list = [];
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#17131c'; g.fillRect(0, 0, W, H); g.translate(-cx, -cy); g.drawImage(A.shopRoom(), 0, 0);
   const all = s.list || (s.list = stands()), tag = (e, x, y) => { if (!e.cost) return; const t = String(e.cost), w = t.length * 4 + 3; R(x - w / 2, y, w, 9, A.OUT); A.num(g, t, Math.round(x - w / 2) + 2, y + 2, 1, G.coins >= e.cost ? '#ffe07a' : '#ff7a6b'); };
@@ -105,6 +107,7 @@ function drawShop() {
     if (e.kind === 'rack') { if (e.id === s.at?.id) halo(e, e.x, 34, 24); g.drawImage(gunArt(e.gun, e.rk, 42, 20), e.x - 22, 24); tag(e, e.x, 47); }
     if (e.kind === 'anvil') list.push([197, () => { if (e.id === s.at?.id) halo(e, e.x, 160, 24); g.drawImage(gunArt(e.gun, e.rk), e.x - 24, 145 + bob(e)); tag(e, e.x, 186); }]);
     if (e.kind === 'forge') list.push([199, () => { light(e.x, 186, 34 + Math.sin(G.t * 9 + e.x) * 3 | 0, '255,150,60'); halo(e, e.x, 138, 24); g.drawImage(gunArt(e.gun, e.rk), e.x - 24, 125 + bob(e)); tag(e, e.x, 188); }]);
+    if (e.kind === 'blade') list.push([e.y + 1, () => { drawBladeStand(e, e.id === s.at?.id, bob(e)); tag(e, e.x, e.y - 11); }]);
     if (e.kind === 'folk') list.push([e.y, () => { shadow(e.x, e.y, 9); flip(A.npc(e.folk, Math.floor(G.t * 2)), e.x, e.y + 2, p.x < e.x); }]);
   }
   list.push([p.y, drawHero], [G.dog.y, drawPet]); list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());

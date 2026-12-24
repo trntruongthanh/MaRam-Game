@@ -19,6 +19,7 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 - **Chuỗi hạ quái:** hạ liên tiếp để nhận thưởng.
 - **11 khẩu súng chế từ đồ dân gian:** ống thụt, súng bắp, súng ớt, nỏ thần, đèn ông sao, ống lói và 5 khẩu ghép.
 - **5 bậc súng, mỗi bậc một màu:** thường (trắng), tốt (xanh lá), hiếm (xanh dương), sử thi (tím), huyền thoại (vàng). Súng có bậc rơi từ quái phát sáng, quái đầu đàn và trùm; nhặt khẩu cùng loại cùng bậc thì tự ghép lên một bậc.
+- **5 vũ khí cận chiến, cùng 5 bậc màu:** đòn gánh, liềm gặt, đinh ba, chày giã gạo, gươm thần. Có ô riêng, không tốn đạn, gạt được đạn của quái; từ bậc Sử thi mỗi món có thêm một phép riêng.
 - **Mỗi khẩu súng một ulti:** chiêu càng mạnh thì hồi càng lâu, từ 14 đến 36 giây.
 - **9 loại quái và 3 trùm** lấy cảm hứng từ chuyện kể: ma trơi, ma da, cọp tinh, quỷ nhập tràng, Ông Ba Bị, Mộc Tinh, Chằn Tinh...
 - **Quái đầu đàn:** từ đêm 8, hạ con to phát sáng để nhặt một lá bùa và một khẩu súng có bậc.
@@ -35,9 +36,10 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 | | Máy tính | Điện thoại | Tay cầm |
 |---|---|---|---|
 | Di chuyển | WASD hoặc phím mũi tên | Kéo bên trái màn hình | Cần bên trái hoặc nút mũi tên |
-| Ngắm và bắn | Chuột | Giữ nút đỏ để tự ngắm và bắn, kéo để tự ngắm | Giữ RT để bắn và tự ngắm, gạt cần bên phải để tự ngắm |
+| Ngắm và bắn | Chuột, hoặc giữ K hay C để bắn và tự ngắm | Giữ nút đỏ để tự ngắm và bắn, kéo để tự ngắm | Giữ RT để bắn và tự ngắm, gạt cần bên phải để tự ngắm |
 | Kỹ năng | Space | Nút kỹ năng | A hoặc LB |
 | Ulti của súng | F | Nút Ulti | RB |
+| Đánh gần | Giữ V (3 để đổi món) | Giữ nút hình vũ khí | Nhấn giữ cần bên phải |
 | Ném bom | Q hoặc chuột phải | Nút trái dừa | B hoặc LT |
 | Đổi súng | 1, 2 hoặc lăn chuột | Nút hình súng | Y |
 | Nạp đạn | R | Tự nạp khi hết băng | X |
@@ -72,6 +74,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 | `play/game.js` | Luật chơi, map, quái, trùm |
 | `play/shop.js` | Cửa hàng trong làng: đi lại, mua đồ, nâng và ghép súng |
 | `play/rank.js` | Bậc súng và ulti của từng súng |
+| `play/blade.js` | Vũ khí cận chiến: năm món, bậc, đòn đánh |
 | `play/boss.js` | Ba trùm: cách ra đòn, dáng và vệt báo trước |
 | `play/goal.js` | Nhiệm vụ mỗi đêm |
 | `play/endless.js` | Chế độ vô tận và kỷ lục |
@@ -80,12 +83,12 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 | `design/art.js` | Toàn bộ pixel art |
 | `sw.js` | Lưu game vào máy để chơi khi mất mạng |
 | `android/` | App Android |
-| `design/index.html` | Trang thiết kế: nhân vật, súng, quái, map, vật phẩm |
+| `design/index.html` | Trang thiết kế: nhân vật, súng, cấp bậc đồ, quái, map, vật phẩm |
 | `tools/avatar.js` | Xuất avatar và ảnh chia sẻ ra PNG: `node tools/avatar.js` |
 
 ## English
 
-**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns in five ranks, each with its own ultimate, six companions with their own talents, villagers to rescue, nights of fog, rain and blood moon, a goal every night, and an endless mode after the fifteenth. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
+**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns in five ranks, each with its own ultimate, five melee weapons in the same ranks, six companions with their own talents, villagers to rescue, nights of fog, rain and blood moon, a goal every night, and an endless mode after the fifteenth. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
 
 ## Tác giả
 

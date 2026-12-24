@@ -101,6 +101,11 @@ function makeSound(ac) {
     sao2: (g, t) => { FX.sao(g, t); osc(g, t + .03, 'sine', 1570, 2090, .13, .16); },
     loi: (g, t) => { noise(g, t, 'highpass', 2400, 900, .7, .03, .5); osc(g, t, 'sine', 160, 34, .42, 1); noise(g, t, 'lowpass', 1800, 110, .7, .34, .8); wood(g, t, .35, 420); noise(g, t + .12, 'lowpass', 420, 90, .7, .45, .25); },
     loi2: (g, t) => { FX.loi(g, t); osc(g, t + .06, 'sine', 120, 32, .34, .6); noise(g, t + .06, 'lowpass', 1300, 120, .7, .24, .45); },
+    // melee: the swish, the heavy swish, the hit and a dart knocked away
+    vung: (g, t) => { const k = rnd(.9, 1.15); noise(g, t, 'bandpass', 700 * k, 2800 * k, 1.6, .12, .5, .03); noise(g, t + .08, 'highpass', 4200, 2600, .8, .06, .14); },
+    vung_nang: (g, t) => { noise(g, t, 'bandpass', 300, 1300, 1.3, .24, .65, .06); osc(g, t, 'sine', 90, 150, .2, .25, .05); },
+    chem: (g, t) => { const k = rnd(.88, 1.15); noise(g, t, 'highpass', 2600 * k, 1400, .8, .04, .4); osc(g, t, 'sine', 200 * k, 60, .11, .6); osc(g, t, 'triangle', 1900 * k, 1500 * k, .07, .1); },
+    gat: (g, t) => { osc(g, t, 'triangle', 2300, 2100, .16, .2); osc(g, t, 'sine', 3450, 3300, .12, .1); wood(g, t, .25, 700); },
     thao: (g, t) => { wood(g, t, .16, 520); noise(g, t + .03, 'bandpass', 1800, 900, 2, .08, .18); },
     nem: (g, t) => { noise(g, t, 'bandpass', 420, 1500, 1.4, .2, .45, .04); noise(g, t + .05, 'highpass', 6000, 7500, .8, .48, .1, .05); },
     cham: (g, t) => { wood(g, t, .3, rnd(420, 640)); noise(g, t, 'bandpass', 2600, 1200, 1.5, .04, .3); },

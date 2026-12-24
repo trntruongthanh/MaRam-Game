@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <title>Thiết kế Ma Rằm</title>
-<meta name="description" content="Trang thiết kế game Ma Rằm: nhân vật, súng, quái, trùm, map và vật phẩm.">
+<meta name="description" content="Trang thiết kế game Ma Rằm: nhân vật, súng, cấp bậc đồ, quái, trùm, map và vật phẩm.">
 <link rel="icon" type="image/png" href="../brand/avatar-64.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet">
@@ -57,9 +57,13 @@ nav a{flex:none;color:var(--moon);padding:11px 14px 11px 0;font-weight:600;text-
 .maps canvas{width:100%;height:auto}.maps p{margin-top:10px}
 .items{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 24px}
 .items canvas{width:96px;height:96px;margin-bottom:10px}.items p{margin-top:4px;font-size:15px}.items .how{color:#97283c}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 24px}.ladder canvas{width:144px;margin-bottom:12px}.ladder p{margin-top:8px;font-size:15px}
+.tone{color:var(--tone)}.pick .tone{color:var(--tone);background:var(--night);font-size:15px;min-height:48px;padding:6px 16px}.pick .tone[aria-pressed=true]{border-color:var(--tone);background:#1d4c59}.sub3{margin:52px 0 8px;font-size:clamp(21px,2.6vw,28px)}
+.gear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 36px}.gear canvas{width:144px;margin-bottom:10px}.gear p{margin-top:6px;font-size:15px}.gear .off{color:var(--soft)}
+.odds{border-collapse:collapse;width:100%;font-size:15px}.odds th,.odds td{padding:11px 10px;text-align:right;border-bottom:1px solid #2d5a66;font-variant-numeric:tabular-nums}.odds th:first-child{text-align:left;font-weight:600}.odds .off{color:#7fa09f}
 .next{background:#ff9bb3;color:var(--ink)}.next ol{margin:20px 0 0;padding-left:1.3em;display:grid;gap:10px;max-width:72ch}
-@media(max-width:960px){.team,.foes,.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.guns{grid-template-columns:minmax(0,1fr)}.items{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}.maps article,.foes,.rules,.team{grid-template-columns:minmax(0,1fr)}.guns article{grid-template-columns:minmax(0,1fr);gap:8px}.boss .pic{height:auto}.foes .pic{height:auto}}
+@media(max-width:960px){.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}.team,.foes,.rules,.gear{grid-template-columns:repeat(2,minmax(0,1fr))}.guns{grid-template-columns:minmax(0,1fr)}.items{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}.ladder,.gear{grid-template-columns:minmax(0,1fr)}.odds{font-size:13px}.odds th,.odds td{padding:10px 4px}.maps article,.foes,.rules,.team{grid-template-columns:minmax(0,1fr)}.guns article{grid-template-columns:minmax(0,1fr);gap:8px}.boss .pic{height:auto}.foes .pic{height:auto}}
 </style></head><body>
 <header><div class="in">
 <div class="brand"><canvas data-a='["avatar"]'></canvas><h1 data-en="Ma Rằm">Ma Rằm</h1></div>
@@ -68,7 +72,7 @@ nav a{flex:none;color:var(--moon);padding:11px 14px 11px 0;font-weight:600;text-
 </div></header>
 <canvas id="scene" role="img" aria-label="Game"></canvas>
 <p class="cap" style="max-width:none" data-en="Game screen mock-up: health and coins top left, the current night on the moon, monsters left top right, two gun slots and a bomb slot at the bottom.">Phác thảo màn chơi: góc trái là máu và xu, mặt trăng ở giữa là đêm hiện tại, góc phải là số quái còn lại, bên dưới là 2 ô súng và ô bom.</p>
-<nav><a href="../index.html" data-en="Home">Trang chủ</a><a href="#heroes" data-en="Heroes">Nhân vật</a><a href="#guns" data-en="Guns">Súng</a><a href="#fuse" data-en="Fusions">Ghép súng</a><a href="#foes" data-en="Monsters">Quái</a><a href="#nights" data-en="15 nights">15 đêm</a><a href="#charms" data-en="Charms">Bùa</a><a href="#folk" data-en="Villagers">Dân làng</a><a href="#maps" data-en="Maps">Map</a><a href="#items" data-en="Items">Item</a></nav>
+<nav><a href="../index.html" data-en="Home">Trang chủ</a><a href="#heroes" data-en="Heroes">Nhân vật</a><a href="#guns" data-en="Guns">Súng</a><a href="#ranks" data-en="Gear ranks">Cấp bậc đồ</a><a href="#fuse" data-en="Fusions">Ghép súng</a><a href="#foes" data-en="Monsters">Quái</a><a href="#nights" data-en="15 nights">15 đêm</a><a href="#charms" data-en="Charms">Bùa</a><a href="#folk" data-en="Villagers">Dân làng</a><a href="#maps" data-en="Maps">Map</a><a href="#items" data-en="Items">Item</a></nav>
 <main>
 <section class="band" id="heroes"><div class="in"><h2 data-en="Three villagers and six companions">Ba người giữ làng và sáu con vật đi theo</h2>
 <p class="lead" data-en="Pick a gun to see it in their hands.">Bấm vào một khẩu súng để xem nhân vật cầm trên tay.</p>
@@ -76,6 +80,18 @@ nav a{flex:none;color:var(--moon);padding:11px 14px 11px 0;font-weight:600;text-
 <section class="band cream" id="guns"><div class="in"><h2 data-en="Six guns made from things around the house">Sáu khẩu súng chế từ đồ trong nhà</h2>
 <p class="lead" data-en="Carry up to two. The pop gun never runs out of ammo, so you are never empty-handed.">Mang tối đa hai khẩu. Ống thụt có đạn vô hạn nên không bao giờ tay không.</p>
 <div class="guns" id="gunlist"></div></div></section>
+<section class="band deep" id="ranks"><div class="in"><h2 data-en="Five gear ranks, one colour each">Năm bậc đồ, mỗi bậc một màu</h2>
+<p class="lead" data-en="Guns and melee weapons share the same ranks. The coloured edge and the pillar of light on a dropped weapon show its rank.">Súng và vũ khí cận chiến dùng chung một bảng bậc. Nhìn màu viền và cột sáng trên món đồ rơi là biết nó bậc nào.</p>
+<div class="ladder" id="ladder"></div>
+<div class="rules"><div><h3 data-en="Merging">Ghép bậc</h3><p data-en="Pick up the same weapon at the same rank and the two merge into the next rank. A higher rank replaces yours. A lower one, or a spare once yours is Legendary, is sold for coins.">Nhặt đúng món đang có, cùng bậc, thì hai món tự ghép lên một bậc. Món bậc cao hơn sẽ thay món cũ, món bậc thấp hơn thì tự bán lấy xu. Đã lên Huyền thoại thì món trùng cũng bán lấy xu.</p></div>
+<div><h3 data-en="Rank and level">Bậc khác cấp</h3><p data-en="Rank comes from finding weapons. Level is bought at the village shop, and each one adds 20% of the damage. Both count together, and fusing a gun keeps both.">Bậc có được nhờ nhặt đồ. Cấp thì mua ở cửa hàng, mỗi cấp thêm 20% sát thương. Hai thứ cộng hưởng với nhau, và ghép súng mới vẫn giữ nguyên cả hai.</p></div>
+<div><h3 data-en="Ultimates">Ulti</h3><p data-en="Every gun has an ultimate, even a Common one, and it hits harder as the rank goes up. Melee weapons have none, but they need no ammo.">Súng nào cũng có ulti, kể cả bậc Thường, bậc càng cao ulti càng đau. Vũ khí cận chiến không có ulti, đổi lại không tốn đạn.</p></div></div>
+<h3 class="sub3" data-en="See every weapon at each rank">Xem từng món theo bậc</h3><p class="lead" style="margin-top:0" data-en="Pick a rank and the numbers below change. They are for level 1.">Bấm vào một bậc, các con số bên dưới sẽ đổi theo. Số ghi ở đây là của cấp 1.</p>
+<div class="pick" id="rankpick"></div><h3 style="margin-bottom:20px" data-en="Guns">Súng</h3><div class="gear" id="rankguns"></div>
+<h3 style="margin:48px 0 20px" data-en="Melee weapons">Vũ khí cận chiến</h3><div class="gear" id="rankblades"></div>
+<h3 class="sub3" data-en="Where ranked weapons come from">Đồ có bậc rơi từ đâu</h3><p class="lead" style="margin-top:0" data-en="The chance of each rank, by who drops the gun. Nothing here is ever Common. The last column is the chance that a melee weapon drops with it, at the same rank odds.">Tỉ lệ ra từng bậc, tùy khẩu súng rơi từ đâu. Đồ rơi luôn từ bậc Tốt trở lên. Cột cuối là tỉ lệ rơi kèm một món cận chiến, món đó cũng theo tỉ lệ bậc của hàng ấy.</p>
+<div class="scroll" tabindex="0"><table class="odds" id="odds"></table></div>
+<p style="margin-top:20px" data-en="Guns on the shop rack are always Common. The shop also offers one melee weapon a day, which can be of a higher rank and costs more.">Súng bán trên kệ cửa hàng luôn là bậc Thường. Mỗi ngày cửa hàng còn bày một món cận chiến, có thể là bậc cao hơn và giá cũng cao hơn.</p></div></section>
 <section class="band" id="fuse"><div class="in"><h2 data-en="Fuse a level 2 gun into a new one">Súng cấp 2 ghép thành súng mới</h2>
 <p class="lead" data-en="Fusing happens at the village shop for 50 coins. The ingredient counts once you have picked it up in that run. If you never found it, you can buy it along with the fusion.">Ghép ở cửa hàng, giá 50 xu. Nguyên liệu chỉ cần từng nhặt được trong ván đó. Chưa có thì mua kèm, giá cao hơn.</p><div class="foes" id="fuselist"></div></div></section>
 <section class="band deep" id="foes"><div class="in"><h2 data-en="Monsters out of old folk tales">Quái bước ra từ chuyện kể ngày xưa</h2>
@@ -105,9 +121,11 @@ nav a{flex:none;color:var(--moon);padding:11px 14px 11px 0;font-weight:600;text-
 <li data-en="Controls: WASD and mouse on computers, two virtual sticks on phones.">Điều khiển: máy tính dùng WASD và chuột, điện thoại dùng hai cần ảo.</li></ol></div></section>
 </main>
 <script src="art.js"></script>
+<!-- ranks, ultimates and melee weapons come straight from the game, so this page always matches it -->
+<script src="../play/rank.js"></script><script src="../play/blade.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),A=ART;let lang='vi',held='bap';
+const $=i=>document.getElementById(i),A=ART;let lang='vi',held='bap',rank=0;
 try{lang=localStorage.getItem('lang')==='en'?'en':'vi'}catch(e){}
 const L=p=>Array.isArray(p)?p[lang==='en'?1:0]:p;
 const HEROES=[
@@ -157,13 +175,33 @@ const WILD=[['item no',['Pháo dây chuyền','Chain reaction'],['Quái chết c
 const FOLK=[['nuoc',['Bà bán nước','Drink seller'],['Hồi 40 máu đầu mỗi đêm.','Restores 40 health at the start of each night.']],['ren',['Chú thợ rèn','Blacksmith'],['Nâng súng rẻ hơn 40%.','Gun upgrades cost 40% less.']],['do',['Thầy đồ','Old scholar'],['Được chọn 2 trong 4 lá bùa.','Pick 2 of 4 charms.']],['be',['Bé Bi','Little Bi'],['Tặng hũ vàng, càng về sau càng nhiều. Chỉ xuất hiện khi không còn ai khác cần cứu.','Gives a pot of gold, more on later maps. Appears once nobody else needs rescue.']],
  ['thuoc',['Bà lang','Herbalist'],['Tim, bánh mì và dừa hồi thêm một nửa.','Hearts and food restore half as much again.']],['trong',['Ông trùm trống','Drum master'],['Trống làng dùng lại được sau 30 giây.','The drum can be used again after 30 seconds.']],['phao',['Cô Tư làm pháo','Firecracker maker'],['Tặng 2 dừa nổ đầu mỗi đêm.','Gives 2 bombs at the start of each night.']],['chai',['Bác chài','Fisherman'],['Từ đêm 6. Lội nước không chậm, không mất máu.','From night 6. Water no longer slows or hurts you.']],['san',['Anh thợ săn','Hunter'],['Từ đêm 6. Vài giây một lần, bắn giúp một mũi tên xuyên.','From night 6. Fires a piercing arrow for you every few seconds.']]];
 const MOODS=[[['Trăng máu','Blood moon'],['Quái đông gấp rưỡi, tiền rớt gấp đôi.','Half again as many monsters, double coins.']],[['Đêm sương','Foggy night'],['Chỉ thấy rõ quanh mình và lồng đèn, trong sương lấp ló mắt đỏ. Vật phẩm rớt nhiều hơn.','You see only near yourself and the lanterns, with red eyes in the fog. More items drop.']],[['Đêm mưa','Rainy night'],['Nước ao dâng lên, ma da lặn dưới vũng nước rồi trồi lên kéo chân.','Ponds overflow. Water ghosts travel as puddles, then surface and grab your legs.']]];
+// damage of one bullet, magazine, bullets per shot: same as GUNS in play/game.js
+const ARMS=[['ong',12,12],['ot',9,6,6],['bap',7,60],['no',55,5],['sao',9,40],['loi',90,2],['ong2',14,18],['bap2',9,90],['no2',45,6,3],['sao2',14,60],['loi2',90,3]];
+// who drops them, the row of ODDS in play/rank.js, chance of a melee weapon on top
+const FROM=[[['Quái phát sáng, đêm 2 đến 4','Glowing monster, nights 2 to 4'],'early','carrier'],[['Quái phát sáng, đêm 6 và 7','Glowing monster, nights 6 and 7'],'mid','carrier'],[['Quái đầu đàn, đêm 8 và 9','Pack leader, nights 8 and 9'],'lead','leader'],[['Quái đầu đàn, từ đêm 11','Pack leader, from night 11'],'late','leader'],
+ [['Ông Ba Bị, đêm 5','Sack Man, night 5'],'boss5','boss'],[['Mộc Tinh, đêm 10','Tree Demon, night 10'],'boss10','boss'],[['Chằn Tinh, đêm 15, và trùm vô tận','Ogre King, night 15, and endless bosses'],'boss15','boss'],
+ [['Nhiệm vụ, đêm 2 đến 7','Night goal, nights 2 to 7'],'goal','goal'],[['Nhiệm vụ, đêm 8 đến 15','Night goal, nights 8 to 15'],'goal2','goal'],[['Nhiệm vụ, chế độ vô tận','Night goal, endless mode'],'goal3','goal']];
 const count=n=>10+4*(n-1)+Math.floor((n-1)**2/4);
 const bar=(l,v,p)=>`<div class="stat"><span>${l}</span><i><b style="width:${p}%"></b></i><span>${v}</span></div>`;
 const pic=(t,...a)=>`<canvas data-a='${JSON.stringify([t,...a])}'></canvas>`;
-const paint=root=>root.querySelectorAll('canvas[data-a]').forEach(c=>{const[t,id,x,k]=JSON.parse(c.dataset.a),s=t==='armed'?A.armed(id,x):A[t](id);c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);if(t==='foe'&&k)c.style.width=s.width*k+'px'});
+const paint=root=>root.querySelectorAll('canvas[data-a]').forEach(c=>{const[t,id,x,k]=JSON.parse(c.dataset.a),s=t==='armed'||t==='rgun'?A[t](id,x):A[t](id);c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);if(t==='foe'&&k)c.style.width=s.width*k+'px'});
 const fill=(id,h)=>{$(id).innerHTML=h;paint($(id))};
 const foe=f=>`<article><div class="pic">${pic('foe',f.id,0,f.k)}</div><h3>${L(f.n)}</h3><p class="nums">${L([`Từ đêm ${f.w}, ${f.hp} máu, ${f.a} sát thương`,`From night ${f.w}, ${f.hp} HP, ${f.a} damage`])}</p><p>${L(f.d)}</p></article>`;
 const boss=f=>foe(f).replace(L(['Từ đêm','From night']),L(['Trùm đêm','Boss of night']));
+const num=v=>{const s=String(+v.toFixed(1));return lang==='en'?s:s.replace('.',',')};
+const tone=(i,tag='b')=>`<${tag} class="tone" style="--tone:${RANKS[i].c}">${L(RANKS[i].n)}</${tag}>`;
+const special=t=>`<p class="${rank<EPIC?'off':''}"><b>${rank<EPIC?L(['Từ bậc Sử thi','From Epic']):L(['Phép riêng','Special'])}:</b> ${L(t)}</p>`;
+function gear(){
+ const r=RANKS[rank];$('rankpick').innerHTML=RANKS.map((q,i)=>`<button class="tone" style="--tone:${q.c}" data-r="${i}" aria-pressed="${i===rank}">${L(q.n)}</button>`).join('');
+ const name=id=>L((GUNS.find(g=>g.id===id)||{n:FUSE.find(f=>f[3]===id)?.[4]}).n);
+ fill('rankguns',ARMS.map(([id,dm,mag,k])=>{const u=ULTS[id];return`<article>${pic('rgun',id,rank)}<h3>${name(id)}</h3><p class="nums">${L(['Sát thương','Damage'])} ${k?k+' × ':''}${num(dm*r.dm)}, ${L([`băng ${Math.round(mag*(rank>=RARE?1.4:1))} viên`,`${Math.round(mag*(rank>=RARE?1.4:1))} round magazine`])}</p>${special(EXTRA[id][1])}<p><b>Ulti ${L(u.n)}:</b> ${L(u.d)}. ${L(['Hồi','Ready every'])} ${num(u.cd*(rank===LEGEND?.8:1))} ${L(['giây','seconds'])}.</p></article>`}).join(''));
+ fill('rankblades',Object.keys(BLADES).map(id=>{const d=BLADES[id],b=bladeStats({id,rk:rank,lv:0});return`<article>${pic('rgun',id,rank)}<h3>${L(d.n)}</h3><p class="nums">${L(['Sát thương','Damage'])} ${num(b.dm)}, ${num(b.r)} ${L(['nhát/giây','swings/sec'])}</p><p>${L(d.d)}.</p>${special(d.x[1])}</article>`}).join(''));
+}
+function ranks(){
+ fill('ladder',RANKS.map((r,i)=>`<article>${pic('rgun','bap',i)}${tone(i,'h3')}<p>${i?`<b>${L(['Súng','Guns'])}:</b> ${L(r.d)}${i>=EPIC?L([', thêm phép riêng',', plus a special power']):''}.`:L(['Bậc khởi đầu, chỉ số gốc.','The starting rank, base numbers.'])}</p>${i?`<p><b>${L(['Cận chiến','Melee'])}:</b> ${L(BLADE_TEXT[i])}${i>=EPIC?L([', thêm phép riêng',', plus a special power']):''}.</p>`:''}<p class="cost">${L([`Bán được ${r.sell} xu`,`Sells for ${r.sell} coins`])}</p></article>`).join(''));
+ $('odds').innerHTML=`<thead><tr><th scope="col">${L(['Rơi từ','Dropped by'])}</th>${RANKS.map((r,i)=>i?`<th scope="col">${tone(i)}</th>`:'').join('')}<th scope="col">${L(['Kèm cận chiến','Melee too'])}</th></tr></thead><tbody>${FROM.map(([n,o,b])=>`<tr><th scope="row">${L(n)}</th>${ODDS[o].slice(1).map(v=>`<td class="${v?'':'off'}">${v}%</td>`).join('')}<td>${Math.round(BLADE_DROP[b]*100)}%</td></tr>`).join('')}</tbody>`;
+ gear();
+}
 function team(){
  fill('pick',GUNS.map(g=>`<button data-g="${g.id}" aria-pressed="${g.id===held}">${pic('gun',g.id)}${L(g.n)}</button>`).join(''));
  fill('team',HEROES.map(h=>`<article><div class="stand">${pic('armed',h.id,held)}</div><h3>${L(h.n)}</h3><p class="sub" style="margin-top:2px">${L(h.s)}</p>${bar(L(['Máu','Health']),h.hp,h.hp/1.4)+bar(L(['Tốc độ','Speed']),h.sp+'%',h.sp/1.2)}<p>${L(h.d)}</p></article>`).join(''));
@@ -177,6 +215,7 @@ function render(){
  team();
  fill('pets',PETS.map(([k,n,d,c])=>`<article><div class="stand">${pic('hero',k)}</div><h3>${L(n)}</h3><p class="sub" style="margin-top:2px">${c?c+' '+L(['vỏ ốc','shells']):L(['Có sẵn','Ready from the start'])}</p><p>${L(d)}</p></article>`).join(''));
  fill('gunlist',GUNS.map(g=>`<article>${pic('gun',g.id)}<div><h3>${L(g.n)}</h3><p class="how">${L(g.h)}</p><p>${L(g.d)}</p>${bar(L(['Sát thương','Damage']),g.t||g.dm,g.dm/.9)}${bar(L(['Phát/giây','Shots/sec']),L([String(g.r).replace('.',','),g.r]),g.r/.12)}${bar(L(['Tầm bắn','Range']),g.rg,g.rg)}</div></article>`).join(''));
+ ranks();
  fill('foelist',FOES.map(foe).join(''));fill('bosslist',BOSS.map(boss).join(''));
  const all=[...FOES,...BOSS],tot=Array.from({length:15},(_,i)=>count(i+1)).reduce((a,b)=>a+b);
  $('sum').textContent=L([`Đêm đầu ${count(1)} con, đêm rằm ${count(15)} con, cả ván ${tot} con chưa tính trùm và quái đẻ thêm. Hình phía trên cột là quái mới xuất hiện đêm đó, cột hồng là đêm có trùm.`,`Night one brings ${count(1)} monsters and the full moon brings ${count(15)}. A full run is ${tot}, not counting bosses and spawned extras. The picture above a bar is the newcomer that night, and pink bars are boss nights.`]);
@@ -190,6 +229,7 @@ function render(){
 }
 for(const i of['vi','en'])$(i).onclick=()=>{lang=i;try{localStorage.setItem('lang',i)}catch(e){}render()};
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){held=b.dataset.g;team();$('pick').querySelector(`[data-g=${held}]`).focus()}};
+$('rankpick').onclick=e=>{const b=e.target.closest('button');if(b){rank=+b.dataset.r;gear();$('rankpick').querySelector(`[data-r='${rank}']`).focus()}};
 render();paint(document.querySelector('.brand'));
 
 // living mock-up of the game screen

@@ -40,13 +40,15 @@ function gunArt(id, rk = 0, w = 46, h = 22) {
 ART.rgun = (id, rk) => gunArt(id, rk);
 
 // ---------- dropping and picking up ----------
+const rollRank = from => { let n = Math.random() * 100, rk = 0; while (n >= ODDS[from][rk] && rk < LEGEND) n -= ODDS[from][rk++]; return rk; };
 function rollGun(from) {
-  let n = Math.random() * 100, rk = 0; while (n >= ODDS[from][rk] && rk < LEGEND) n -= ODDS[from][rk++];
+  const rk = rollRank(from);
   const mine = G.guns.map(o => pick(GUNS[o.id].base || [o.id])); return { id: Math.random() < .6 ? pick(mine) : pick(['ong', ...RACK]), rk }; // often one the hero already carries, so it can merge
 }
 const leadOdds = () => G.night > 10 ? 'late' : 'lead';
 function dropGun(x, y, gun) { drop('gun', x, y, true); G.drops[G.drops.length - 1].gun = gun; ring(x, y - 8, 46, RANKS[gun.rk].c); }
 function takeGun({ id, rk }) { // merges by itself: two alike make the next rank, a better one replaces, a worse one is sold
+  if (BLADES[id]) return takeBlade({ id, rk });
   G.bag[id] = 1; const p = G.p, r = RANKS[rk], o = G.guns.find(q => covers(q, id)) || G.stash.find(q => covers(q, id)); let say;
   if (o && (rk < o.rk || o.rk === LEGEND)) { G.coins += r.sell; num('+' + r.sell, p.x, p.y - 34, '#ffe07a'); sfx('xu'); return toast(T([`Bán ${GUNS[id].n[0]} (${r.n[0]}) được ${r.sell} xu`, `Sold the ${GUNS[id].n[1]} (${r.n[1]}) for ${r.sell} coins`])); }
   if (o) { const same = rk === o.rk; o.rk = same ? rk + 1 : rk; refill(o); say = T(same ? ['Ghép 2 súng cùng bậc: ', 'Two alike merged: '] : ['Súng lên bậc: ', 'Gun rank up: ']) + rankName(o); }
@@ -141,4 +143,4 @@ function ultTile(x, y) { // beside the guns at the bottom: fills up, then the st
   if (!PAD.on) { R(x + 8, y - 9, 10, 9, ART.OUT); R(x + 11, y - 7, 1, 5, '#fff1c9'); R(x + 11, y - 7, 4, 1, '#fff1c9'); R(x + 11, y - 5, 3, 1, '#fff1c9'); } // the letter F
 }
 const gunCard = o => `<div><canvas data-a="rgun ${o.id} ${o.rk}"></canvas><span><b>${T(GUNS[o.id].n)}</b> <b style="color:${RANKS[o.rk].c}">${T(RANKS[o.rk].n)}</b>${T([', cấp ', ', level '])}${o.lv + 1}<br>${rankText(o)}${ultText(o)}</span></div>`;
-const runGuns = () => `<div class="folk armory">${G.guns.map(gunCard).join('')}</div>`;
+const runGuns = () => `<div class="folk armory">${G.guns.map(gunCard).join('')}</div>${bladeCards()}`;

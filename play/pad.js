@@ -1,13 +1,13 @@
 // Gamepad support. Read once a frame by game.js; names such as mode, G, T and panel belong to game.js.
 const PAD = (() => {
   const DEAD = .25, HOLD = .4; // stick dead zone; seconds a freshly opened menu ignores buttons, so mashing never picks something
-  const A_ = 0, B_ = 1, X_ = 2, Y_ = 3, LB = 4, RB = 5, LT = 6, RT = 7, START = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
+  const A_ = 0, B_ = 1, X_ = 2, Y_ = 3, LB = 4, RB = 5, LT = 6, RT = 7, START = 9, RS = 11, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
   const NAMES = {
     xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu'],
     sony: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options'],
     nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+']
   };
-  const me = { on: false, move: null, aim: null, fire: false, far: 100 };
+  const me = { on: false, move: null, aim: null, fire: false, blade: false, far: 100 };
   let index = -1, kind = 'xbox', was = [], screen = null, wait = 0, spot = null, rep = 0, dir = '', slid = 0;
   const maker = id => /054c|playstation|dualsense|dualshock|^wireless controller/i.test(id) ? 'sony' : /057e|nintendo|joy-con|switch/i.test(id) ? 'nintendo' : 'xbox';
   const list = () => { try { return [...navigator.getGamepads()].filter(p => p?.connected); } catch (e) { return []; } };
@@ -20,7 +20,7 @@ const PAD = (() => {
   me.name = i => NAMES[kind][i];
   me.set = (on, draw = true) => {
     if (on === me.on) return; me.on = on; document.body.classList.toggle('pad', on);
-    if (on) { document.body.classList.remove('touch'); mouse.down = false; sticks.l = sticks.r = null; } else { me.move = me.aim = null; me.fire = false; }
+    if (on) { document.body.classList.remove('touch'); mouse.down = false; sticks.l = sticks.r = null; } else { me.move = me.aim = null; me.fire = me.blade = false; }
     labels(); if (draw && !panel.hidden) { const act = document.activeElement?.dataset?.act; redraw?.(); if (act) [...box.querySelectorAll('button')].find(b => b.dataset.act === act)?.focus(); }
   };
   me.rumble = (strong, weak, ms) => {
@@ -64,9 +64,9 @@ const PAD = (() => {
     if (used && (!me.on || used.index !== index && !busy(p))) { if (used.index !== index) was = []; p = used; index = p.index; kind = maker(p.id); me.set(true); labels(); wakeSound(); }
     if (!me.on) { if (p) was = p.buttons.map((b, i) => down(p, i)); return; }
     const old = was, hit = i => down(p, i) && !old[i]; was = p.buttons.map((b, i) => down(p, i)); if (was.some((b, i) => b && !old[i])) wakeSound();
-    me.move = me.aim = null; me.fire = false; if (!panel.hidden) return menu(p, hit, dt); if (mode !== 'play' && mode !== 'shop') return; screen = null;
+    me.move = me.aim = null; me.fire = me.blade = false; if (!panel.hidden) return menu(p, hit, dt); if (mode !== 'play' && mode !== 'shop') return; screen = null;
     const x = (down(p, RIGHT) ? 1 : 0) - (down(p, LEFT) ? 1 : 0), y = (down(p, DOWN) ? 1 : 0) - (down(p, UP) ? 1 : 0), d = Math.hypot(x, y);
-    me.move = d ? { x: x / d, y: y / d } : stick(p, 0); me.aim = right(p); me.fire = down(p, RT);
+    me.move = d ? { x: x / d, y: y / d } : stick(p, 0); me.aim = right(p); me.fire = down(p, RT); me.blade = down(p, RS);
     if (hit(START)) return pause(); if (mode === 'shop') { if (hit(A_)) useStand(); else if (hit(Y_)) openGate(); return; }
     if (hit(A_) || hit(LB)) skill(); if (hit(B_) || hit(LT)) bomb(); if (hit(X_)) reload(); if (hit(Y_)) swap(); if (hit(RB)) ultimate();
   };

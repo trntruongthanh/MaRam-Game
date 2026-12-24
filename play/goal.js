@@ -7,6 +7,7 @@ const GOALS = {
   chuoi: { at: 'plain', need: n => Math.min(30, Math.round(5 + n * 1.2)), t: k => [`Hạ liên tiếp chuỗi ${k} con`, `Reach a streak of ${k}`] },
   ulti: { at: 'plain', need: n => Math.min(25, 4 + n), t: k => [`Hạ ${k} con bằng ulti`, `Beat ${k} with ultimates`] },
   gan: { at: 'plain', need: n => Math.min(30, 6 + n), t: k => [`Hạ ${k} con khi chúng ở sát bạn`, `Beat ${k} at close range`] },
+  chem: { at: 'plain', need: n => Math.min(20, 4 + n), t: k => [`Hạ ${k} con bằng vũ khí cận chiến`, `Beat ${k} with your melee weapon`] },
   no: { at: 'plain', need: () => 3, t: k => [`Một vụ nổ hạ ${k} con`, `Beat ${k} in a single blast`], can: () => G.bombs > 1 || G.guns.some(o => GUNS[o.id].boom) },
   cuu: { at: 'plain', need: () => 1, t: () => ['Cứu người khi còn 20 giây', 'Rescue with 20 seconds left'] },
   lanh: { at: 'plain', dawn: 1, need: () => 4, t: k => [`Cả đêm trúng đòn không quá ${k} lần`, `Get hit at most ${k} times`] },
@@ -34,12 +35,12 @@ function goalUp(id, by = 1, best = false) { // best: keep the highest value inst
 }
 function goalWon() {
   const q = G.goal, p = G.p; q.state = 1; q.have = q.need; q.clock = 0; G.goalsDone++; toast(T(['Xong nhiệm vụ! Nhặt súng thưởng', 'Goal complete! Pick up your gun']), 2800); sfx('ghep'); ring(p.x, p.y - 10, 80, '#58a8ff');
-  dropGun(p.x + (p.x > WW / 2 ? -34 : 34), p.y, rollGun(goalOdds(G.night)));
+  dropGun(p.x + (p.x > WW / 2 ? -34 : 34), p.y, rollGun(goalOdds(G.night))); if (Math.random() < BLADE_DROP.goal) dropGun(p.x, p.y + 30, rollBlade(goalOdds(G.night)));
 }
 function goalLost() { const q = G.goal; q.state = -1; q.clock = 0; sfx('mat'); }
 // what happens in the night, told by game.js
 function goalKill(e) {
-  if (!G.goal || G.goal.state) return; if (G.byUlt) goalUp('ulti'); if (dist(e, G.p) < CLOSE + e.r) goalUp('gan'); goalUp('chuoi', G.combo, true);
+  if (!G.goal || G.goal.state) return; if (G.byUlt) goalUp('ulti'); if (G.byBlade) goalUp('chem'); if (dist(e, G.p) < CLOSE + e.r) goalUp('gan'); goalUp('chuoi', G.combo, true);
   if (e === G.boss) { if (doing('trum_ulti')) G.byUlt ? goalWon() : goalLost(); if (doing('trum_nhanh')) goalWon(); }
 }
 const goalHit = () => { goalUp('lanh'); goalUp('trum_lanh'); };
