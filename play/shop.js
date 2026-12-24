@@ -10,7 +10,7 @@ const upCost = o => Math.round(25 * (o.lv + 1) * (1 + .12 * o.lv) * (G.saved.ren
 // ---------- going in and out ----------
 function shopDoor() { // called while walking the map
   const p = G.p, [x, y] = MAP.shop; if (Math.abs(p.x - x) > 13 || p.y < y || p.y > y + 11) return;
-  if (G.over) { if (G.night < LAST_NIGHT) openShop(); } else if (G.shut !== G.night && !G.ev) { G.shut = G.night; toast(T(['Cửa hàng đóng cửa, trời sáng mới mở', 'The shop is closed until dawn'])); }
+  if (G.over) { if (more()) openShop(); } else if (G.shut !== G.night && !G.ev) { G.shut = G.night; toast(T(['Cửa hàng đóng cửa, trời sáng mới mở', 'The shop is closed until dawn'])); }
 }
 function openShop() {
   if (G.shop?.night !== G.night) { // the charms on offer stay the same until the next night
@@ -28,8 +28,8 @@ function leaveShop() { // back to the doorstep
   [G.p.x, G.p.y] = [MAP.shop[0], MAP.shop[1] + 26]; G.dog.x = G.p.x - 20; G.dog.y = G.p.y + 4; Object.assign(G, { nums: [], fx: [], beams: [] });
 }
 function openGate() { // last look at tomorrow before the next night starts
-  mode = 'gate'; const n = G.night + 1, left = G.shop.picks - G.shop.got.length;
-  show(() => top_(`<h2>${T(['Sang đêm ', 'Start night '])}${n}?</h2>`) + `${G.moods[n] ? `<p><b>${T(['Đêm tới: ', 'Tomorrow: '])}${T(MOODS[G.moods[n]].n)}</b>, ${T(MOODS[G.moods[n]].d)}.</p>` : BOSS[n] ? `<p><b>${T(['Đêm tới: ', 'Tomorrow: '])}${T(BOSS_NAME[BOSS[n]])}${T([' xuất hiện', ' arrives'])}.</b></p>` : ''}${mapOf(n) !== G.map ? `<p><b>${T(['Lên đường tới ', 'Moving on to: '])}${T(MAPS[mapOf(n)].n)}.</b></p>` : ''}<p>${T(['Bạn còn ', 'You have '])}<b>${G.coins}</b> ${T(['xu', 'coins'])}. ${T(['Máu ', 'Health '])}${Math.ceil(G.p.hp)}/${maxHp()}.</p>${left ? `<p class="cost">${T([`Bạn chưa lấy ${left} lá bùa miễn phí.`, `You still have ${left} free ${left > 1 ? 'charms' : 'charm'} to take.`])}</p>` : ''}<div class="row">${btn('next', T(['Sang đêm ', 'Start night ']) + n, 'class="go"')}${btn('resume', T(['Ở lại cửa hàng', 'Stay in the shop']))}</div>`);
+  const n = G.night + 1; planNight(n); const goal = pickGoal(n); mode = 'gate'; const left = G.shop.picks - G.shop.got.length;
+  show(() => top_(`<h2>${T(['Sang đêm ', 'Start night '])}${n}?</h2>`) + `${G.moods[n] ? `<p><b>${T(['Đêm tới: ', 'Tomorrow: '])}${T(MOODS[G.moods[n]].n)}</b>, ${T(MOODS[G.moods[n]].d)}.</p>` : bossOf(n) ? `<p><b>${T(['Đêm tới: ', 'Tomorrow: '])}${T(BOSS_NAME[bossOf(n)])}${T([' xuất hiện', ' arrives'])}.</b></p>` : ''}${landOf(n) !== G.map ? `<p><b>${T(['Lên đường tới ', 'Moving on to: '])}${T(MAPS[landOf(n)].n)}.</b></p>` : ''}${goal ? `<p><b>${T(['Nhiệm vụ: ', 'Goal: '])}</b>${goalText(goal)}. <b style="color:${RANKS[RARE].c}">${T(['Thưởng súng bậc Hiếm trở lên', 'Pays a Rare gun or better'])}</b></p>` : ''}<p>${T(['Bạn còn ', 'You have '])}<b>${G.coins}</b> ${T(['xu', 'coins'])}. ${T(['Máu ', 'Health '])}${Math.ceil(G.p.hp)}/${maxHp()}.</p>${left ? `<p class="cost">${T([`Bạn chưa lấy ${left} lá bùa miễn phí.`, `You still have ${left} free ${left > 1 ? 'charms' : 'charm'} to take.`])}</p>` : ''}<div class="row">${btn('next', T(['Sang đêm ', 'Start night ']) + n, 'class="go"')}${btn('resume', T(['Ở lại cửa hàng', 'Stay in the shop']))}</div>`);
   if (!PAD.on) box.querySelector('.go').focus();
 }
 

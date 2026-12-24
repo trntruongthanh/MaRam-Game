@@ -228,7 +228,11 @@ const ART = (() => {
   }));
 
   // ---------- monsters ----------
-  const SIZE = { troi: [26, 32], coc: [36, 28], chum: [32, 42], nhin: [40, 46], den: [30, 40], da: [34, 44], ran: [40, 36], cop: [50, 38], trang: [36, 46], babi: [72, 68], moc: [82, 78], mocz: [82, 78], chan: [88, 80] };
+  const SIZE = { troi: [26, 32], coc: [36, 28], chum: [32, 42], nhin: [40, 46], den: [30, 40], da: [34, 44], ran: [40, 36], cop: [50, 38], trang: [36, 46], babi: [72, 68], moc: [82, 78], mocz: [82, 78], chan: [88, 80],
+    // bosses in the middle of an attack; wider and taller so arms and weapons fit
+    babi_wind: [84, 68], babi_dash: [106, 68], babi_lift: [84, 96], babi_toss: [92, 68], moc_spit: [112, 78], mocz_gape: [82, 78], mocz_up: [112, 78], mocz_slam: [106, 78],
+    chan_raise: [120, 114], chan_cut: [168, 80], chan_lift: [116, 108], chan_stomp: [136, 80] };
+  const REST = { babi: [72, 68], moc: [82, 78], chan: [88, 80] }; // the size the coordinates below are written for
   const foe = (id, f = 0) => memo('f' + id + f % 2, () => sprite(...SIZE[id], b => {
     const y = f % 2, glare = (x1, x2, yy, c = '#ffef8a') => { b.r(x1, yy, 3, 3, c); b.r(x2, yy, 3, 3, c); b.r(x1 + 1, yy + 1, 1, 2, OUT); b.r(x2 + 1, yy + 1, 1, 2, OUT); };
     if (id === 'troi') {
@@ -296,43 +300,82 @@ const ART = (() => {
       b.ball(14, 11, 2.5, 2.5, [OUT, OUT, OUT]); b.ball(21, 11, 2.5, 2.5, [OUT, OUT, OUT]); b.p(14, 11, C.red[2]); b.p(21, 11, C.red[2]); b.r(14, 16, 8, 2, OUT); b.p(15, 16, '#fff'); b.p(19, 16, '#fff');
       b.r(16, 1, 5, 9, C.gold[2]); b.r(18, 2, 1, 6, C.red[1]); b.r(17, 4, 3, 1, C.red[1]);
     }
-    if (id === 'babi') {
-      b.ball(13, 30, 11, 14, C.straw); b.ball(59, 30, 11, 14, C.straw); b.r(9, 16, 8, 3, C.wood[0]); b.r(55, 16, 8, 3, C.wood[0]);
-      b.line(8, 27, 14, 27, OUT, 2); b.line(16, 28, 20, 26, OUT, 2); b.r(10, 33, 9, 2, OUT); b.r(55, 26, 3, 3, OUT); b.r(62, 26, 3, 3, OUT); b.r(56, 33, 8, 2, OUT);
-      b.box(25, 55, 9, 10, C.wood); b.box(39, 55, 9, 10, C.wood); b.box(22, 63, 12, 4, C.ink); b.box(39, 63, 12, 4, C.ink);
-      b.ball(36, 45, 18, 15, C.plum); b.poly([[18, 50], [54, 50], [57, 60], [50, 57], [44, 61], [36, 57], [28, 61], [22, 57], [15, 60]], C.plum[0]);
-      b.box(38, 42, 9, 8, C.clay); b.line(38, 42, 46, 49, C.cream[1]);
-      b.line(20, 38, 9, 45 + y, C.tan[1], 6); b.line(52, 38, 63, 45 - y, C.tan[0], 6);
-      b.ball(36, 23, 14, 12, C.tan); glare(28, 41, 20); b.line(25, 16, 32, 19, OUT, 2); b.line(47, 16, 40, 19, OUT, 2);
-      b.ball(36, 26, 3, 3, C.clay); b.r(27, 30, 18, 4, OUT); for (let x = 28; x < 44; x += 4) b.r(x, 30, 2, 2, C.cream[2]);
-      b.poly([[24, 33], [48, 33], [42, 45], [36, 40], [30, 46]], C.ink[1]);
-      b.poly([[36, 0], [62, 15], [56, 18], [16, 18], [10, 15]], (x, k) => k > 15 ? C.wood[0] : k % 5 === 4 ? C.wood[0] : x > 42 ? C.wood[0] : x < 30 ? C.wood[2] : C.wood[1]); b.r(46, 11, 4, 4, OUT);
-      b.ball(36, 57, 7, 6, C.straw); b.r(33, 51, 7, 2, C.wood[0]); b.r(32, 56, 2, 2, OUT); b.r(38, 56, 2, 2, OUT);
+    const [who, pose = ''] = id.split('_'), kind = who === 'mocz' ? 'moc' : who;
+    if (!REST[kind]) return;
+    b.g.save(); b.g.translate((SIZE[id][0] - REST[kind][0]) / 2, SIZE[id][1] - REST[kind][1]);
+    const at = (x, y, draw) => { b.g.save(); b.g.translate(x, y); draw(); b.g.restore(); };
+    if (kind === 'babi') {
+      const [hx, hy, bx, by] = { wind: [-5, 7, -3, 4], dash: [12, 6, 6, 3], lift: [0, 1, 0, 0], toss: [7, 4, 4, 2] }[pose] || [0, 0, 0, 0];
+      const sack = (x, k) => at(x, k, () => { b.ball(0, 0, 11, 14, C.straw); b.r(-4, -14, 8, 3, C.wood[0]); });
+      at(bx, by, () => {
+        if (pose === 'dash') { sack(3, 28); sack(46, 24); } else sack(13, 30);
+        if (pose !== 'dash') { b.line(8, 27, 14, 27, OUT, 2); b.line(16, 28, 20, 26, OUT, 2); b.r(10, 33, 9, 2, OUT); }
+        if (!pose || pose === 'wind') { sack(59, 30); b.r(55, 26, 3, 3, OUT); b.r(62, 26, 3, 3, OUT); b.r(56, 33, 8, 2, OUT); }
+      });
+      const legs = { wind: [21, 43], dash: [11, 50], toss: [20, 46] }[pose] || [25, 39], low = pose === 'wind' ? 3 : 0; // long strides when he runs
+      for (const [i, x] of legs.entries()) { const up = pose === 'dash' && !i ? 6 : 0; b.box(x, 55 + low - up, 9, 10 - low, C.wood); b.box(x - (i ? 0 : 3), 63 - up, 12, 4, C.ink); }
+      if (pose === 'dash') { b.line(28, 52, 16, 53, C.wood[1], 7); b.line(44, 52, 53, 56, C.wood[1], 7); }
+      at(bx, by, () => {
+        b.ball(36, 45, 18, 15, C.plum); b.poly([[18, 50], [54, 50], [57, 60], [50, 57], [44, 61], [36, 57], [28, 61], [22, 57], [15, 60]], C.plum[0]);
+        b.box(38, 42, 9, 8, C.clay); b.line(38, 42, 46, 49, C.cream[1]);
+        if (pose === 'wind') { b.line(20, 39, 6, 33, C.tan[1], 6); b.line(6, 33, 9, 24, C.tan[1], 5); b.line(52, 39, 66, 33, C.tan[0], 6); b.line(66, 33, 63, 24, C.tan[0], 5); } // fists up, about to run
+        else if (pose === 'dash') { b.line(48, 38, 72, 30, C.tan[1], 6); b.line(50, 44, 74, 42, C.tan[0], 6); b.ball(74, 30, 4, 4, C.tan); b.ball(76, 42, 4, 4, C.tan); }
+        else if (pose === 'toss') { b.line(20, 38, 8, 48, C.tan[1], 6); b.line(52, 38, 72, 30, C.tan[0], 6); b.ball(74, 29, 4, 4, C.tan); }
+        else if (pose !== 'lift') { b.line(20, 38, 9, 45 + y, C.tan[1], 6); b.line(52, 38, 63, 45 - y, C.tan[0], 6); }
+      });
+      at(hx, hy, () => {
+        b.ball(36, 23, 14, 12, C.tan); glare(28, 41, 20); b.line(25, 16, 32, 19, OUT, 2); b.line(47, 16, 40, 19, OUT, 2);
+        if (pose === 'wind' || pose === 'dash') { b.r(29, 20, 4, 3, C.red[2]); b.r(41, 20, 4, 3, C.red[2]); }
+        b.ball(36, 26, 3, 3, C.clay); b.r(27, 30, 18, pose === 'dash' ? 6 : 4, OUT); for (let x = 28; x < 44; x += 4) b.r(x, 30, 2, 2, C.cream[2]);
+        b.poly([[24, 33], [48, 33], [42, 45], [36, 40], [30, 46]], C.ink[1]);
+        b.poly([[36, 0], [62, 15], [56, 18], [16, 18], [10, 15]], (x, k) => k > 15 ? C.wood[0] : k % 5 === 4 ? C.wood[0] : x > 42 ? C.wood[0] : x < 30 ? C.wood[2] : C.wood[1]); b.r(46, 11, 4, 4, OUT);
+      });
+      if (pose === 'lift') { b.line(19, 38, 9, 16, C.tan[1], 6); b.line(9, 16, 22, -8, C.tan[1], 5); b.line(53, 38, 63, 16, C.tan[0], 6); b.line(63, 16, 50, -8, C.tan[0], 5); at(36, -12, () => { b.ball(0, 0, 16, 13, C.straw); b.r(-4, -15, 8, 3, C.wood[0]); b.r(-7, -2, 4, 4, OUT); b.r(4, -2, 4, 4, OUT); b.r(-5, 5, 11, 2, OUT); }); }
+      at(bx, by, () => { b.ball(36, 57, 7, 6, C.straw); b.r(33, 51, 7, 2, C.wood[0]); b.r(32, 56, 2, 2, OUT); b.r(38, 56, 2, 2, OUT); });
     }
-    if (id === 'moc') {
+    if (kind === 'moc') {
+      const drop = pose === 'slam' ? 3 : 0;
       for (const [x, k] of [[20, 9], [30, 32], [50, 48], [60, 73]]) b.line(x + (40 - x) * .3, 62, k, 74, C.wood[0], 6);
       b.poly([[27, 24], [55, 24], [54, 48], [62, 72], [20, 72], [28, 48]], (x, k) => (x + (k >> 3)) % 7 === 0 ? C.wood[0] : x > 47 ? C.wood[0] : x < 32 ? C.wood[2] : C.wood[1]);
-      b.line(28, 42, 11, 36 + y, C.wood[1], 6); b.line(11, 36 + y, 5, 47 + y, C.wood[1], 4); b.line(11, 36, 3, 31, C.wood[1], 3);
-      b.line(54, 42, 71, 36 - y, C.wood[0], 6); b.line(71, 36, 77, 47 - y, C.wood[0], 4); b.line(71, 36, 79, 31, C.wood[0], 3);
-      for (const [x, k, q] of [[20, 20, 15], [60, 20, 15], [41, 12, 18], [31, 25, 9], [52, 25, 9]]) b.ball(x, k, q, q * .7, C.leaf);
-      for (const [x, k] of [[15, 15], [27, 9], [40, 6], [55, 13], [66, 21], [36, 19]]) b.r(x, k, 4, 2, C.lime[1]);
+      // arms as [elbow, hand, spare finger], measured from the trunk outwards
+      const [[ex, ey], [wx, wy], [qx, qy]] = { up: [[-26, -8], [-31, -34], [-38, -22]], slam: [[-24, 4], [-30, 29], [-36, 20]], spit: [[-26, -2], [-35, -12], [-36, 4]] }[pose] || [[-17, -6], [-23, 5], [-25, -11]];
+      for (const [x, m, c] of [[28, 1, C.wood[1]], [54, -1, C.wood[0]]]) { const w = pose ? 0 : y * m, p = (u, v) => [x + u * m, 42 + v + w]; b.line(x, 42, ...p(ex, ey), c, 6); b.line(...p(ex, ey), ...p(wx, wy), c, pose ? 5 : 4); b.line(...p(ex, ey), ...p(qx, qy), c, 3); if (pose) for (const [u, v] of [[-4, 4], [3, 5]]) b.line(...p(wx, wy), ...p(wx + u, wy + (pose === 'up' ? -v : v)), c, 2); }
+      at(0, drop, () => { for (const [x, k, q] of [[20, 20, 15], [60, 20, 15], [41, 12, 18], [31, 25, 9], [52, 25, 9]]) b.ball(x, k, q, q * .7, C.leaf); for (const [x, k] of [[15, 15], [27, 9], [40, 6], [55, 13], [66, 21], [36, 19]]) b.r(x, k, 4, 2, C.lime[1]); });
       b.ball(34, 41, 5, 5, [OUT, OUT, OUT]); b.ball(49, 41, 5, 5, [OUT, OUT, OUT]); b.ball(35, 42, 2.5, 2.5, C.red); b.ball(48, 42, 2.5, 2.5, C.red);
-      b.poly([[30, 52], [35, 55], [41, 52], [47, 55], [53, 52], [49, 64], [34, 64]], OUT); b.r(36, 61, 11, 2, C.red[0]);
+      const jaw = pose === 'spit' ? 4 : 0; b.poly([[30 - jaw, 52], [35, 55 - jaw], [41, 52 - jaw], [47, 55 - jaw], [53 + jaw, 52], [49 + jaw, 64 + jaw], [34 - jaw, 64 + jaw]], OUT); b.r(36, 61, 11, 2 + jaw, C.red[0]);
       for (const x of [23, 57]) { b.line(x, 28, x, 42 + y, C.lime[0]); b.ball(x, 44 + y, 3, 4, C.pink); }
+      if (who === 'mocz') { // the bark closes over the mouth
+        const gape = pose === 'gape' ? 5 : 0; b.r(29, 51, 25, 14, C.wood[1]); for (let x = 30; x < 54; x += 5) b.r(x, 51, 1, 14, C.wood[0]);
+        if (gape) { b.r(31, 55, 21, 7, C.pink[1]); b.r(33, 57, 17, 3, C.cream[2]); } else b.line(31, 58, 52, 58, OUT, 2);
+        for (const x of [34, 41, 48]) b.r(x, 57 - gape / 2, 2, 4 + gape, OUT); if (!gape) { b.r(29, 36, 11, 4, C.wood[0]); b.r(44, 36, 11, 4, C.wood[0]); }
+      }
     }
-    if (id === 'mocz') { b.g.drawImage(foe('moc', f), 0, 0); b.r(29, 51, 25, 14, C.wood[1]); for (let x = 30; x < 54; x += 5) b.r(x, 51, 1, 14, C.wood[0]); b.line(31, 58, 52, 58, OUT, 2); for (const x of [34, 41, 48]) b.r(x, 57, 2, 4, OUT); b.r(29, 36, 11, 4, C.wood[0]); b.r(44, 36, 11, 4, C.wood[0]); }
-    if (id === 'chan') {
-      b.box(27, 62, 13, 15, C.leaf); b.box(46, 62, 13, 15, C.leaf); b.box(24, 74, 17, 5, C.leaf); b.box(46, 74, 17, 5, C.leaf);
-      b.ball(43, 51, 22, 18, C.leaf); b.ball(43, 55, 13, 12, C.lime);
-      b.poly([[21, 58], [65, 58], [62, 71], [54, 66], [47, 73], [40, 66], [32, 72], [24, 67]], (x, k) => (x * 5 + k * 3) % 13 < 3 ? C.wood[0] : C.gold[1]); b.r(21, 57, 44, 3, C.wood[0]); b.ball(43, 58, 4, 4, C.cream); b.r(41, 57, 1, 2, OUT); b.r(44, 57, 1, 2, OUT);
-      b.line(24, 43, 11, 54 + y, C.leaf[1], 9); b.line(62, 43, 73, 51 - y, C.leaf[0], 9); b.ball(11, 57 + y, 6, 5, C.leaf);
-      b.line(74, 18 - y, 74, 70 - y, C.wood[1], 4); b.poly([[74, 14 - y], [86, 9 - y], [87, 34 - y], [74, 29 - y]], (x) => x > 83 ? C.grey[2] : C.grey[1]); b.ball(74, 53 - y, 6, 5, C.leaf);
-      b.ball(43, 25, 18, 15, C.leaf); b.poly([[27, 17], [19, 2], [35, 12]], C.cream[1]); b.poly([[59, 17], [67, 2], [51, 12]], C.cream[0]);
-      b.poly([[28, 13], [34, 5], [38, 10], [43, 2], [48, 10], [53, 5], [58, 13]], C.red[1]);
-      b.ball(35, 23, 5, 4.5, C.gold); b.ball(51, 23, 5, 4.5, C.gold); b.r(35, 22, 2, 4, OUT); b.r(50, 22, 2, 4, OUT); b.line(28, 16, 39, 20, OUT, 3); b.line(58, 16, 47, 20, OUT, 3);
-      b.ball(43, 28, 4, 3, C.lime); b.r(30, 32, 27, 6, OUT); b.r(33, 36, 21, 2, C.red[1]);
-      b.poly([[32, 38], [35, 26], [38, 38]], C.cream[2]); b.poly([[49, 38], [52, 26], [55, 38]], C.cream[2]);
+    if (kind === 'chan') {
+      const [ux, uy] = { raise: [-3, 1], cut: [7, 6], lift: [-3, -2], stomp: [0, 8] }[pose] || [0, 0];
+      const axe = (x, k, a) => { // held at x, k with the handle pointing along angle a
+        const c = Math.cos(a), s = Math.sin(a), p = (u, v) => [x + c * u - s * v, k + s * u + c * v]; b.line(...p(-17, 0), ...p(35, 0), C.wood[1], 4);
+        const edge = p(44, 12.5); b.poly([p(39, 0), p(44, 12), p(19, 13), p(24, 0)], (q, w) => ((q - edge[0]) * -s + (w - edge[1]) * c) > -3.5 ? C.grey[2] : C.grey[1]);
+      };
+      if (pose === 'lift') { b.box(27, 62, 13, 15, C.leaf); b.box(24, 74, 17, 5, C.leaf); b.box(52, 54, 14, 11, C.leaf); b.box(56, 62, 18, 5, C.leaf); }
+      else { const w = pose === 'stomp' ? 7 : pose === 'cut' ? 5 : 0, h = pose === 'stomp' ? 4 : 0; b.box(27 - w, 62 + h, 13, 15 - h, C.leaf); b.box(46 + w, 62 + h, 13, 15 - h, C.leaf); b.box(24 - w, 74, 17, 5, C.leaf); b.box(46 + w, 74, 17, 5, C.leaf); }
+      at(ux, uy, () => {
+        b.ball(43, 51, 22, 18, C.leaf); b.ball(43, 55, 13, 12, C.lime);
+        b.poly([[21, 58], [65, 58], [62, 71], [54, 66], [47, 73], [40, 66], [32, 72], [24, 67]], (x, k) => (x * 5 + k * 3) % 13 < 3 ? C.wood[0] : C.gold[1]); b.r(21, 57, 44, 3, C.wood[0]); b.ball(43, 58, 4, 4, C.cream); b.r(41, 57, 1, 2, OUT); b.r(44, 57, 1, 2, OUT);
+        if (!pose) { b.line(24, 43, 11, 54 + y, C.leaf[1], 9); b.line(62, 43, 73, 51 - y, C.leaf[0], 9); b.ball(11, 57 + y, 6, 5, C.leaf); axe(74, 53 - y, -Math.PI / 2); b.ball(74, 53 - y, 6, 5, C.leaf); }
+        if (pose === 'raise') { b.line(24, 43, 9, 34, C.leaf[1], 9); b.ball(8, 31, 6, 5, C.leaf); axe(74, 4, -2.5); b.line(62, 42, 74, 24, C.leaf[0], 9); b.line(74, 24, 74, 8, C.leaf[0], 8); b.ball(74, 4, 6, 5, C.leaf); }
+        if (pose === 'cut') { b.line(24, 43, 8, 38, C.leaf[1], 9); b.ball(6, 37, 6, 5, C.leaf); axe(78, 50, .22); b.line(62, 43, 78, 50, C.leaf[0], 9); b.ball(79, 51, 6, 5, C.leaf); }
+        if (pose === 'lift') { b.line(24, 43, 8, 26, C.leaf[1], 9); b.ball(7, 21, 6, 5, C.leaf); axe(78, 20, -1.25); b.line(62, 43, 76, 24, C.leaf[0], 9); b.ball(78, 20, 6, 5, C.leaf); }
+        if (pose === 'stomp') { b.line(24, 43, 5, 52, C.leaf[1], 9); b.ball(2, 55, 6, 5, C.leaf); axe(82, 48, -.9); b.line(62, 43, 80, 48, C.leaf[0], 9); b.ball(82, 48, 6, 5, C.leaf); }
+      });
+      at(ux * 1.5 | 0, uy, () => {
+        b.ball(43, 25, 18, 15, C.leaf); b.poly([[27, 17], [19, 2], [35, 12]], C.cream[1]); b.poly([[59, 17], [67, 2], [51, 12]], C.cream[0]);
+        b.poly([[28, 13], [34, 5], [38, 10], [43, 2], [48, 10], [53, 5], [58, 13]], C.red[1]);
+        b.ball(35, 23, 5, 4.5, C.gold); b.ball(51, 23, 5, 4.5, C.gold); b.r(35, 22, 2, 4, OUT); b.r(50, 22, 2, 4, OUT); b.line(28, 16, 39, 20, OUT, 3); b.line(58, 16, 47, 20, OUT, 3);
+        const roar = pose === 'raise' || pose === 'lift' ? 3 : 0; b.ball(43, 28, 4, 3, C.lime); b.r(30, 32, 27, 6 + roar, OUT); b.r(33, 36, 21, 2 + roar, C.red[1]);
+        b.poly([[32, 38], [35, 26], [38, 38]], C.cream[2]); b.poly([[49, 38], [52, 26], [55, 38]], C.cream[2]);
+      });
     }
+    b.g.restore();
   }));
 
   // ---------- items (24 x 24) ----------

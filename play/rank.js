@@ -18,7 +18,7 @@ const EXTRA = {
   loi: [{ cluster: 3 }, ['Nổ xong bung thêm 3 quả con', 'Each blast scatters 3 more']], loi2: [{ cluster: 6 }, ['Nổ xong bung thêm 6 quả con', 'Each blast scatters 6 more']]
 };
 // chances of each rank, by where the gun comes from
-const ODDS = { early: [0, 75, 22, 3, 0], mid: [0, 45, 42, 12, 1], lead: [0, 25, 48, 23, 4], late: [0, 8, 42, 38, 12], boss5: [0, 0, 70, 27, 3], boss10: [0, 0, 0, 70, 30], boss15: [0, 0, 0, 0, 100] };
+const ODDS = { early: [0, 75, 22, 3, 0], mid: [0, 45, 42, 12, 1], lead: [0, 25, 48, 23, 4], late: [0, 8, 42, 38, 12], boss5: [0, 0, 70, 27, 3], boss10: [0, 0, 0, 70, 30], boss15: [0, 0, 0, 0, 100], goal: [0, 0, 100, 0, 0], goal2: [0, 0, 75, 25, 0], goal3: [0, 0, 35, 47, 18] };
 
 // ---------- a gun and its rank ----------
 const STATS = {};
@@ -105,6 +105,7 @@ function ultimate() {
 function ultTick(dt) {
   for (const o of [...G.guns, ...G.stash]) if (o.ult > 0 && (o.ult -= dt) <= 0) { o.ult = 0; if (o === G.guns[G.cur]) { ring(G.p.x, G.p.y - 10, 26, RANKS[o.rk].c); sfx('ulti_san'); } }
   if (!G.les && !G.over && G.nt > 5 && !store.get('toldUlt') && G.foes.some(e => dist(e, G.p) < 150)) { store.set('toldUlt', '1'); toast(T(ultHow()), 4000); }
+  G.byUlt = 1; const old = G.shots.length; // kills made from here on count as ultimate kills
   G.ults = G.ults.filter(q => { q.t += dt; return ULTS[q.id].run(q, dt); });
   G.falls = G.falls.filter(q => {
     if ((q.t -= dt) > 0) return true;
@@ -112,6 +113,7 @@ function ultTick(dt) {
     else if (q.k === 'sao') { ring(q.x, q.y - 4, q.r, '#ffa3b5'); burst(q.x, q.y - 6, ['#ffe07a', '#ffa3b5', '#fffaea'], 14, 140); sfx('set', q.x, q.y, .5); splash(q.x, q.y, q.r, q.dm, e => e.stun = Math.max(e.stun, FOES[e.k].boss ? .3 : 1)); }
     else { burst(q.x, q.y, [RANKS[q.rk].c, '#e2fff0'], 4, 70); sfx('cham', q.x, q.y, .4); splash(q.x, q.y, q.r, q.dm); } return false;
   });
+  for (const s of G.shots.slice(old)) s.ult = 1; G.byUlt = 0;
 }
 const ultHow = () => PAD.on ? [`Bấm ${PAD.name(5)} để tung ulti của súng đang cầm`, `Press ${PAD.name(5)} for your gun's ultimate`] : isTouch() ? ['Bấm nút Ulti để tung chiêu mạnh của súng đang cầm', 'Tap Ulti for your gun\'s ultimate'] : ['Bấm F để tung ulti của súng đang cầm', 'Press F for your gun\'s ultimate'];
 

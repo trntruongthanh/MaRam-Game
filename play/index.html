@@ -41,6 +41,9 @@ button:disabled{opacity:.45;cursor:default}
 #keys{font-size:14px;color:#b9d6d2}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);padding:6px 14px;font-weight:600;text-align:center;max-width:92vw;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
 #toast.on{opacity:1}
+#goal{position:fixed;left:8px;top:calc(var(--s)*88);max-width:min(270px,30vw);background:rgba(16,33,43,.78);border-left:3px solid #58a8ff;padding:5px 10px;font-size:14px;line-height:1.35;pointer-events:none;z-index:1}#goal[hidden]{display:none}#goal i{font-style:normal;font-weight:600}#goal .n{color:#ffe07a}#goal.won{border-color:#8fe07a}#goal.lost{border-color:#ff7a6b;opacity:.75}#goal.lost span{text-decoration:line-through}
+@media(max-width:640px) and (min-height:481px){#goal{top:calc(var(--s)*104);left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;font-size:12.5px;text-align:center;border-left:0;border-bottom:2px solid #58a8ff;padding:3px 10px}}
+@media(max-height:480px){#goal{font-size:12px;max-width:26vw;padding:4px 8px}}
 #pads button{position:fixed;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:rgba(12,38,48,.62);border:2px solid rgba(255,241,201,.7);font-size:14px;line-height:1.1;z-index:2;touch-action:none;display:grid;place-items:center;overflow:visible}
 #pads button[hidden]{display:none}#pads button.off{opacity:.45}#pads button:active{background:rgba(255,241,201,.4)}
 #bBomb{right:130px;bottom:78px}#bSkill{right:98px;bottom:140px}#bSwap{right:30px;bottom:150px}#bUlt{right:162px;bottom:144px;font-weight:700}
@@ -48,7 +51,7 @@ button:disabled{opacity:.45;cursor:default}
 .touch #pause{left:auto;bottom:auto;right:7px;top:calc(var(--s)*var(--under));min-height:40px;padding:6px 12px}
 @media(max-height:480px){.touch #pause{top:8px;right:calc(var(--s)*84)}.touch #toast{top:92px}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.touch #toast{bottom:auto;top:200px}.touch #hint{bottom:auto;top:252px}@media(max-height:480px){.touch #hint{top:auto;bottom:12px;font-size:14px;max-width:calc(100vw - 420px)}}
+.touch #toast{bottom:auto;top:222px}.touch #hint{bottom:auto;top:274px}@media(max-height:480px){.touch #toast{top:98px}.touch #hint{top:auto;bottom:12px;font-size:14px;max-width:calc(100vw - 420px)}}
 #pads{display:none}.touch #pads.on{display:block}
 #pause{position:fixed;left:8px;bottom:8px;z-index:2;background:rgba(16,33,43,.7);font-size:14px}
 #pause[hidden],#rest[hidden]{display:none}
@@ -65,6 +68,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Ma Rằm"></canvas>
 <div id="toast" role="status"></div><div id="hint" role="status" hidden></div>
+<div id="goal" role="status" hidden></div>
 <div id="deal" role="status" hidden></div>
 <div id="pads"><button id="bSwap"></button><button id="bBomb"></button><button id="bSkill"></button><button id="bUlt"></button></div>
 <button id="pause" hidden></button><button id="rest" hidden></button>
@@ -74,5 +78,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 <script src="pad.js"></script>
 <script src="shop.js"></script>
 <script src="rank.js"></script>
+<script src="boss.js"></script>
+<script src="goal.js"></script>
+<script src="endless.js"></script>
 <script src="game.js"></script>
 </body></html>

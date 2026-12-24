@@ -25,6 +25,9 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 - **Cửa hàng trong làng:** trời sáng thì bước vào, đi lại giữa các quầy để lấy bùa, mua súng, nâng và ghép súng.
 - **Cứu dân làng:** 8 người, mỗi người một cách giúp lại bạn đến hết ván.
 - **Đêm đặc biệt:** trăng máu, đêm sương, đêm mưa.
+- **Nhiệm vụ mỗi đêm:** từ đêm 2, làm xong việc được giao thì nhận một khẩu súng bậc Hiếm trở lên.
+- **Chế độ vô tận:** thắng đêm 15 là mở. Quái mạnh dần mỗi đêm, trùm trở lại 5 đêm một lần, game giữ 5 kỷ lục cao nhất.
+- **Trùm ra đòn có báo trước:** mỗi đòn có dáng lấy đà riêng và vệt đỏ trên mặt đất để kịp né.
 - **3 mức độ khó**, tự lưu ván vào đầu mỗi đêm, thua thì chơi lại từ mốc gần nhất, có tiếng Việt và tiếng Anh.
 
 ## Cách chơi
@@ -69,6 +72,9 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 | `play/game.js` | Luật chơi, map, quái, trùm |
 | `play/shop.js` | Cửa hàng trong làng: đi lại, mua đồ, nâng và ghép súng |
 | `play/rank.js` | Bậc súng và ulti của từng súng |
+| `play/boss.js` | Ba trùm: cách ra đòn, dáng và vệt báo trước |
+| `play/goal.js` | Nhiệm vụ mỗi đêm |
+| `play/endless.js` | Chế độ vô tận và kỷ lục |
 | `play/pad.js` | Điều khiển bằng tay cầm |
 | `play/audio.js` | Nhạc nền và hiệu ứng, tổng hợp bằng Web Audio |
 | `design/art.js` | Toàn bộ pixel art |
@@ -79,7 +85,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 
 ## English
 
-**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns in five ranks, each with its own ultimate, six companions with their own talents, villagers to rescue, and nights of fog, rain and blood moon. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
+**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns in five ranks, each with its own ultimate, six companions with their own talents, villagers to rescue, nights of fog, rain and blood moon, a goal every night, and an endless mode after the fifteenth. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
 
 ## Tác giả
 
