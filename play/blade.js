@@ -64,7 +64,7 @@ function strike(q, list, dm, kb) { // every monster in the list takes a hit
   for (const e of list) {
     const boss = FOES[e.k].boss, u = angleTo(e), k = kb * (boss ? .12 : e.elite ? .5 : 1); e.kx += Math.cos(u) * k; e.ky += Math.sin(u) * k;
     if (q.d.stun) e.stun = Math.max(e.stun, boss ? .15 : q.d.stun); if (q.d.chill) e.slow = Math.max(e.slow || 0, q.d.chill); if (lv('bang')) e.slow = Math.max(e.slow || 0, .8 * lv('bang'));
-    hitSpark({ k: 'blade', vx: Math.cos(u), vy: Math.sin(u) }, e.x - Math.cos(u) * 4, e.y - Math.min(e.r, 14)); hurtFoe(e, dm);
+    hitSpark({ k: 'blade', rk: q.o.rk, vx: Math.cos(u), vy: Math.sin(u) }, e.x - Math.cos(u) * 4, e.y - Math.min(e.r, 14)); hurtFoe(e, dm);
   }
   G.byBlade = 0; const won = (G.felled || 0) - before; if (q.d.drain && won && p.hp < maxHp() && !G.over) heal(won);
 }
@@ -97,10 +97,10 @@ const swingAngle = q => q.d.how === 'sweep' ? q.a + q.dir * swingArc(q) * (swing
 const swingLean = () => { const q = G.p.swing; return Math.sin(Math.min(1, q.t / q.show) * Math.PI) * (q.d.how === 'slam' ? .24 : .15); }; // the body follows through
 function drawSwing(bob) { // in the hero's hands, in place of the gun
   const p = G.p, q = p.swing, a = swingAngle(q), k = Math.min(1, q.t / q.show), out = q.d.how === 'stab' ? Math.sin(k * Math.PI) * 26 - 6 : 0, flat = Math.cos(a) < 0; g.save(); g.translate(Math.round(p.x), Math.round(p.y) - 10 - bob); g.rotate(a); if (flat) g.scale(1, -1);
-  g.drawImage(gunArt(q.o.id, q.o.rk), -5 + out, -12); g.fillStyle = A.C.skin[1]; g.fillRect(1 + out, -2, 4, 4); g.fillRect(8 + out, -2, 4, 4); g.restore();
+  g.drawImage(gunArt(q.o.id, q.o.rk), -5 + out, -12); aura(q.o, -4 + out, -11, 46, 22); g.fillStyle = A.C.skin[1]; g.fillRect(1 + out, -2, 4, 4); g.fillRect(8 + out, -2, 4, 4); g.restore();
 }
 function drawSlung(left, bob) { // on the hero's back while the gun is out
-  const p = G.p, o = bladeNow(); g.save(); g.translate(Math.round(p.x) + (left ? 3 : -3), Math.round(p.y) - 14 - bob); g.rotate(left ? -Math.PI * .3 : -Math.PI * .7); g.drawImage(gunArt(o.id, o.rk, 36, 17), -17, -9); g.restore();
+  const p = G.p, o = bladeNow(); g.save(); g.translate(Math.round(p.x) + (left ? 3 : -3), Math.round(p.y) - 14 - bob); g.rotate(left ? -Math.PI * .3 : -Math.PI * .7); g.drawImage(gunArt(o.id, o.rk, 36, 17), -17, -9); aura(o, -16, -8, 36, 17, .45, true); g.restore();
 }
 function crescent(x, y, a0, a1, r, thick, c, o) { // widest in the middle, sharp at both ends
   g.globalAlpha = o; g.fillStyle = c; g.beginPath(); const n = 14; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n, w = r - thick * Math.sin(i / n * Math.PI); g.lineTo(x + Math.cos(a) * w, y + Math.sin(a) * w); } g.fill();
@@ -109,14 +109,14 @@ function drawCuts() { // over the darkness: the trail of the swing, shock rings 
   const p = G.p, q = p.swing;
   if (q && q.t < q.show * 1.1) {
     const c = RANKS[q.o.rk].c, k = Math.min(1, q.t / q.show), x = p.x, y = p.y - 10, o = 1 - k * .85;
-    if (q.d.how === 'sweep') { const a1 = swingAngle(q), a0 = Math.abs(a1 - (q.a - q.dir * swingArc(q))) > 2.2 ? a1 - q.dir * 2.2 : q.a - q.dir * swingArc(q); crescent(x, y, a0, a1, q.d.rg, q.d.rg * .4, c, .4 * o); crescent(x, y, a0, a1, q.d.rg - 1, q.d.rg * .16, '#fffaea', .85 * o); }
+    if (q.d.how === 'sweep') { const a1 = swingAngle(q), a0 = Math.abs(a1 - (q.a - q.dir * swingArc(q))) > 2.2 ? a1 - q.dir * 2.2 : q.a - q.dir * swingArc(q); crescent(x, y, a0, a1, q.d.rg, q.d.rg * .4, c, .4 * o); crescent(x, y, a0, a1, q.d.rg - 1, q.d.rg * .16, q.o.rk ? HUE[q.o.rk][0] : '#fffaea', .85 * o); }
     if (q.d.how === 'stab') { const ca = Math.cos(q.a), sa = Math.sin(q.a), far = q.d.rg * (.5 + .5 * Math.min(1, k * 3)); for (const [w, s, z] of [[7, c, .4], [2, '#fffaea', .9]]) { g.globalAlpha = z * o; g.fillStyle = s; g.beginPath(); g.moveTo(x + ca * far, y + sa * far); g.lineTo(x + ca * 22 - sa * w, y + sa * 22 + ca * w); g.lineTo(x + ca * 22 + sa * w, y + sa * 22 - ca * w); g.fill(); } }
-    if (q.o.rk > 1) light(x + Math.cos(swingAngle(q)) * 30, y + Math.sin(swingAngle(q)) * 30, 20 + q.o.rk * 4, RANKS[q.o.rk].l); g.globalAlpha = 1;
+    if (q.o.rk) drawTrail(q); if (q.o.rk > 1) light(x + Math.cos(swingAngle(q)) * 30, y + Math.sin(swingAngle(q)) * 30, 20 + q.o.rk * 4, RANKS[q.o.rk].l); g.globalAlpha = 1;
   }
   for (const s of G.cuts) {
     if (s.t < 0) continue; const k = s.t / s.l, c = RANKS[s.rk].c;
     if (s.k === 'wave') { light(s.x, s.y - 10, 30, RANKS[s.rk].l); crescent(s.x - Math.cos(s.a) * 16, s.y - 10 - Math.sin(s.a) * 16, s.a - 1, s.a + 1, 22, 11, c, .8 * (1 - k * k)); crescent(s.x - Math.cos(s.a) * 16, s.y - 10 - Math.sin(s.a) * 16, s.a - .8, s.a + .8, 22, 5, '#fffaea', 1 - k * k); }
-    else { const r = s.r * (.35 + .65 * Math.sqrt(k)); for (const [w, z, o] of [[5, c, .5], [2, '#fffaea', .8]]) { g.globalAlpha = o * (1 - k); g.strokeStyle = z; g.lineWidth = w; g.beginPath(); g.ellipse(s.x, s.y, r, r * .7, 0, 0, TAU); g.stroke(); } g.lineWidth = 1; }
+    else { const r = s.r * (.35 + .65 * Math.sqrt(k)); for (const [w, z, o] of [[5, c, .5], [2, '#fffaea', .8]]) { g.globalAlpha = o * (1 - k); g.strokeStyle = z; g.lineWidth = w; g.beginPath(); g.ellipse(s.x, s.y, r, r * .7, 0, 0, TAU); g.stroke(); } g.lineWidth = 1; if (s.rk) drawShock(s, k, r); }
     g.globalAlpha = 1;
   }
 }
@@ -134,4 +134,4 @@ function bladeStands(poor) { // sharpen the one in hand, and one offer a day
   list.push({ id: 'sale' + b.id + b.rk, kind: 'blade', x: BLADE_SPOTS.sale[0], y: BLADE_SPOTS.sale[1], gun: b.id, rk: b.rk, art: pic(`rgun ${b.id} ${b.rk}`), name: bladeName(b), text: T(['Vũ khí cận chiến hôm nay. ', 'Today\'s melee weapon. ']) + bladeText(b) + (mine && mine.rk === b.rk && !worse ? T(['Cùng bậc với món bạn có, mua là ghép lên một bậc.', 'Same rank as yours: buying it moves yours up a rank.']) : ''), cost: price, why: worse ? T(['Món của bạn đã xịn hơn', 'Yours is already better']) : poor(price), act: () => { s.blade = null; takeBlade(b); } });
   return list;
 }
-const drawBladeStand = (e, on, bob) => { if (on) light(e.x, e.y - 36, 34, '255,225,150'); g.drawImage(gunArt(e.gun, e.rk), e.x - 24, e.y - 50 + bob); };
+const drawBladeStand = (e, on, bob) => { if (on) light(e.x, e.y - 36, 34, '255,225,150'); g.drawImage(gunArt(e.gun, e.rk), e.x - 24, e.y - 50 + bob); aura({ id: e.gun, rk: e.rk }, e.x - 23, e.y - 49 + bob, 46, 22); };

@@ -75,6 +75,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 | `play/shop.js` | Cửa hàng trong làng: đi lại, mua đồ, nâng và ghép súng |
 | `play/rank.js` | Bậc súng và ulti của từng súng |
 | `play/blade.js` | Vũ khí cận chiến: năm món, bậc, đòn đánh |
+| `play/glow.js` | Hào quang, đạn và vệt chém theo từng bậc (chỉ là hình, không đổi sát thương) |
 | `play/boss.js` | Ba trùm: cách ra đòn, dáng và vệt báo trước |
 | `play/goal.js` | Nhiệm vụ mỗi đêm |
 | `play/endless.js` | Chế độ vô tận và kỷ lục |

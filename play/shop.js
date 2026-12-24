@@ -104,13 +104,13 @@ function drawShop() {
   for (const e of all) {
     if (e.kind === 'charm') list.push([93, () => { if (e.got) return; halo(e, e.x, 60, 18); if (s.got.length >= s.picks) g.globalAlpha = .4; if (e.pet) g.drawImage(A.hero(petLook()), e.x - 12, 46 + bob(e), 24, 26); else g.drawImage(A.item(e.icon), e.x - 11, 48 + bob(e), 22, 22); g.globalAlpha = 1; }]);
     if (e.kind === 'counter') list.push([99, () => { if (e.id === s.at?.id) halo(e, e.x, 62, 18); g.drawImage(A.item(e.icon), e.x - 9, 53, 18, 18); tag(e, e.x, 80); }]);
-    if (e.kind === 'rack') { if (e.id === s.at?.id) halo(e, e.x, 34, 24); g.drawImage(gunArt(e.gun, e.rk, 42, 20), e.x - 22, 24); tag(e, e.x, 47); }
-    if (e.kind === 'anvil') list.push([197, () => { if (e.id === s.at?.id) halo(e, e.x, 160, 24); g.drawImage(gunArt(e.gun, e.rk), e.x - 24, 145 + bob(e)); tag(e, e.x, 186); }]);
-    if (e.kind === 'forge') list.push([199, () => { light(e.x, 186, 34 + Math.sin(G.t * 9 + e.x) * 3 | 0, '255,150,60'); halo(e, e.x, 138, 24); g.drawImage(gunArt(e.gun, e.rk), e.x - 24, 125 + bob(e)); tag(e, e.x, 188); }]);
+    if (e.kind === 'rack') { if (e.id === s.at?.id) halo(e, e.x, 34, 24); g.drawImage(gunArt(e.gun, e.rk, 42, 20), e.x - 22, 24); aura({ id: e.gun, rk: e.rk }, e.x - 21, 25, 42, 20, .8, true); tag(e, e.x, 47); }
+    if (e.kind === 'anvil') list.push([197, () => { if (e.id === s.at?.id) halo(e, e.x, 160, 24); g.drawImage(gunArt(e.gun, e.rk), e.x - 24, 145 + bob(e)); aura({ id: e.gun, rk: e.rk }, e.x - 23, 146 + bob(e), 46, 22); tag(e, e.x, 186); }]);
+    if (e.kind === 'forge') list.push([199, () => { light(e.x, 186, 34 + Math.sin(G.t * 9 + e.x) * 3 | 0, '255,150,60'); halo(e, e.x, 138, 24); g.drawImage(gunArt(e.gun, e.rk), e.x - 24, 125 + bob(e)); aura({ id: e.gun, rk: e.rk }, e.x - 23, 126 + bob(e), 46, 22); tag(e, e.x, 188); }]);
     if (e.kind === 'blade') list.push([e.y + 1, () => { drawBladeStand(e, e.id === s.at?.id, bob(e)); tag(e, e.x, e.y - 11); }]);
     if (e.kind === 'folk') list.push([e.y, () => { shadow(e.x, e.y, 9); flip(A.npc(e.folk, Math.floor(G.t * 2)), e.x, e.y + 2, p.x < e.x); }]);
   }
-  list.push([p.y, drawHero], [G.dog.y, drawPet]); list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
+  list.push([p.y, drawHero], [G.dog.y, drawPet]); list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]()); drawAuras();
   for (const [x, y] of [[176, 20], [268, 20], [16, 74], [480, 74]]) { g.drawImage(A.prop('long'), x - 7, y - 12); light(x, y, 52, '255,190,90'); } light(ROOM.door, 278, 40, '255,220,150');
   for (const f of G.fx) R(f.x, f.y, 2, 2, f.c); for (const n of G.nums) A.num(g, n.s, Math.round(n.x - String(n.s).length * 2 * n.k), Math.round(n.y), n.k, n.c);
   g.setTransform(1, 0, 0, 1, 0, 0); vitals(W < 330); if (isTouch() && mode === 'shop') touchStick();
