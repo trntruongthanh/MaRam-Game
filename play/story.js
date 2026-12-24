@@ -326,7 +326,10 @@ function storyList(list, see) { // adds people and things to what is drawn, sort
 const spotLights = (fn, x = 0) => { for (const q of G.spots) if (!q.done || tale().spots.look === 'long') fn(q.x, q.y - 14 - x, q.done ? 104 : 46 + Math.round(Math.sin(G.t * 4)) * 2, q.done ? '255,196,120' : '255,225,150'); };
 
 // ---------- menus ----------
-const storyCard = () => { const d = loadRun('story'); return btn('tale', `${pic('moon 15')}<span><b>${T(['Cốt truyện: ', 'Story: '])}${T(TALE.n)}</b><br>${d ? T(['Đang ở đêm ', 'You are on night ']) + d.night : store.get('storyDone') ? T(['Đã xong, chơi lại từng chương', 'Finished, replay any chapter']) : T(['Ba chương, ba nhân vật, mười lăm đêm', 'Three chapters, three heroes, fifteen nights'])}</span>`, 'class="tale"'); };
+const storyCard = () => { // the big banner on the title screen
+  const d = loadRun('story'), done = store.get('storyDone');
+  return btn('tale', `<span class="scene">${pic('moon 15')}${CHAPTERS.map(c => pic('hero ' + c.hero)).join('')}</span><span class="words"><small>${T(['Chế độ cốt truyện', 'Story mode'])}</small><b>${T(TALE.n)}</b><span>${d ? T(['Bạn đang ở đêm ', 'You are on night ']) + d.night + T([' trên 15', ' of 15']) : done ? T(['Bạn đã xem hết truyện, chơi lại chương nào cũng được', 'You have finished the story, replay any chapter']) : T(['Bé Bi mất tích giữa đêm không trăng. Ba chương, mười lăm đêm.', 'Little Bi has vanished on a moonless night. Three chapters, fifteen nights.'])}</span><i>${d ? T(['Kể tiếp', 'Continue']) : done ? T(['Chọn chương', 'Choose a chapter']) : T(['Chơi cốt truyện', 'Play the story'])}</i></span>`, 'class="tale"');
+};
 function openStory() {
   mode = 'menu'; const at = storySaves(); show(() => {
     const d = loadRun('story'); return top_(`<h2>${T(TALE.n)}</h2>`) + `<p>${T(TALE.d)}</p>

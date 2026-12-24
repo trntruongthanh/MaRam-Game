@@ -71,7 +71,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 #talk.card{inset:0;transform:none;width:auto;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:22px;text-align:center;border:0;background:rgba(8,22,30,.95)}#talk.card .moon{width:108px;height:108px}#talk.card p{font:400 clamp(24px,5vw,40px)/1.35 Bungee,'Be Vietnam Pro',sans-serif}#talk.card .row{justify-content:center}
 @media(max-height:480px){#talk{bottom:6px;padding:8px 14px}#talk .face{height:60px}#talk p{font-size:15px}#talk .row{grid-column:auto;grid-column:2}#talk.far .row,#talk.card .row{grid-column:1}}
 @media(max-width:640px){#talk .face{height:64px;max-width:80px}#talk p{font-size:16px}}
-.tale{display:flex;gap:16px;align-items:center;text-align:left;font-weight:400;border-color:var(--moon);padding:12px 16px}.tale canvas{height:54px;width:auto;flex:none}
+.tale{display:flex;gap:28px;align-items:center;text-align:left;font-weight:400;line-height:1.4;border:3px solid var(--moon);padding:22px 26px;background:#1d4c59}.tale:hover{background:#255c6b}
+.tale .scene{position:relative;flex:none;width:270px;height:170px;display:flex;justify-content:center;align-items:flex-end}.tale canvas{position:relative;height:100px;width:auto;margin:0 -7px}.tale canvas:first-child{position:absolute;top:0;left:50%;height:150px;margin-left:-75px}
+.tale .words{display:grid;gap:8px;justify-items:start}.tale small{color:var(--pink);font-weight:700;font-size:16px}.tale b{font:400 clamp(24px,4vw,34px)/1.25 Bungee,'Be Vietnam Pro',sans-serif}.tale i{font-style:normal;font-weight:700;font-size:18px;background:var(--pink);color:var(--ink);padding:9px 24px;margin-top:4px}
+@media(max-width:640px){.tale{flex-direction:column;gap:12px;padding:16px;text-align:center}.tale .scene{height:140px}.tale canvas{height:84px}.tale canvas:first-child{height:124px;margin-left:-62px}.tale .words{justify-items:center;width:100%}.tale i{width:100%}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Ma Rằm"></canvas>
