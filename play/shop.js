@@ -10,7 +10,7 @@ const upCost = o => Math.round(25 * (o.lv + 1) * (1 + .12 * o.lv) * (G.saved.ren
 // ---------- going in and out ----------
 function shopDoor() { // called while walking the map
   const p = G.p, [x, y] = MAP.shop; if (Math.abs(p.x - x) > 13 || p.y < y || p.y > y + 11) return;
-  if (G.over) { if (more()) openShop(); } else if (G.shut !== G.night && !G.ev) { G.shut = G.night; toast(T(['Cửa hàng đóng cửa, trời sáng mới mở', 'The shop is closed until dawn'])); }
+  if (G.over) { if (more() && !(G.story && !G.dawnTold)) openShop(); } else if (G.shut !== G.night && !G.ev) { G.shut = G.night; toast(T(['Cửa hàng đóng cửa, trời sáng mới mở', 'The shop is closed until dawn'])); }
 }
 function openShop() {
   if (G.shop?.night !== G.night) { // the charms on offer stay the same until the next night

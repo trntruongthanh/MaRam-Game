@@ -64,7 +64,7 @@ const PAD = (() => {
     if (used && (!me.on || used.index !== index && !busy(p))) { if (used.index !== index) was = []; p = used; index = p.index; kind = maker(p.id); me.set(true); labels(); wakeSound(); }
     if (!me.on) { if (p) was = p.buttons.map((b, i) => down(p, i)); return; }
     const old = was, hit = i => down(p, i) && !old[i]; was = p.buttons.map((b, i) => down(p, i)); if (was.some((b, i) => b && !old[i])) wakeSound();
-    me.move = me.aim = null; me.fire = me.blade = false; if (!panel.hidden) return menu(p, hit, dt); if (mode !== 'play' && mode !== 'shop') return; screen = null;
+    me.move = me.aim = null; me.fire = me.blade = false; if (!panel.hidden) return menu(p, hit, dt); if (mode === 'talk') { if (hit(A_)) nextLine(); else if (hit(B_) || hit(START)) endTalk(); return; } if (mode !== 'play' && mode !== 'shop') return; screen = null;
     const x = (down(p, RIGHT) ? 1 : 0) - (down(p, LEFT) ? 1 : 0), y = (down(p, DOWN) ? 1 : 0) - (down(p, UP) ? 1 : 0), d = Math.hypot(x, y);
     me.move = d ? { x: x / d, y: y / d } : stick(p, 0); me.aim = right(p); me.fire = down(p, RT); me.blade = down(p, RS);
     if (hit(START)) return pause(); if (mode === 'shop') { if (hit(A_)) useStand(); else if (hit(Y_)) openGate(); return; }

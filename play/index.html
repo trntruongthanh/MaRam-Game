@@ -65,12 +65,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .touch.shopping #pause{top:60px;right:8px}
 @media(max-width:640px){#deal{width:94vw;gap:10px}.touch #deal{bottom:150px}}
 @media(max-height:480px){.touch #deal{max-width:calc(100vw - 280px);bottom:8px}}
+#talk{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;width:min(94vw,720px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;padding:16px 18px;background:rgba(12,30,40,.96);border:2px solid var(--moon);cursor:pointer}
+#talk[hidden]{display:none}#talk .face{height:92px;width:auto;max-width:130px;object-fit:contain}#talk h3{color:var(--pink);margin-bottom:4px}#talk p{font-size:18px;line-height:1.5}#talk .wait{opacity:0}#talk .row{grid-column:1/-1}#talk:not(.card) .row{justify-content:space-between}#talk .row button{min-height:40px;font-size:15px;padding:6px 16px}
+#talk.far{grid-template-columns:minmax(0,1fr)}#talk.far p{font-style:italic}
+#talk.card{inset:0;transform:none;width:auto;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:22px;text-align:center;border:0;background:rgba(8,22,30,.95)}#talk.card .moon{width:108px;height:108px}#talk.card p{font:400 clamp(24px,5vw,40px)/1.35 Bungee,'Be Vietnam Pro',sans-serif}#talk.card .row{justify-content:center}
+@media(max-height:480px){#talk{bottom:6px;padding:8px 14px}#talk .face{height:60px}#talk p{font-size:15px}#talk .row{grid-column:auto;grid-column:2}#talk.far .row,#talk.card .row{grid-column:1}}
+@media(max-width:640px){#talk .face{height:64px;max-width:80px}#talk p{font-size:16px}}
+.tale{display:flex;gap:16px;align-items:center;text-align:left;font-weight:400;border-color:var(--moon);padding:12px 16px}.tale canvas{height:54px;width:auto;flex:none}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Ma Rằm"></canvas>
 <div id="toast" role="status"></div><div id="hint" role="status" hidden></div>
 <div id="goal" role="status" hidden></div>
 <div id="deal" role="status" hidden></div>
+<div id="talk" role="dialog" aria-live="polite" hidden></div>
 <div id="pads"><button id="bSwap"></button><button id="bBomb"></button><button id="bSkill"></button><button id="bUlt"></button><button id="bBlade"></button></div>
 <button id="pause" hidden></button><button id="rest" hidden></button>
 <div class="panel" id="panel"><div id="box"><h1>Ma Rằm</h1></div></div>
@@ -85,6 +93,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 <script src="boss.js"></script>
 <script src="goal.js"></script>
 <script src="endless.js"></script>
+<script src="story.js"></script>
 <script src="move.js"></script>
 <script src="admin.js"></script>
 <script src="game.js"></script>
