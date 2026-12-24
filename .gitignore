@@ -3,3 +3,11 @@ node_modules/
 .DS_Store
 Thumbs.db
 .wrangler/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+android/key.properties
+*.apk

@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+// The game itself stays in the repository root. Every build copies it in, so the app always holds the current version.
+def webDir = layout.buildDirectory.dir('web')
+def copyGame = tasks.register('copyGame', Sync) {
+    from(rootProject.file('..')) { include 'play/**', 'design/art.js', 'brand/avatar-64.png', 'brand/avatar-192.png', 'manifest.webmanifest' }
+    into webDir
+}
+
+// Signing key: android/key.properties, kept out of git. Updates only install over an app signed with the same key.
+def keyFile = rootProject.file('key.properties'), key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'com.trntruongthanh.maram'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.trntruongthanh.maram'
+        minSdk 24
+        targetSdk 36
+        versionCode 1 // raise by 1 for every release
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile rootProject.file(key.storeFile)
+            storePassword key.storePassword
+            keyAlias key.keyAlias
+            keyPassword key.keyPassword
+        }
+    }
+    buildTypes { release { signingConfig keyFile.exists() ? signingConfigs.release : signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir webDir
+}
+tasks.named('preBuild') { dependsOn copyGame }

@@ -5,6 +5,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hy
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 let lang = store.get('lang') === 'en' ? 'en' : 'vi';
 const T = p => p[lang === 'en' ? 1 : 0];
+const APP = location.hostname === 'appassets.androidplatform.net'; // inside the Android app (see android/)
+const INSTALLED = APP || navigator.standalone === true || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches; // opened from a Home Screen icon
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1; // an iPad calls itself a Mac
 
 // ---------- balance ----------
 const LAST_NIGHT = 15, BOSS = { 5: 'babi', 10: 'moc', 15: 'chan' };
@@ -851,7 +854,7 @@ function buyHome(a, v) {
 function openMenu() {
   leaveShop();
   loadMap('dinh');
-  mode = 'menu'; show(() => top_(`<div class="brand">${pic('avatar')}<div><h1>Ma Rằm</h1><p>${T(['Giữ làng mười lăm đêm trăng', 'Ghosts of the full moon'])}</p></div></div>`) + `<p>${T(['Giữ làng qua 15 đêm, ba vùng đất, ba trùm. Chọn người ra trận.', 'Hold out for 15 nights across three lands and three bosses. Choose your hero.'])}</p><div class="cards">${Object.entries(HEROES).filter(([k]) => unlocked(k)).map(([k, h]) => btn('hero ' + k, `${pic(`armed ${k} ong`)}<h3>${T(h.n)}</h3><span>${T(h.d)}</span>`, `aria-pressed="${k === heroId}"`)).join('')}</div><h3>${T(['Con vật đi theo', 'Companion'])}</h3><div class="cards small pets">${Object.entries(PETS).map(([k, q]) => petOwned(k) ? btn('pet ' + k, `${pic('hero ' + petLook(k))}<h3>${T(q.n)}</h3><span>${T(q.d)}</span>`, `aria-pressed="${pet() === k}"`) : btn('home', `${pic('hero ' + k)}<h3>${T(q.n)}</h3><span>${T(q.d)}</span><span class="cost">${T(['Mở ở Kho làng, ', 'Village store, '])}${q.c} ${T(['vỏ ốc', 'shells'])}</span>`, 'class="lock"')).join('')}</div><h3>${T(['Độ khó', 'Difficulty'])}</h3><div class="levels" role="group">${Object.entries(DIFF).map(([k, d]) => btn('diff ' + k, T(d.t), `aria-pressed="${k === diffId}"`)).join('')}</div><p>${T(DIFF[diffId].d)}${+store.get(bestKey(diffId)) ? ` <b>${T(['Kỷ lục: qua ', 'Best: '])}${store.get(bestKey(diffId))}${T([' đêm.', ' nights.'])}</b>` : ''}</p><div class="row stick">${loadRun() ? btn('cont', T(['Chơi tiếp đêm ', 'Continue night ']) + loadRun().night, 'class="go"') : ''}${btn('play', loadRun() ? T(['Ván mới', 'New run']) : T(['Vào làng', 'Enter the village']), loadRun() ? '' : 'class="go"')}${homeBtn()}</div>${soundBox()}${help()}<div class="links"><a href="../index.html">${T(['Về trang chủ', 'Home page'])}</a>${document.documentElement.requestFullscreen ? btn('full', T(['Toàn màn hình', 'Full screen'])) : ''}</div>`);
+  mode = 'menu'; show(() => top_(`<div class="brand">${pic('avatar')}<div><h1>Ma Rằm</h1><p>${T(['Giữ làng mười lăm đêm trăng', 'Ghosts of the full moon'])}</p></div></div>`) + `<p>${T(['Giữ làng qua 15 đêm, ba vùng đất, ba trùm. Chọn người ra trận.', 'Hold out for 15 nights across three lands and three bosses. Choose your hero.'])}</p>${IOS && !INSTALLED ? `<p class="cost">${T(['Cài game vào máy: mở trang này bằng Safari, bấm Chia sẻ (có khi nằm trong nút ba chấm), rồi chọn Thêm vào MH chính.', 'Install the game: open this page in Safari, tap Share (sometimes behind the three dots), then Add to Home Screen.'])}</p>` : ''}<div class="cards">${Object.entries(HEROES).filter(([k]) => unlocked(k)).map(([k, h]) => btn('hero ' + k, `${pic(`armed ${k} ong`)}<h3>${T(h.n)}</h3><span>${T(h.d)}</span>`, `aria-pressed="${k === heroId}"`)).join('')}</div><h3>${T(['Con vật đi theo', 'Companion'])}</h3><div class="cards small pets">${Object.entries(PETS).map(([k, q]) => petOwned(k) ? btn('pet ' + k, `${pic('hero ' + petLook(k))}<h3>${T(q.n)}</h3><span>${T(q.d)}</span>`, `aria-pressed="${pet() === k}"`) : btn('home', `${pic('hero ' + k)}<h3>${T(q.n)}</h3><span>${T(q.d)}</span><span class="cost">${T(['Mở ở Kho làng, ', 'Village store, '])}${q.c} ${T(['vỏ ốc', 'shells'])}</span>`, 'class="lock"')).join('')}</div><h3>${T(['Độ khó', 'Difficulty'])}</h3><div class="levels" role="group">${Object.entries(DIFF).map(([k, d]) => btn('diff ' + k, T(d.t), `aria-pressed="${k === diffId}"`)).join('')}</div><p>${T(DIFF[diffId].d)}${+store.get(bestKey(diffId)) ? ` <b>${T(['Kỷ lục: qua ', 'Best: '])}${store.get(bestKey(diffId))}${T([' đêm.', ' nights.'])}</b>` : ''}</p><div class="row stick">${loadRun() ? btn('cont', T(['Chơi tiếp đêm ', 'Continue night ']) + loadRun().night, 'class="go"') : ''}${btn('play', loadRun() ? T(['Ván mới', 'New run']) : T(['Vào làng', 'Enter the village']), loadRun() ? '' : 'class="go"')}${homeBtn()}</div>${soundBox()}${help()}<div class="links">${INSTALLED ? '' : `<a href="../index.html">${T(['Về trang chủ', 'Home page'])}</a>`}${document.documentElement.requestFullscreen && !INSTALLED ? btn('full', T(['Toàn màn hình', 'Full screen'])) : ''}</div>`);
 }
 function finish(win) {
   if (!win) { const n = Math.floor((G.night > G.paid ? 1 : 0) * G.night / 2) + 1; shells(n); } if (G.cp) { G.cp.paid = G.paid; G.cp.revived = 0; }
@@ -884,9 +887,13 @@ addEventListener('keydown', e => {
   if (mode !== 'play') return; keys[e.code] = 1; if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.repeat) return;
   if (e.code === 'Space') skill(); if (e.code === 'KeyQ') bomb(); if (e.code === 'KeyR') reload(); if (e.code === 'Digit1') swap(0); if (e.code === 'Digit2') swap(1);
 });
-addEventListener('keyup', e => { keys[e.code] = 0; }); const away = () => { for (const k in keys) keys[k] = 0; if (mode === 'play') pause(); }; addEventListener('blur', away); document.addEventListener('visibilitychange', () => document.hidden && away());
+addEventListener('keyup', e => { keys[e.code] = 0; }); const away = () => { for (const k in keys) keys[k] = 0; if (mode === 'play') pause(); }; addEventListener('blur', away); document.addEventListener('visibilitychange', () => { if (document.hidden) { away(); SND?.ac.suspend(); } else SND?.ac.resume().catch(() => {}); });
+window.goBack = () => { // the phone's Back button; false on the title screen, where the app closes
+  if (mode === 'play' || mode === 'shop') pause(); else if (mode === 'pause' || mode === 'gate') resume(); else if (mode === 'menu' && box.querySelector('[data-act=play]')) return false; else openMenu();
+  return true;
+};
 const touchMode = on => { if (document.body.classList.toggle('touch', on) !== undefined && !panel.hidden) redraw?.(); };
-addEventListener('pointerdown', wakeSound, true);
+for (const t of ['pointerdown', 'touchend']) addEventListener(t, wakeSound, true); // iPhone only allows sound once the finger lifts
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); cv.focus();
   if (e.pointerType === 'mouse') { document.body.classList.remove('touch'); mouse.x = e.clientX; mouse.y = e.clientY; if (e.button === 2) { if (mode === 'play') bomb(); } else mouse.down = true; return; }
@@ -898,7 +905,7 @@ for (const t of ['touchstart', 'touchmove', 'gesturestart']) cv.addEventListener
 for (const b of $('pads').children) b.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('wheel', () => mode === 'play' && swap(), { passive: true });
 for (const [id, f] of [['bSkill', skill], ['bBomb', bomb], ['bSwap', swap]]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play') f(); });
-$('pause').onclick = pause; $('rest').onclick = () => mode === 'shop' && openGate(); $('deal').onclick = e => { if (e.target.closest('button') && mode === 'shop') { useStand(); cv.focus(); } }; addEventListener('resize', layout);
+$('pause').onclick = pause; $('rest').onclick = () => mode === 'shop' && openGate(); $('deal').onclick = e => { if (e.target.closest('button') && mode === 'shop') { useStand(); cv.focus(); } }; for (const t of ['resize', 'orientationchange']) addEventListener(t, () => { layout(); setTimeout(layout, 400); }); // iPhone reports the old size for a moment after turning
 
 // ---------- start ----------
 if (store.get('meta')) store.set('taught', '1'); // has played before the lessons existed
@@ -912,3 +919,4 @@ function loop(t) {
   idle += dt; const x = Math.round(clamp(700 + Math.sin(idle * .08) * 260, 0, Math.max(0, WW - W))), y = clamp(400, 0, Math.max(0, WH - H)); g.setTransform(1, 0, 0, 1, -x, -y); g.drawImage(GROUND, x, y, W, H, x, y, W, H); for (const o of VILLAGE.props) if (o.x > x - 100 && o.x < x + W + 100 && o.y > y && o.y < y + H + 110) A.put(g, A.prop(o.p), o.x, o.y); for (const [a, b] of VILLAGE.lamps) { g.drawImage(A.prop('long'), a - 7, b - 34); light(a, b - 24, 46, '255,190,90'); }
 }
 openMenu(); requestAnimationFrame(loop);
+if (!APP && location.protocol === 'https:') navigator.serviceWorker?.register('../sw.js').catch(() => {}); // playable offline once opened

@@ -50,6 +50,11 @@ Tải mã nguồn về rồi mở `index.html` bằng trình duyệt và bấm *
 git clone https://github.com/trntruongthanh/MaRam-Game.git
 ```
 
+## Trên điện thoại
+
+- **Android:** thư mục `android/` đóng gói game thành app, chơi không cần mạng. Mở thư mục đó bằng Android Studio để tạo file APK; mỗi lần tạo, app tự lấy bản game hiện có trong thư mục này. Muốn ra bản mới thì tăng `versionCode` trong `android/app/build.gradle`.
+- **iPhone, iPad:** mở [link chơi](https://maram-game.trntruongthanh.workers.dev/play/) bằng Safari, bấm Chia sẻ (có khi nằm trong nút ba chấm) rồi chọn **Thêm vào MH chính**. Mở một lần khi có mạng, sau đó chơi được cả khi mất mạng.
+
 ## Mã nguồn
 
 Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toàn bộ hình ảnh và âm thanh được tạo bằng code.
@@ -63,6 +68,8 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 | `play/pad.js` | Điều khiển bằng tay cầm |
 | `play/audio.js` | Nhạc nền và hiệu ứng, tổng hợp bằng Web Audio |
 | `design/art.js` | Toàn bộ pixel art |
+| `sw.js` | Lưu game vào máy để chơi khi mất mạng |
+| `android/` | App Android |
 | `design/index.html` | Trang thiết kế: nhân vật, súng, quái, map, vật phẩm |
 | `tools/avatar.js` | Xuất avatar và ảnh chia sẻ ra PNG: `node tools/avatar.js` |
 
