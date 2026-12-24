@@ -13,7 +13,7 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 
 - **15 đêm, 3 vùng đất:** Sân Đình (đêm 1–5), Chợ Nổi (6–10), Rừng Tràm (11–15).
 - **5 nhân vật:** Tí, Mận, Bác Tư, và mở thêm Chú thợ rèn, Bà bán nước.
-- **6 con vật đi theo, mỗi con một việc:** chó Mực nhặt xu, mèo Mướp cào quái, Gà Trống gáy đuổi ma, Cò Trắng lấy vật phẩm ở xa, Rùa Vàng đỡ đòn, Thỏ Ngọc hồi máu.
+- **9 con vật đi theo, cùng 5 bậc màu với súng:** Mực (thường); Nghé Con, Sóc Nâu (tốt); Cáo Lửa, Rùa Vàng (hiếm); Thỏ Ngọc, Hổ Trắng (sử thi); Rồng Con, Phượng Hoàng (huyền thoại). Con càng hiếm càng khó gặp và càng cho nhiều sức mạnh; tìm được là giữ mãi.
 - **10 lá bùa lạ** đổi hẳn lối chơi: quái nổ dây chuyền, dấu chân lửa, sét đánh, thú nổi giận...
 - **Vỏ ốc và Kho làng:** thua vẫn giữ được, dùng để mạnh lên và mở đồ mới cho ván sau.
 - **Chuỗi hạ quái:** hạ liên tiếp để nhận thưởng.
@@ -75,6 +75,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 | `play/shop.js` | Cửa hàng trong làng: đi lại, mua đồ, nâng và ghép súng |
 | `play/rank.js` | Bậc súng và ulti của từng súng |
 | `play/blade.js` | Vũ khí cận chiến: năm món, bậc, đòn đánh |
+| `play/pets.js` | Con vật đi theo: bậc, chỗ tìm, phần cộng thêm và việc từng con làm |
 | `play/glow.js` | Hào quang, đạn và vệt chém theo từng bậc (chỉ là hình, không đổi sát thương) |
 | `play/boss.js` | Ba trùm: cách ra đòn, dáng và vệt báo trước |
 | `play/goal.js` | Nhiệm vụ mỗi đêm |
@@ -90,7 +91,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 
 ## English
 
-**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns in five ranks, each with its own ultimate, five melee weapons in the same ranks, six companions with their own talents, villagers to rescue, nights of fog, rain and blood moon, a goal every night, and an endless mode after the fifteenth. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
+**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns in five ranks, each with its own ultimate, five melee weapons in the same ranks, nine companions in the same ranks to find, villagers to rescue, nights of fog, rain and blood moon, a goal every night, and an endless mode after the fifteenth. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
 
 ## Tác giả
 

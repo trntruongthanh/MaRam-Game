@@ -15,14 +15,6 @@
     ['ren', 'ot', ['Chú thợ rèn', 'Blacksmith'], ['Đập đe hất tung cả bầy. Mở bằng vỏ ốc.', 'Slams an anvil and sends a crowd flying. Unlocked with shells.']],
     ['nuoc', 'sao', ['Bà bán nước', 'Drink seller'], ['Uống trà là hồi máu. Mở bằng vỏ ốc.', 'A sip of tea restores health. Unlocked with shells.']]
   ];
-  const PETS = [
-    ['muc', ['Mực', 'Mực'], ['Chó. Chạy đi nhặt xu mang về cho bạn', 'Dog. Runs off to fetch your coins']],
-    ['meo', ['Mướp', 'Mướp'], ['Mèo. Nhào vào cào quái gần bạn', 'Cat. Pounces on monsters near you']],
-    ['ga', ['Gà Trống', 'Rooster'], ['8 giây gáy một lần, ma sợ văng ra và đứng hình', 'Crows every 8 seconds, throwing monsters back in a daze']],
-    ['co', ['Cò Trắng', 'White Stork'], ['Bay đi lấy vật phẩm ở xa đem về', 'Flies out to bring back distant items']],
-    ['rua', ['Rùa Vàng', 'Golden Turtle'], ['Đỡ cho bạn 1 đòn, 12 giây sau lại đỡ được tiếp', 'Blocks 1 hit for you, ready again 12 seconds later']],
-    ['tho', ['Thỏ Ngọc', 'Jade Rabbit'], ['Giã thuốc, cứ 6 giây hồi cho bạn 5 máu', 'Pounds medicine that restores 5 health every 6 seconds']]
-  ];
   const GUNS = [
     ['bap', 'gun', 'ot', 'bap2', ['Bỏng ngô cay', 'Spicy popcorn'], ['Bắn liên thanh, trúng là cháy.', 'Rapid fire that sets monsters alight.']],
     ['no', 'item', 'bua', 'no2', ['Nỏ ba mũi', 'Triple crossbow'], ['Ba mũi tên một lần, xuyên cả hàng.', 'Three bolts at once, straight through a line.']],
@@ -40,7 +32,7 @@
     for (const i of ['vi', 'en']) $(i).setAttribute('aria-pressed', i === lang);
     fill('lands', LANDS.map(([m, b, n, when, d, k]) => `<article><div class="shot">${pic('map ' + m)}${pic('foe ' + b, 'boss')}</div><div><h3>${L(n)}</h3><p class="pink">${L(when)}</p><p>${L(d)}</p><p>${L(k)}</p></div></article>`).join(''));
     fill('team', TEAM.map(([h, g, n, d]) => `<article><div class="stand">${pic(`armed ${h} ${g}`)}</div><h3>${L(n)}</h3><p>${L(d)}</p></article>`).join(''));
-    fill('pets', PETS.map(([k, n, d]) => `<article><div class="stand">${pic('hero ' + k)}</div><h3>${L(n)}</h3><p>${L(d)}</p></article>`).join(''));
+    fill('pets', Object.entries(PETS).map(([k, q]) => `<article><div class="stand">${pic('hero ' + k)}</div><h3>${L(q.n)}</h3><p><b class="rk" style="--rk:${RANKS[q.rk].c}">${L(RANKS[q.rk].n)}</b></p><p>${L(q.d)}</p></article>`).join(''));
     fill('guns', GUNS.map(([a, t, i, to, n, d]) => `<article><div class="mix">${pic('gun ' + a)}+${pic(t + ' ' + i)}=</div>${pic('gun ' + to, 'big')}<h3>${L(n)}</h3><p>${L(d)}</p></article>`).join('') + `<article class="more"><div>${['banhmi', 'caphe', 'dua', 'toi', 'choi', 'keo', 'tim', 'vang'].map(i => pic('item ' + i)).join('')}</div><h3>${L(['Còn nhiều đồ nữa', 'And plenty more'])}</h3><p><a href="design/index.html">${L(['Xem đủ súng, quái và vật phẩm', 'See every gun, monster and item'])}</a></p></article>`);
     for (const [id, list] of [['pc', KEYS], ['tips', TIPS]]) $(id).innerHTML = list.map(([a, b]) => `<dt>${L(a)}</dt><dd>${L(b)}</dd>`).join('');
   }

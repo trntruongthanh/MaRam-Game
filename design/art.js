@@ -130,30 +130,54 @@ const ART = (() => {
       if (id === 'muc_choang') { b.poly([[12, 20], [25, 19], [32, 27 + y], [28, 29], [14, 26]], (u, v) => (u + v) % 9 === 0 ? C.red[2] : u > 25 ? C.red[0] : C.red[1]); b.r(8, 24, 8, 3, C.red[2]); }
     }
     // the other companions face left too
-    if (id === 'meo') {
-      const fur = ['#a8602c', '#e0964a', '#ffc27a'], o = a ? 1 : 0;
-      b.line(27, 26, 31, 20 + y, fur[1], 3); b.line(31, 20 + y, 28, 13 + y, fur[1], 3); b.r(27, 12 + y, 3, 3, C.wood[0]); b.r(30, 18 + y, 2, 2, C.wood[0]);
-      if (run) paws([[11, 0], [16, .5], [21, .5], [25, 0]], 29, 6, fur); else { b.box(11, 29 - o, 3, 6, fur); b.box(16, 29 + o - 1, 3, 6, fur); b.box(21, 29 - o, 3, 6, fur); b.box(25, 29 + o - 1, 3, 6, fur); }
-      b.ball(20, 27, 8.5, 5, fur); for (const x of [16, 20, 24]) b.r(x, 22, 2, 5, C.wood[1]);
-      b.poly([[4, 17 + y], [4, 9 + y], [10, 14 + y]], fur[1]); b.poly([[12, 14 + y], [18, 9 + y], [18, 17 + y]], fur[0]); b.r(5, 12 + y, 2, 3, C.pink[2]); b.r(15, 12 + y, 2, 3, C.pink[1]);
-      b.ball(11, 20 + y, 8, 6.5, fur); b.r(8, 14 + y, 1, 3, C.wood[1]); b.r(11, 14 + y, 1, 4, C.wood[1]); b.r(14, 14 + y, 1, 3, C.wood[1]);
-      b.ball(9, 23 + y, 4.5, 2.6, C.cream); b.r(8, 21 + y, 2, 1, C.pink[1]); b.r(5, 18 + y, 3, 3, C.lime[2]); b.r(12, 18 + y, 3, 3, C.lime[2]); b.r(6, 18 + y, 1, 3, OUT); b.r(13, 18 + y, 1, 3, OUT);
+    if (id === 'nghe') {
+      const fur = ['#4b4f5e', '#747a8a', '#a4abb6'], o = a ? 1 : 0;
+      b.line(29, 22, 32, 27 + y, fur[0], 1); b.r(31, 27 + y, 2, 3, fur[0]);
+      if (run) paws([[11, 0], [16, .5], [22, .5], [26, 0]], 28, 7, fur); else { b.box(11, 28 - o, 4, 7, fur); b.box(16, 28 + o - 1, 4, 7, fur); b.box(22, 28 - o, 4, 7, fur); b.box(26, 28 + o - 1, 4, 7, fur); }
+      b.ball(20, 24, 10.5, 6.5, fur); b.r(13, 20, 3, 9, C.red[1]); b.r(13, 29, 3, 2, C.gold[1]);
+      b.line(4, 13 + y, 1, 8 + y, C.straw[1], 2); b.line(15, 13 + y, 18, 8 + y, C.straw[0], 2); b.poly([[14, 16 + y], [21, 15 + y], [17, 20 + y]], fur[0]);
+      b.ball(9.5, 18 + y, 6.5, 6.5, fur); b.r(8, 11 + y, 4, 3, C.ink[2]); b.ball(6, 23 + y, 5, 3.2, C.cream); b.r(3, 22 + y, 1, 2, C.pink[0]); b.r(7, 22 + y, 1, 2, C.pink[0]); eyes(b, 5, 16 + y, 6);
     }
-    if (id === 'ga') {
-      b.line(17, 30, 17 - a, 35, C.gold[1], 2); b.line(22, 30, 22 - z, 35, C.gold[1], 2); b.r(14 - a, 34, 4, 1, C.gold[1]); b.r(19 - z, 34, 4, 1, C.gold[1]);
-      b.poly([[21, 24], [25, 10 + y], [32, 11 + y], [33, 19 + y], [27, 28]], (u, v) => (u + v) % 6 < 2 ? C.teal[2] : u > 28 ? C.ink[1] : C.teal[0]);
-      b.ball(18, 25, 8.5, 6.5, C.red); b.ball(20, 25, 5, 3.5, C.clay); b.r(17, 26, 6, 1, C.clay[0]);
-      b.poly([[7, 14 + y], [13, 12 + y], [19, 22], [15, 28], [9, 25]], (u, v) => (u + v) % 5 === 0 ? C.gold[0] : u < 11 ? C.gold[2] : C.gold[1]);
-      b.ball(10, 13 + y, 4.5, 4.5, C.gold); b.r(6, 7 + y, 2, 4, C.red[1]); b.r(9, 5 + y, 2, 5, C.red[2]); b.r(12, 7 + y, 2, 4, C.red[1]);
-      b.poly([[6, 12 + y], [1, 15 + y], [6, 16 + y]], C.brass[2]); b.r(6, 17 + y, 3, 4, C.red[1]); b.r(8, 12 + y, 2, 2, OUT); b.p(8, 12 + y, '#fff');
+    if (id === 'soc') {
+      const hop = f % 4 === 1 ? 3 : f % 4 === 3 ? 1 : 0, q = -hop, fur = ['#6f3d24', '#a8602c', '#dd8f4e'];
+      b.ball(26, 14 + q, 6, 8, fur); b.ball(24, 24 + q, 5, 6, fur); b.ball(28, 9 + q, 4, 4.5, [fur[1], fur[2], '#ffc27a']); b.line(26, 10 + q, 26, 24 + q, fur[2], 2);
+      b.box(12, 32 + q, 6, 3, fur); b.box(18, 32 + q, 5, 3, fur); b.ball(17, 27 + q, 6.5, 6, fur); b.ball(14, 28 + q, 3.5, 4, C.cream);
+      b.poly([[6, 14 + q], [6, 7 + q], [11, 12 + q]], fur[1]); b.poly([[13, 12 + q], [17, 7 + q], [17, 15 + q]], fur[0]);
+      b.ball(11, 18 + q, 7, 6, fur); b.ball(8, 20 + q, 4, 3, C.cream); b.r(5, 18 + q, 2, 2, OUT); eyes(b, 8, 15 + q, 5);
+      b.ball(9, 27 + q, 3, 3, C.wood); b.r(7, 24 + q, 5, 2, C.wood[0]); b.r(11, 26 + q, 3, 2, fur[1]);
     }
-    if (id === 'co') {
-      const down = f % 2; b.line(26, 23, 33, 27, C.gold[0], 1); b.line(26, 25, 32, 30, C.gold[0], 1);
-      if (!down) b.poly([[15, 21], [19, 5], [28, 2], [26, 21]], (u, v) => v < 8 ? C.ink[1] : u > 23 ? C.cream[0] : C.cream[2]);
-      b.ball(20, 22, 8.5, 4.5, C.cream); b.poly([[26, 20], [32, 21], [26, 25]], C.cream[0]);
-      b.line(13, 21, 9, 18, C.cream[2], 3); b.line(9, 18, 10, 13, C.cream[2], 3); b.ball(9, 11, 3.8, 3.2, C.cream); b.line(11, 9, 15, 11, C.ink[1], 1);
-      b.line(5, 12, 0, 14, C.gold[1], 2); b.r(7, 10, 2, 2, OUT);
-      if (down) b.poly([[15, 21], [26, 20], [29, 32], [21, 35]], (u, v) => v > 29 ? C.ink[1] : u > 23 ? C.cream[0] : C.cream[2]);
+    if (id === 'cao') {
+      const fur = ['#b23a1e', '#ef6c2c', '#ffa552'], o = a ? 1 : 0, w = run ? y * 2 : y;
+      b.poly([[25, 25], [26, 16 + w], [29, 9 + w], [30, 13 + w], [33, 8 + w], [33, 18 + w], [30, 28]], (u, v) => v < 13 + w ? C.gold[2] : v < 18 + w ? C.gold[1] : fur[1]);
+      if (run) paws([[11, 0], [15, .5], [21, .5], [25, 0]], 29, 6, C.ink); else { b.box(11, 29 - o, 3, 6, C.ink); b.box(15, 29 + o - 1, 3, 6, C.ink); b.box(21, 29 - o, 3, 6, C.ink); b.box(25, 29 + o - 1, 3, 6, C.ink); }
+      b.ball(19, 26, 9, 5, fur); b.ball(13, 27, 3.5, 3.5, C.cream);
+      b.poly([[4, 17 + y], [3, 6 + y], [10, 13 + y]], fur[1]); b.poly([[12, 13 + y], [19, 6 + y], [18, 17 + y]], fur[0]); b.r(4, 9 + y, 2, 4, C.ink[1]); b.r(16, 9 + y, 2, 4, C.ink[1]);
+      b.ball(11, 19 + y, 8, 6, fur); b.poly([[1, 22 + y], [7, 19 + y], [13, 22 + y], [9, 26 + y], [4, 25 + y]], C.cream[2]); b.r(1, 21 + y, 2, 2, OUT); eyes(b, 7, 17 + y, 6); b.r(9, 13 + y, 2, 3, C.gold[2]);
+    }
+    if (id === 'ho') {
+      const fur = ['#aebccb', '#e9f0f5', '#ffffff'], o = a ? 1 : 0, k = C.ink[1];
+      b.line(28, 23, 32, 17 + y, fur[1], 3); b.line(32, 17 + y, 30, 11 + y, fur[1], 3); b.r(29, 10 + y, 3, 3, k); b.r(31, 15 + y, 3, 2, k);
+      if (run) paws([[10, 0], [15, .5], [22, .5], [26, 0]], 28, 7, fur); else { b.box(10, 28 - o, 4, 7, fur); b.box(15, 28 + o - 1, 4, 7, fur); b.box(22, 28 - o, 4, 7, fur); b.box(26, 28 + o - 1, 4, 7, fur); }
+      b.ball(20, 25, 10.5, 6.5, fur); for (const x of [16, 20, 24, 28]) { b.r(x, 19, 2, 5, k); b.r(x + 1, 24, 1, 2, k); }
+      b.ball(4, 12 + y, 3, 3, fur); b.ball(17, 12 + y, 3, 3, fur); b.r(3, 11 + y, 2, 2, C.pink[2]); b.r(16, 11 + y, 2, 2, C.pink[2]);
+      b.ball(10.5, 18 + y, 9, 7.5, fur); b.r(10, 11 + y, 1, 4, k); b.r(7, 12 + y, 1, 2, k); b.r(13, 12 + y, 1, 2, k); b.r(17, 17 + y, 3, 1, k); b.r(17, 20 + y, 3, 1, k); b.r(1, 19 + y, 2, 1, k);
+      b.ball(8, 22 + y, 4.5, 2.8, C.cream); b.r(7, 20 + y, 3, 2, C.pink[1]); b.r(4, 16 + y, 3, 3, '#58a8ff'); b.r(12, 16 + y, 3, 3, '#58a8ff'); b.r(5, 16 + y, 1, 3, OUT); b.r(13, 16 + y, 1, 3, OUT);
+    }
+    if (id === 'rong') {
+      const down = f % 2, q = down ? -1 : 0, s = ['#1f7a5c', '#35b07c', '#8fe6a8'];
+      b.line(24, 27 + q, 30, 30 + q, s[1], 4); b.line(30, 30 + q, 32, 25 + q, s[1], 3); b.poly([[29, 26 + q], [33, 19 + q], [34, 26 + q]], C.gold[1]);
+      b.poly(down ? [[17, 20], [22, 33], [28, 34], [31, 28], [25, 20]] : [[16, 21], [18, 6], [24, 2], [31, 5], [26, 20]], (u, v) => (u + v) % 6 === 0 ? C.gold[0] : u < 22 ? C.gold[2] : C.gold[1]);
+      b.ball(18, 25 + q, 7.5, 6, s); b.ball(15, 27 + q, 4, 4, C.straw); b.box(13, 30 + q, 3, 3, C.gold); b.box(19, 30 + q, 3, 3, C.gold);
+      b.line(13, 10 + q, 18, 4 + q, C.gold[1], 2); b.line(9, 10 + q, 11, 3 + q, C.gold[2], 2); b.poly([[14, 11 + q], [21, 11 + q], [19, 20 + q], [15, 20 + q]], C.red[1]);
+      b.ball(10, 15 + q, 7, 6, s); b.ball(5, 18 + q, 4.5, 3, s); b.r(2, 16 + q, 1, 1, OUT); b.r(5, 16 + q, 1, 1, OUT); b.line(2, 19 + q, 8, 20 + q, s[0]); b.line(3, 20 + q, 0, 24 + q, C.gold[2]); b.r(2, 20 + q, 1, 2, '#fff'); eyes(b, 7, 12 + q, 5);
+    }
+    if (id === 'phuong') {
+      const down = f % 2, hot = (u, v) => (u + v) % 5 === 0 ? C.gold[2] : u + v > 48 ? C.red[1] : C.gold[1];
+      b.line(23, 25, 32, 31 + down, C.red[1], 3); b.line(22, 27, 29, 35, C.gold[1], 2); b.line(24, 23, 33, 24 + down, C.pink[1], 2); b.r(31, 30 + down, 3, 3, C.gold[2]); b.r(28, 34, 3, 2, C.red[2]); b.r(32, 23 + down, 2, 3, C.teal[2]);
+      if (!down) b.poly([[13, 21], [16, 7], [21, 1], [30, 1], [28, 9], [24, 22]], (u, v) => v < 6 ? C.red[2] : hot(u, v));
+      b.ball(18, 23, 7.5, 5.5, C.red); b.ball(14, 24, 4, 4, C.gold); b.line(15, 28, 15, 32, C.gold[0]); b.line(19, 28, 19, 32, C.gold[0]);
+      b.line(12, 20, 10, 14, C.red[1], 4); b.line(10, 7, 14, 2, C.gold[2], 1); b.line(11, 8, 17, 5, C.red[2], 1); b.line(9, 7, 9, 2, C.gold[1], 1); b.ball(9, 11, 4.5, 4.2, C.red); b.poly([[5, 9], [0, 12], [5, 13]], C.gold[2]); b.r(7, 9, 2, 3, OUT); b.p(7, 9, '#fff'); b.r(7, 13, 3, 1, C.gold[1]);
+      if (down) b.poly([[13, 21], [24, 20], [31, 31], [26, 36], [18, 33]], (u, v) => v > 31 ? C.red[2] : hot(u, v));
     }
     if (id === 'rua') {
       b.box(12, 30 - (a ? 1 : 0), 5, 5, C.lime); b.box(23, 30 - (z ? 1 : 0), 5, 5, C.lime); b.r(30, 28, 3, 2, C.lime[1]);

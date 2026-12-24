@@ -74,9 +74,9 @@ nav a{flex:none;color:var(--moon);padding:11px 14px 11px 0;font-weight:600;text-
 <p class="cap" style="max-width:none" data-en="Game screen mock-up: health and coins top left, the current night on the moon, monsters left top right, two gun slots and a bomb slot at the bottom.">Phác thảo màn chơi: góc trái là máu và xu, mặt trăng ở giữa là đêm hiện tại, góc phải là số quái còn lại, bên dưới là 2 ô súng và ô bom.</p>
 <nav><a href="../index.html" data-en="Home">Trang chủ</a><a href="#heroes" data-en="Heroes">Nhân vật</a><a href="#guns" data-en="Guns">Súng</a><a href="#ranks" data-en="Gear ranks">Cấp bậc đồ</a><a href="#fuse" data-en="Fusions">Ghép súng</a><a href="#foes" data-en="Monsters">Quái</a><a href="#nights" data-en="15 nights">15 đêm</a><a href="#charms" data-en="Charms">Bùa</a><a href="#folk" data-en="Villagers">Dân làng</a><a href="#maps" data-en="Maps">Map</a><a href="#items" data-en="Items">Item</a></nav>
 <main>
-<section class="band" id="heroes"><div class="in"><h2 data-en="Three villagers and six companions">Ba người giữ làng và sáu con vật đi theo</h2>
+<section class="band" id="heroes"><div class="in"><h2 data-en="Three villagers and nine companions">Ba người giữ làng và chín con vật đi theo</h2>
 <p class="lead" data-en="Pick a gun to see it in their hands.">Bấm vào một khẩu súng để xem nhân vật cầm trên tay.</p>
-<div class="pick" id="pick"></div><div class="team" id="team"></div><h2 class="sub2" data-en="Six companions, six ways to help">Sáu con vật đi theo, mỗi con một việc</h2><p class="lead" data-en="Take one along each run. Mực and Mướp are ready from the start; the rest are unlocked with snail shells.">Mỗi ván mang theo một con. Mực và Mướp có sẵn, các con khác mở bằng vỏ ốc.</p><div class="team pets" id="pets"></div></div></section>
+<div class="pick" id="pick"></div><div class="team" id="team"></div><h2 class="sub2" data-en="Nine companions, the rarer the stronger">Chín con vật đi theo, càng hiếm càng mạnh</h2><p class="lead" data-en="Mực is yours from the start. The others have to be found: glowing monsters, pack leaders and bosses sometimes bring one. Once found it is yours for good.">Mực có sẵn từ đầu. Các con khác phải tìm: quái phát sáng, quái đầu đàn và trùm đôi khi dẫn theo một con. Tìm được là của bạn mãi mãi.</p><div class="team pets" id="pets"></div></div></section>
 <section class="band cream" id="guns"><div class="in"><h2 data-en="Six guns made from things around the house">Sáu khẩu súng chế từ đồ trong nhà</h2>
 <p class="lead" data-en="Carry up to two. The pop gun never runs out of ammo, so you are never empty-handed.">Mang tối đa hai khẩu. Ống thụt có đạn vô hạn nên không bao giờ tay không.</p>
 <div class="guns" id="gunlist"></div></div></section>
@@ -122,7 +122,7 @@ nav a{flex:none;color:var(--moon);padding:11px 14px 11px 0;font-weight:600;text-
 </main>
 <script src="art.js"></script>
 <!-- ranks, ultimates and melee weapons come straight from the game, so this page always matches it -->
-<script src="../play/rank.js"></script><script src="../play/blade.js"></script>
+<script src="../play/rank.js"></script><script src="../play/blade.js"></script><script src="../play/pets.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),A=ART;let lang='vi',held='bap',rank=0;
@@ -132,12 +132,6 @@ const HEROES=[
  {id:'ti',n:['Tí','Tí'],s:['Chăn trâu, lanh tay','Quick buffalo herder'],hp:100,sp:100,d:['Kỹ năng Lộn nhào: lăn một đoạn, không dính đòn, hồi 3 giây. Dễ chơi nhất.','Skill, Roll: tumble a short way and take no damage, 3 second cooldown. Easiest to play.']},
  {id:'man',n:['Mận','Mận'],s:['Lái ghe chợ nổi','Floating market boat pilot'],hp:80,sp:120,d:['Kỹ năng Quất khăn: hất văng mọi quái sát người, hồi 6 giây. Chạy nhanh nhưng mỏng máu.','Skill, Scarf whip: knocks back everything close by, 6 second cooldown. Fast but fragile.']},
  {id:'tu',n:['Bác Tư','Uncle Tư'],s:['Trưởng xóm','Hamlet chief'],hp:140,sp:85,d:['Kỹ năng Gõ mõ: quái quanh mình choáng 2 giây, hồi 10 giây. Chậm mà lì đòn.','Skill, Wooden gong: stuns nearby monsters for 2 seconds, 10 second cooldown. Slow but tough.']}];
-const PETS=[['muc',['Mực', 'Mực'],['Chó. Chạy đi nhặt xu mang về cho bạn', 'Dog. Runs off to fetch your coins'],0],
- ['meo',['Mướp', 'Mướp'],['Mèo. Nhào vào cào quái gần bạn', 'Cat. Pounces on monsters near you'],0],
- ['ga',['Gà Trống', 'Rooster'],['8 giây gáy một lần, ma sợ văng ra và đứng hình', 'Crows every 8 seconds, throwing monsters back in a daze'],50],
- ['co',['Cò Trắng', 'White Stork'],['Bay đi lấy vật phẩm ở xa đem về', 'Flies out to bring back distant items'],70],
- ['rua',['Rùa Vàng', 'Golden Turtle'],['Đỡ cho bạn 1 đòn, 12 giây sau lại đỡ được tiếp', 'Blocks 1 hit for you, ready again 12 seconds later'],90],
- ['tho',['Thỏ Ngọc', 'Jade Rabbit'],['Giã thuốc, cứ 6 giây hồi cho bạn 5 máu', 'Pounds medicine that restores 5 health every 6 seconds'],120]];
 const GUNS=[
  {id:'ong',n:['Ống thụt','Bamboo pop gun'],h:['Súng khởi đầu, đạn vô hạn','Starter gun, endless ammo'],d:['Đồ chơi ống tre bắn hạt. Bắn từng viên, chắc tay.','A bamboo toy that fires pellets. One steady shot at a time.'],dm:12,r:4,rg:70},
  {id:'bap',n:['Súng bắp','Corn gun'],h:['Xả nhanh','Rapid fire'],d:['Bắn bỏng ngô liên thanh, đạn hơi tản. Băng 60 viên.','Sprays popcorn with a slight spread. 60 round magazine.'],dm:7,r:12,rg:60},
@@ -213,7 +207,7 @@ function render(){
  $('scene').setAttribute('aria-label',L(['Phác thảo màn chơi ở Sân Đình','Mock-up of the game screen at the Village Hall']));
  for(const i of['vi','en'])$(i).setAttribute('aria-pressed',i===lang);
  team();
- fill('pets',PETS.map(([k,n,d,c])=>`<article><div class="stand">${pic('hero',k)}</div><h3>${L(n)}</h3><p class="sub" style="margin-top:2px">${c?c+' '+L(['vỏ ốc','shells']):L(['Có sẵn','Ready from the start'])}</p><p>${L(d)}</p></article>`).join(''));
+ fill('pets',Object.entries(PETS).map(([k,q])=>`<article><div class="stand">${pic('hero',k)}</div><h3>${L(q.n)}</h3><p style="margin-top:2px">${tone(q.rk)}</p><p>${L(q.d)}.</p>${q.rk?`<p>${L(petBuffText(q.rk))}.</p>`:''}<p class="sub">${L(PET_WHERE[q.rk])}</p></article>`).join(''));
  fill('gunlist',GUNS.map(g=>`<article>${pic('gun',g.id)}<div><h3>${L(g.n)}</h3><p class="how">${L(g.h)}</p><p>${L(g.d)}</p>${bar(L(['Sát thương','Damage']),g.t||g.dm,g.dm/.9)}${bar(L(['Phát/giây','Shots/sec']),L([String(g.r).replace('.',','),g.r]),g.r/.12)}${bar(L(['Tầm bắn','Range']),g.rg,g.rg)}</div></article>`).join(''));
  ranks();
  fill('foelist',FOES.map(foe).join(''));fill('bosslist',BOSS.map(boss).join(''));

@@ -47,7 +47,7 @@ h1{font-size:calc(var(--r)*.46);line-height:1.36}
 .shot .boss{position:absolute;right:4%;bottom:0;width:32%;height:auto}
 .lands article:nth-child(2) .boss{right:auto;left:4%}
 .lands p{margin-top:10px}.pink{color:var(--pink);font-weight:700}
-.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 22px}.pets{grid-template-columns:repeat(6,minmax(0,1fr))}.pets .stand{height:120px}.pets .stand canvas{height:96px}.sub2{margin-top:clamp(44px,6vw,72px)}
+.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 22px}.pets{grid-template-columns:repeat(5,minmax(0,1fr))}.rk{display:inline-block;background:#10212b;color:var(--rk);padding:1px 9px;font-size:14px}.pets .stand{height:120px}.pets .stand canvas{height:96px}.sub2{margin-top:clamp(44px,6vw,72px)}
 .stand{background:#2f7d5c;border-bottom:16px solid #c98863;height:176px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:14px}.stand canvas{height:148px;max-width:none}
 .guns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 36px}
 .mix{display:flex;align-items:center;gap:9px;font-weight:700}.mix canvas{height:36px;width:auto}
@@ -72,7 +72,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}footer a{padding:8px 0}
 <p class="lead" data-en="The moon grows fuller every night, and more ghosts come for the village. Last fifteen nights to win.">Mỗi đêm trăng tròn thêm một chút, ma quỷ kéo về làng cũng đông hơn. Trụ qua đủ mười lăm đêm là thắng.</p><div class="lands" id="lands"></div></div></section>
 <section class="band deep"><div class="in"><h2 data-en="Five villagers, five ways to fight">Năm người giữ làng, năm cách đánh</h2>
 <p class="lead" data-en="Three are ready from the start, two join later.">Ba người có sẵn, hai người mở thêm khi chơi.</p><div class="team" id="team"></div>
-<h2 class="sub2" data-en="Six companions, six ways to help">Sáu con vật đi theo, mỗi con một việc</h2><p class="lead" data-en="Take one along each run. Mực and Mướp are ready from the start; the rest are unlocked with snail shells.">Mỗi ván mang theo một con. Mực và Mướp có sẵn, các con khác mở bằng vỏ ốc.</p><div class="team pets" id="pets"></div></div></section>
+<h2 class="sub2" data-en="Nine companions, the rarer the stronger">Chín con vật đi theo, càng hiếm càng mạnh</h2><p class="lead" data-en="Mực is yours from the start. The others have to be found: glowing monsters, pack leaders and bosses sometimes bring one. Once found it is yours for good.">Mực có sẵn từ đầu. Các con khác phải tìm: quái phát sáng, quái đầu đàn và trùm đôi khi dẫn theo một con. Tìm được là của bạn mãi mãi.</p><div class="team pets" id="pets"></div></div></section>
 <section class="band cream"><div class="in"><h2 data-en="Fuse guns out of household things">Ghép súng từ đồ trong nhà</h2>
 <p class="lead" data-en="Six basic guns, five fused ones. Upgrade a gun, find its ingredient, then fuse it at the village shop.">Sáu khẩu gốc, năm khẩu ghép. Nâng cấp súng, tìm đủ nguyên liệu rồi ghép ở cửa hàng.</p><div class="guns" id="guns"></div></div></section>
 <section class="band"><div class="in"><h2 data-en="How to play">Cách chơi</h2><div class="how">
@@ -81,5 +81,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}footer a{padding:8px 0}
 </main>
 <footer><span><span data-en="Made by">Tác giả:</span> <b>Thanh Tran</b>. © 2026</span><nav><a href="design/index.html" data-en="Design notes">Trang thiết kế</a></nav></footer>
 <script src="design/art.js"></script>
+<script src="play/rank.js"></script>
+<script src="play/pets.js"></script>
 <script src="site.js"></script>
 </body></html>

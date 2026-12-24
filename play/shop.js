@@ -17,7 +17,7 @@ function openShop() {
     const n = G.saved.do ? 4 : 3, wild = shuffle(WILD.filter(c => lv(c[0]) < 2)).slice(0, n - 1); // mostly charms that change how you play
     G.shop = { night: G.night, picks: G.saved.do ? 2 : 1, got: [], charms: shuffle([...wild, ...shuffle([...CHARMS]).slice(0, n - wild.length)]) };
   }
-  for (const d of G.drops) if (d.pull && (COIN[d.id] || d.gun)) { if (d.gun) takeGun(d.gun); else G.coins += COIN[d.id]; d.gone = 1; } G.drops = G.drops.filter(d => !d.gone); // coins and guns still flying over
+  for (const d of G.drops) if (d.pull && (COIN[d.id] || d.gun || d.pet)) { if (d.gun) takeGun(d.gun); else if (d.pet) takePet(d.pet); else G.coins += COIN[d.id]; d.gone = 1; } G.drops = G.drops.filter(d => !d.gone); // coins, guns and companions still on their way
   const p = G.p; Object.assign(p, { x: ROOM.door, y: 256, kx: 0, ky: 0, inv: 0, roll: 0, reload: 0, flash: 0, swing: null, wet: false, moving: 0, walk: 0, aim: 0 });
   Object.assign(G, { nums: [], fx: [], beams: [], hurt: 0, shake: 0, flash: 0, slowmo: 0, freeze: 0 }); G.dog.x = p.x - 24; G.dog.y = p.y + 4;
   G.shop.in = 1; G.shop.at = null; mode = 'shop'; document.body.classList.add('shopping'); hideDeal(); closePanel(); labels(); follow(1); sfx('xu');
@@ -69,7 +69,7 @@ function shopTick(dt) {
   const free = (x, y) => x > 18 && x < ROOM.w - 18 && y > 74 && (y < ROOM.h - 12 || Math.abs(x - ROOM.door) < 18) && !solid.some(([, a, b, w, d]) => Math.abs(x - a) < w + 6 && y > b - d - 3 && y < b + 5);
   const nx = p.x + m.x * sp * dt, ny = p.y + m.y * sp * dt, stuck = !free(p.x, p.y); if (stuck || free(nx, p.y)) p.x = clamp(nx, 19, ROOM.w - 19); if (stuck || free(p.x, ny)) p.y = clamp(ny, 75, ROOM.h); // furniture can appear around the hero, let them walk out
   p.moving = m.x || m.y; p.walk = p.moving ? p.walk + dt * 9 : 0; if (m.x) p.aim = m.x < 0 ? Math.PI : 0;
-  const d = G.dog, q = Math.hypot(p.x - 20 - d.x, p.y + 5 - d.y); if (q > 14) { d.left = p.x - 20 < d.x; d.x += (p.x - 20 - d.x) / q * 115 * dt; d.y += (p.y + 5 - d.y) / q * 115 * dt; d.walk += dt * 10; } else d.walk = pet() === 'co' ? d.walk + dt * 5 : 0;
+  const d = G.dog, q = Math.hypot(p.x - 20 - d.x, p.y + 5 - d.y); if (q > 14) { d.left = p.x - 20 < d.x; d.x += (p.x - 20 - d.x) / q * 115 * dt; d.y += (p.y + 5 - d.y) / q * 115 * dt; }
   for (const n of G.nums) { n.t += dt; n.y -= 26 * dt; } G.nums = G.nums.filter(n => n.t < .9); for (const f of G.fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; } G.fx = G.fx.filter(f => f.t < f.l);
   if (p.y > ROOM.h - 9) { leaveShop(); mode = 'play'; closePanel(); labels(); follow(1); return; }
   s.list = stands(); const near = s.list.map(e => [Math.hypot(e.x - p.x, (e.y - p.y) * .8), e]).filter(e => e[0] < (e[1].kind === 'folk' ? 22 : 30)).sort((a, b) => a[0] - b[0])[0]?.[1] || null;

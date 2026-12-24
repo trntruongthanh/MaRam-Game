@@ -40,7 +40,7 @@ function gunArt(id, rk = 0, w = 46, h = 22) {
 ART.rgun = (id, rk) => gunArt(id, rk);
 
 // ---------- dropping and picking up ----------
-const rollRank = from => { let n = Math.random() * 100, rk = 0; while (n >= ODDS[from][rk] && rk < LEGEND) n -= ODDS[from][rk++]; return rk; };
+const rollRank = (from, odds = ODDS) => { let n = Math.random() * 100, rk = 0; while (n >= odds[from][rk] && rk < LEGEND) n -= odds[from][rk++]; return rk; };
 function rollGun(from) {
   const rk = rollRank(from);
   const mine = G.guns.map(o => pick(GUNS[o.id].base || [o.id])); return { id: Math.random() < .6 ? pick(mine) : pick(['ong', ...RACK]), rk }; // often one the hero already carries, so it can merge
@@ -121,8 +121,8 @@ const ultHow = () => PAD.on ? [`Bấm ${PAD.name(5)} để tung ulti của súng
 
 // ---------- drawing ----------
 const starPath = (x, y, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } g.closePath(); };
-function drawRanked() { // over the darkness: pillars of light on dropped guns, and ultimates at work
-  for (const d of G.drops) if (d.gun) { const r = RANKS[d.gun.rk], h = 40 + d.gun.rk * 14, s = g.createLinearGradient(0, d.y - h, 0, d.y); s.addColorStop(0, `rgba(${r.l},0)`); s.addColorStop(1, `rgba(${r.l},.42)`); g.globalCompositeOperation = 'lighter'; g.fillStyle = s; g.fillRect(Math.round(d.x) - 7, Math.round(d.y - h), 14, h); g.fillRect(Math.round(d.x) - 3, Math.round(d.y - h), 6, h); g.globalCompositeOperation = 'source-over'; light(d.x, d.y - 6, 34, r.l); }
+function drawRanked() { // over the darkness: pillars of light on dropped guns and found companions, and ultimates at work
+  for (const d of G.drops) if (d.gun || d.pet) { const { rk } = d.gun || d.pet, r = RANKS[rk], h = 40 + rk * 14, s = g.createLinearGradient(0, d.y - h, 0, d.y); s.addColorStop(0, `rgba(${r.l},0)`); s.addColorStop(1, `rgba(${r.l},${d.pet ? .16 : .42})`); g.globalCompositeOperation = 'lighter'; g.fillStyle = s; g.fillRect(Math.round(d.x) - 7, Math.round(d.y - h), 14, h); g.fillRect(Math.round(d.x) - 3, Math.round(d.y - h), 6, h); g.globalCompositeOperation = 'source-over'; if (d.gun) light(d.x, d.y - 6, 34, r.l); }
   for (const e of G.foes) if (e.gun && !e.elite && !FOES[e.k].boss) light(e.x, e.y - 14, 36, RANKS[e.gun.rk].l);
   for (const q of G.falls) {
     const k = 1 - q.t / q.t0, y = q.y - q.t * 560, c = RANKS[q.rk].c; g.globalAlpha = .25 + .35 * k; g.strokeStyle = c; g.lineWidth = q.k === 'loi' ? 2 : 1; g.beginPath(); g.ellipse(q.x, q.y, q.r * (q.k === 'no' ? .4 : k), q.r * .7 * (q.k === 'no' ? .4 : k), 0, 0, TAU); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1;

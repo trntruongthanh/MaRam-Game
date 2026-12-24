@@ -57,8 +57,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 #pause{position:fixed;left:8px;bottom:8px;z-index:2;background:rgba(16,33,43,.7);font-size:14px}
 #pause[hidden],#rest[hidden]{display:none}
 #rest{position:fixed;top:8px;right:8px;z-index:2;background:var(--pink);color:var(--ink)}
-.cards.pets canvas{height:60px}.stall{grid-template-columns:repeat(4,minmax(0,1fr))}.stick{position:sticky;bottom:-20px;z-index:1}
-@media(max-width:640px){.cards.fuse button{grid-template-columns:minmax(0,1fr)}.cards.fuse .mix canvas{grid-row:auto;height:34px;width:auto}.cards,.cards.fuse{grid-template-columns:minmax(0,1fr)}.cards button{grid-template-columns:96px minmax(0,1fr);column-gap:12px}.cards button canvas{grid-row:1/9;height:64px;width:84px;object-fit:contain;align-self:center}.cards.pets{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.pets button{grid-template-columns:minmax(0,1fr);padding:10px}.cards.pets button canvas{grid-row:auto;height:52px;width:auto;justify-self:start}}
+.cards.pets canvas{height:60px}.cards .lost{display:grid;gap:4px;align-content:start;padding:14px;background:rgba(23,49,61,.6);border:2px dashed #35606c;font-size:14px;line-height:1.4;color:#b9d6d2}.stall{grid-template-columns:repeat(4,minmax(0,1fr))}.stick{position:sticky;bottom:-20px;z-index:1}
+@media(max-width:640px){.cards.fuse button{grid-template-columns:minmax(0,1fr)}.cards.fuse .mix canvas{grid-row:auto;height:34px;width:auto}.cards,.cards.fuse{grid-template-columns:minmax(0,1fr)}.cards button{grid-template-columns:96px minmax(0,1fr);column-gap:12px}.cards button canvas{grid-row:1/9;height:64px;width:84px;object-fit:contain;align-self:center}.cards.pets{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.pets button,.cards.pets .lost{grid-template-columns:minmax(0,1fr);padding:10px;min-width:0}.cards.pets button canvas,.cards.pets .lost canvas{grid-row:auto;height:52px;width:auto;justify-self:start}}
 .shopping #view{cursor:default}.shopping #toast{bottom:auto;top:64px}
 #deal{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(94vw,640px);padding:10px 12px 10px 14px;background:rgba(16,33,43,.94);font-size:14px;line-height:1.35}
 #deal[hidden]{display:none}#deal canvas{height:44px;width:auto;flex:none}#deal div{flex:1 1 auto}#deal button{flex:none;background:var(--pink);color:var(--ink);font-weight:700}#deal .why{color:var(--pink);font-weight:700}
@@ -80,6 +80,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 <script src="shop.js"></script>
 <script src="rank.js"></script>
 <script src="blade.js"></script>
+<script src="pets.js"></script>
 <script src="glow.js"></script>
 <script src="boss.js"></script>
 <script src="goal.js"></script>

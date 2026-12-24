@@ -29,7 +29,11 @@ function animate() { // once for every picture, before anything is drawn
 
 // ---------- which drawing ----------
 const heroFrame = () => { const p = G.p; if ((p.go || 0) > .4) return A.hero(G.hero, cycle((p.st || 0) * 8), 'run'); return A.hero(G.hero, G.t % 3.3 > 3.16 ? 2 : Math.sin(G.t * 2.6) > .2 ? 1 : 0, 'idle'); };
-const petFrame = () => { const o = G.dog, k = pet(); if (k === 'co') return A.hero('co', Math.floor(G.t * ((o.go || 0) > .4 ? 9 : 5))); if ((o.go || 0) > .4) return k === 'muc' || k === 'meo' ? A.hero(petLook(), cycle((o.st || 0) * 8), 'run') : A.hero(petLook(), cycle((o.st || 0) * 4, 4)); return k === 'muc' || k === 'meo' ? A.hero(petLook(), G.t % 2.6 < 1.1 ? cycle(G.t * 9, 2) : 0, 'idle') : A.hero(petLook()); };
+const petFrame = () => { // four-legged ones have a full stride, small ones hop, flying ones beat their wings
+  const o = G.dog, k = pet(), a = petLook(), go = (o.go || 0) > .4, runs = ['muc', 'nghe', 'cao', 'ho'].includes(k);
+  if (PETS[k].fly) return A.hero(a, Math.floor(G.t * (go ? 9 : 6))); if (go) return runs ? A.hero(a, cycle((o.st || 0) * 8), 'run') : A.hero(a, cycle((o.st || 0) * 4, 4));
+  return runs ? A.hero(a, G.t % 2.6 < 1.1 ? cycle(G.t * 9, 2) : 0, 'idle') : A.hero(a);
+};
 const foeStep = e => STEPPED.includes(e.k) && lookOf(e) === e.k && (e.go || 0) > .3 ? cycle((e.st || 0) * 8) : null;
 const foeFrame = e => A.foe(lookOf(e), Math.floor(e.t * 5), foeStep(e));
 const foeKey = e => { const s = foeStep(e); return lookOf(e) + (s == null ? Math.floor(e.t * 5) % 2 : 's' + s); };
