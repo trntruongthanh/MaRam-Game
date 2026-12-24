@@ -37,13 +37,13 @@ button:disabled{opacity:.45;cursor:default}
 .cards button{display:grid;gap:4px;text-align:left;align-content:start;padding:14px;font-weight:400;font-size:14px;line-height:1.4}
 .cards canvas{height:84px;width:auto}.cards.small canvas{height:44px;max-width:100%}
 .cost{color:var(--pink);font-weight:700;font-size:15px}
-.links{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}.links a{color:var(--moon);font-weight:600;text-underline-offset:4px;padding:10px 0}.brand{display:flex;gap:18px;align-items:center}.brand canvas{width:clamp(76px,11vw,112px);height:auto;border:3px solid var(--moon)}.brand p{font-weight:600}.sound{display:flex;flex-wrap:wrap;gap:8px 28px;font-weight:600;font-size:15px}.sound label{display:flex;align-items:center;gap:10px;min-height:44px}.sound input{width:150px;height:30px;accent-color:var(--pink)}.oc{display:flex;align-items:center;gap:8px}.oc canvas{width:28px;height:28px}.oc.big{font-size:22px}.oc.big canvas{width:44px;height:44px}.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fuse{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .mix{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cards .mix canvas{height:38px;width:auto}.need{color:#b9d6d2}.folk{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;line-height:1.35}.folk div{display:flex;gap:8px;align-items:center}.folk canvas{height:48px}.stick{background:var(--deep);padding:8px 0 20px;margin-bottom:-20px}.mood{flex:1 1 200px;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}.links a{color:var(--moon);font-weight:600;text-underline-offset:4px;padding:10px 0}.brand{display:flex;gap:18px;align-items:center}.brand canvas{width:clamp(76px,11vw,112px);height:auto;border:3px solid var(--moon)}.brand p{font-weight:600}.sound{display:flex;flex-wrap:wrap;gap:8px 28px;font-weight:600;font-size:15px}.sound label{display:flex;align-items:center;gap:10px;min-height:44px}.sound input{width:150px;height:30px;accent-color:var(--pink)}.oc{display:flex;align-items:center;gap:8px}.oc canvas{width:28px;height:28px}.oc.big{font-size:22px}.oc.big canvas{width:44px;height:44px}.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fuse{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .mix{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cards .mix canvas{height:38px;width:auto}.need{color:#b9d6d2}.folk{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;line-height:1.35}.folk div{display:flex;gap:8px;align-items:center}.folk canvas{height:48px}.armory{gap:12px 24px}.armory>div{flex:1 1 320px;align-items:flex-start}.armory canvas{flex:none}.stick{background:var(--deep);padding:8px 0 20px;margin-bottom:-20px}.mood{flex:1 1 200px;font-size:15px}
 #keys{font-size:14px;color:#b9d6d2}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);padding:6px 14px;font-weight:600;text-align:center;max-width:92vw;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
 #toast.on{opacity:1}
 #pads button{position:fixed;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:rgba(12,38,48,.62);border:2px solid rgba(255,241,201,.7);font-size:14px;line-height:1.1;z-index:2;touch-action:none;display:grid;place-items:center;overflow:visible}
 #pads button[hidden]{display:none}#pads button.off{opacity:.45}#pads button:active{background:rgba(255,241,201,.4)}
-#bBomb{right:130px;bottom:78px}#bSkill{right:98px;bottom:140px}#bSwap{right:30px;bottom:150px}
+#bBomb{right:130px;bottom:78px}#bSkill{right:98px;bottom:140px}#bSwap{right:30px;bottom:150px}#bUlt{right:162px;bottom:144px;font-weight:700}
 #bBomb canvas{width:34px}#bSwap canvas{width:46px}#bBomb b{position:absolute;right:-4px;top:-6px;min-width:22px;padding:1px 5px;border-radius:11px;background:var(--moon);color:var(--ink);font-size:13px}#bSwap b{display:none}
 .touch #pause{left:auto;bottom:auto;right:7px;top:calc(var(--s)*var(--under));min-height:40px;padding:6px 12px}
 @media(max-height:480px){.touch #pause{top:8px;right:calc(var(--s)*84)}.touch #toast{top:92px}}
@@ -66,12 +66,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 <canvas id="view" tabindex="0" aria-label="Ma Rằm"></canvas>
 <div id="toast" role="status"></div><div id="hint" role="status" hidden></div>
 <div id="deal" role="status" hidden></div>
-<div id="pads"><button id="bSwap"></button><button id="bBomb"></button><button id="bSkill"></button></div>
+<div id="pads"><button id="bSwap"></button><button id="bBomb"></button><button id="bSkill"></button><button id="bUlt"></button></div>
 <button id="pause" hidden></button><button id="rest" hidden></button>
 <div class="panel" id="panel"><div id="box"><h1>Ma Rằm</h1></div></div>
 <script src="../design/art.js"></script>
 <script src="audio.js"></script>
 <script src="pad.js"></script>
 <script src="shop.js"></script>
+<script src="rank.js"></script>
 <script src="game.js"></script>
 </body></html>

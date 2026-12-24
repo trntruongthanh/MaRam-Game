@@ -105,6 +105,8 @@ function makeSound(ac) {
     nem: (g, t) => { noise(g, t, 'bandpass', 420, 1500, 1.4, .2, .45, .04); noise(g, t + .05, 'highpass', 6000, 7500, .8, .48, .1, .05); },
     cham: (g, t) => { wood(g, t, .3, rnd(420, 640)); noise(g, t, 'bandpass', 2600, 1200, 1.5, .04, .3); },
     chi_mang: (g, t) => { osc(g, t, 'triangle', 1560, 1540, .14, .2); osc(g, t, 'sine', 2340, 2320, .2, .1); noise(g, t, 'bandpass', 1200, 400, 1.2, .07, .5); },
+    ulti: (g, t) => { noise(g, t, 'bandpass', 300, 3200, 1.2, .22, .6, .08); osc(g, t, 'sawtooth', 110, 440, .22, .22, .05); gong(g, t + .16, .5, 220); osc(g, t + .16, 'sine', 120, 38, .4, .8); },
+    ulti_san: (g, t) => [0, 7, 12].forEach((k, i) => pluck(g, t + i * .06, 74 + k, .4, .9)),
     nap: (g, t) => { wood(g, t, .22, 620); wood(g, t + .07, .26, 880); },
     nay: (g, t) => osc(g, t, 'sine', 1500, 2100, .05, .24),
     trung: (g, t) => { const k = rnd(.8, 1.25); noise(g, t, 'bandpass', 900 * k, 500, 1.4, .04, .55); osc(g, t, 'sine', 210 * k, 110, .05, .25); },

@@ -68,7 +68,7 @@ const PAD = (() => {
     const x = (down(p, RIGHT) ? 1 : 0) - (down(p, LEFT) ? 1 : 0), y = (down(p, DOWN) ? 1 : 0) - (down(p, UP) ? 1 : 0), d = Math.hypot(x, y);
     me.move = d ? { x: x / d, y: y / d } : stick(p, 0); me.aim = right(p); me.fire = down(p, RT);
     if (hit(START)) return pause(); if (mode === 'shop') { if (hit(A_)) useStand(); else if (hit(Y_)) openGate(); return; }
-    if (hit(A_) || hit(LB)) skill(); if (hit(B_) || hit(LT)) bomb(); if (hit(X_)) reload(); if (hit(Y_) || hit(RB)) swap();
+    if (hit(A_) || hit(LB)) skill(); if (hit(B_) || hit(LT)) bomb(); if (hit(X_)) reload(); if (hit(Y_)) swap(); if (hit(RB)) ultimate();
   };
 
   // the mouse, keyboard and touch take over again as soon as they are used

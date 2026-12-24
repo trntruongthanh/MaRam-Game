@@ -18,8 +18,10 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 - **Vỏ ốc và Kho làng:** thua vẫn giữ được, dùng để mạnh lên và mở đồ mới cho ván sau.
 - **Chuỗi hạ quái:** hạ liên tiếp để nhận thưởng.
 - **11 khẩu súng chế từ đồ dân gian:** ống thụt, súng bắp, súng ớt, nỏ thần, đèn ông sao, ống lói và 5 khẩu ghép.
+- **5 bậc súng, mỗi bậc một màu:** thường (trắng), tốt (xanh lá), hiếm (xanh dương), sử thi (tím), huyền thoại (vàng). Súng có bậc rơi từ quái phát sáng, quái đầu đàn và trùm; nhặt khẩu cùng loại cùng bậc thì tự ghép lên một bậc.
+- **Mỗi khẩu súng một ulti:** chiêu càng mạnh thì hồi càng lâu, từ 14 đến 36 giây.
 - **9 loại quái và 3 trùm** lấy cảm hứng từ chuyện kể: ma trơi, ma da, cọp tinh, quỷ nhập tràng, Ông Ba Bị, Mộc Tinh, Chằn Tinh...
-- **Quái đầu đàn:** từ đêm 8, hạ con to phát sáng để nhặt một lá bùa.
+- **Quái đầu đàn:** từ đêm 8, hạ con to phát sáng để nhặt một lá bùa và một khẩu súng có bậc.
 - **Cửa hàng trong làng:** trời sáng thì bước vào, đi lại giữa các quầy để lấy bùa, mua súng, nâng và ghép súng.
 - **Cứu dân làng:** 8 người, mỗi người một cách giúp lại bạn đến hết ván.
 - **Đêm đặc biệt:** trăng máu, đêm sương, đêm mưa.
@@ -32,8 +34,9 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 | Di chuyển | WASD hoặc phím mũi tên | Kéo bên trái màn hình | Cần bên trái hoặc nút mũi tên |
 | Ngắm và bắn | Chuột | Giữ nút đỏ để tự ngắm và bắn, kéo để tự ngắm | Giữ RT để bắn và tự ngắm, gạt cần bên phải để tự ngắm |
 | Kỹ năng | Space | Nút kỹ năng | A hoặc LB |
+| Ulti của súng | F | Nút Ulti | RB |
 | Ném bom | Q hoặc chuột phải | Nút trái dừa | B hoặc LT |
-| Đổi súng | 1, 2 hoặc lăn chuột | Nút hình súng | Y hoặc RB |
+| Đổi súng | 1, 2 hoặc lăn chuột | Nút hình súng | Y |
 | Nạp đạn | R | Tự nạp khi hết băng | X |
 | Mua đồ trong cửa hàng | E, Space hoặc Enter | Bấm nút trên thẻ món đồ | A |
 | Tắt tiếng, tạm dừng | M, Esc | Nút Dừng | Menu (Start) để dừng |
@@ -65,6 +68,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 | `play/index.html` | Trang game và giao diện |
 | `play/game.js` | Luật chơi, map, quái, trùm |
 | `play/shop.js` | Cửa hàng trong làng: đi lại, mua đồ, nâng và ghép súng |
+| `play/rank.js` | Bậc súng và ulti của từng súng |
 | `play/pad.js` | Điều khiển bằng tay cầm |
 | `play/audio.js` | Nhạc nền và hiệu ứng, tổng hợp bằng Web Audio |
 | `design/art.js` | Toàn bộ pixel art |
@@ -75,7 +79,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 
 ## English
 
-**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns, six companions with their own talents, villagers to rescue, and nights of fog, rain and blood moon. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
+**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns in five ranks, each with its own ultimate, six companions with their own talents, villagers to rescue, and nights of fog, rain and blood moon. Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
 
 ## Tác giả
 
