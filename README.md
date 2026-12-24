@@ -80,6 +80,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 | `play/goal.js` | Nhiệm vụ mỗi đêm |
 | `play/endless.js` | Chế độ vô tận và kỷ lục |
 | `play/pad.js` | Điều khiển bằng tay cầm |
+| `play/admin.js` | Cửa vào công cụ admin để chạy thử, cần có key; đổi key bằng `tools/admin.mjs` |
 | `play/audio.js` | Nhạc nền và hiệu ứng, tổng hợp bằng Web Audio |
 | `design/art.js` | Toàn bộ pixel art |
 | `sw.js` | Lưu game vào máy để chơi khi mất mạng |

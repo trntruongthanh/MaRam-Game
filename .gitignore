@@ -11,3 +11,4 @@ android/local.properties
 *.keystore
 android/key.properties
 *.apk
+tools/admin.src.js
