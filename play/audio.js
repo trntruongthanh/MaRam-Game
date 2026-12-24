@@ -4,7 +4,9 @@ function makeSound(ac) {
   const sr = ac.sampleRate, rnd = (a, b) => a + Math.random() * (b - a), hz = m => 440 * 2 ** ((m - 69) / 12);
   // ---------- mixer ----------
   const out = ac.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 5; out.attack.value = .004; out.release.value = .16;
-  const master = ac.createGain(); master.gain.value = .8; out.connect(master).connect(ac.destination);
+  const master = ac.createGain(); master.gain.value = .8; 
+  const pre = ac.createGain(), soft = ac.createWaveShaper(); pre.gain.value = .5; // rounds off peaks, so several blasts at once do not crackle
+  soft.curve = Float32Array.from({ length: 2049 }, (_, i) => { const y = (i / 1024 - 1) * 2, v = Math.abs(y); return Math.sign(y) * (v < .6 ? v : .6 + .35 * Math.tanh((v - .6) / .35)); }); out.connect(master).connect(pre).connect(soft).connect(ac.destination);
   const bus = v => { const g = ac.createGain(); g.gain.value = v; g.connect(out); return g; };
   const MUS = .46, SFX = 1.6, music = bus(MUS), sfx = bus(SFX), amb = bus(.9);
   const tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 16000; tone.connect(music); // closes when the game is paused
@@ -87,16 +89,30 @@ function makeSound(ac) {
 
   // ---------- effects: each gets (destination, time) ----------
   const FX = {
-    ong: (g, t) => { osc(g, t, 'sine', 620, 170, .07, .5); noise(g, t, 'bandpass', 1500, 700, 2, .04, .3); },
-    bap: (g, t) => { osc(g, t, 'triangle', rnd(420, 520), 150, .04, .36); noise(g, t, 'highpass', 2600, 1800, .8, .03, .24); },
-    ot: (g, t) => { noise(g, t, 'lowpass', 3200, 300, .8, .22, .8); osc(g, t, 'triangle', 210, 60, .14, .5); noise(g, t + .05, 'highpass', 5000, 7000, .7, .2, .1); },
-    no: (g, t) => { pluck(g, t, 45, .7, .9); noise(g, t, 'bandpass', 2400, 700, 1.2, .16, .3); },
-    sao: (g, t) => { osc(g, t, 'sine', 1180, 1760, .09, .3); osc(g, t, 'triangle', 1770, 2350, .06, .16); },
-    loi: (g, t) => { osc(g, t, 'sine', 150, 38, .32, .9); noise(g, t, 'lowpass', 1400, 140, .7, .24, .7); wood(g, t, .3, 420); },
+    // guns: a sharp crack, a body and a short tail; pitch wanders so repeated shots do not sound copied
+    ong: (g, t) => { const k = rnd(.92, 1.08); osc(g, t, 'sine', 620 * k, 170, .07, .5); osc(g, t, 'sine', 240 * k, 110, .09, .4); noise(g, t, 'bandpass', 1500 * k, 700, 2, .04, .35); noise(g, t + .03, 'lowpass', 900, 250, .7, .1, .16); },
+    ong2: (g, t) => { FX.ong(g, t); osc(g, t + .02, 'triangle', 900, 1500, .08, .16); },
+    bap: (g, t) => { const k = rnd(.88, 1.14); osc(g, t, 'triangle', 470 * k, 130, .05, .4); noise(g, t, 'highpass', 2600 * k, 1800, .8, .03, .3); osc(g, t, 'sine', 170 * k, 70, .06, .4); },
+    bap2: (g, t) => { FX.bap(g, t); noise(g, t + .01, 'bandpass', 3800, 1600, 1.2, .07, .2); },
+    ot: (g, t) => { const k = rnd(.92, 1.08); noise(g, t, 'highpass', 3000, 1500, .7, .025, .5); noise(g, t, 'lowpass', 3400 * k, 260, .8, .26, .85); osc(g, t, 'sine', 170 * k, 45, .2, .7); noise(g, t + .05, 'highpass', 5000, 7000, .7, .3, .13); },
+    no: (g, t) => { pluck(g, t, 45, .7, .9); wood(g, t, .3, 300); noise(g, t + .01, 'bandpass', 3000, 700, 1.4, .22, .38); },
+    no2: (g, t) => { FX.no(g, t); pluck(g, t + .03, 50, .5, .9); pluck(g, t + .06, 57, .4, .9); },
+    sao: (g, t) => { const k = rnd(.96, 1.05); osc(g, t, 'sine', 1180 * k, 1760 * k, .09, .3); osc(g, t, 'triangle', 1770 * k, 2350 * k, .06, .16); osc(g, t + .05, 'sine', 2640 * k, 2900 * k, .12, .09); noise(g, t, 'bandpass', 5200, 3000, 4, .07, .16); },
+    sao2: (g, t) => { FX.sao(g, t); osc(g, t + .03, 'sine', 1570, 2090, .13, .16); },
+    loi: (g, t) => { noise(g, t, 'highpass', 2400, 900, .7, .03, .5); osc(g, t, 'sine', 160, 34, .42, 1); noise(g, t, 'lowpass', 1800, 110, .7, .34, .8); wood(g, t, .35, 420); noise(g, t + .12, 'lowpass', 420, 90, .7, .45, .25); },
+    loi2: (g, t) => { FX.loi(g, t); osc(g, t + .06, 'sine', 120, 32, .34, .6); noise(g, t + .06, 'lowpass', 1300, 120, .7, .24, .45); },
+    thao: (g, t) => { wood(g, t, .16, 520); noise(g, t + .03, 'bandpass', 1800, 900, 2, .08, .18); },
+    nem: (g, t) => { noise(g, t, 'bandpass', 420, 1500, 1.4, .2, .45, .04); noise(g, t + .05, 'highpass', 6000, 7500, .8, .48, .1, .05); },
+    cham: (g, t) => { wood(g, t, .3, rnd(420, 640)); noise(g, t, 'bandpass', 2600, 1200, 1.5, .04, .3); },
+    chi_mang: (g, t) => { osc(g, t, 'triangle', 1560, 1540, .14, .2); osc(g, t, 'sine', 2340, 2320, .2, .1); noise(g, t, 'bandpass', 1200, 400, 1.2, .07, .5); },
     nap: (g, t) => { wood(g, t, .22, 620); wood(g, t + .07, .26, 880); },
     nay: (g, t) => osc(g, t, 'sine', 1500, 2100, .05, .24),
-    trung: (g, t) => { noise(g, t, 'bandpass', 900, 500, 1.4, .035, .55); },
-    no_to: (g, t) => { osc(g, t, 'sine', 120, 28, .5, 1); noise(g, t, 'lowpass', 2600, 90, .6, .5, .95); noise(g, t + .06, 'bandpass', 700, 160, .8, .4, .4); },
+    trung: (g, t) => { const k = rnd(.8, 1.25); noise(g, t, 'bandpass', 900 * k, 500, 1.4, .04, .55); osc(g, t, 'sine', 210 * k, 110, .05, .25); },
+    no_to: (g, t) => { // crack, deep thump, rolling rumble, then bits raining down
+      const k = rnd(.9, 1.1); noise(g, t, 'highpass', 3200, 1200, .7, .04, .7); osc(g, t, 'sine', 135 * k, 26, .7, .85); osc(g, t, 'triangle', 70 * k, 30, .3, .5);
+      noise(g, t, 'lowpass', 3000 * k, 80, .6, .6, .75); noise(g, t + .1, 'lowpass', 380, 60, .8, 1.1, .5, .06); for (let i = 0; i < 6; i++) { const q = t + rnd(.18, .75); noise(g, q, 'bandpass', rnd(1400, 3400), 900, 3, .03, rnd(.1, .22)); }
+    },
+    no_nho: (g, t) => { const k = rnd(.9, 1.15); noise(g, t, 'highpass', 3400, 1600, .7, .025, .5); osc(g, t, 'sine', 190 * k, 42, .28, .8); noise(g, t, 'lowpass', 2400 * k, 140, .7, .28, .7); },
     vo: (g, t) => { noise(g, t, 'highpass', 2200, 3600, .8, .09, .42); for (const f of [1900, 2650, 3400]) osc(g, t + rnd(0, .03), 'sine', f * rnd(.93, 1.07), f, .09, .1); noise(g, t, 'lowpass', 700, 200, .8, .08, .4); },
     go: (g, t) => { wood(g, t, .5, 330); noise(g, t, 'bandpass', 1100, 420, 1, .1, .5); },
     troi: (g, t) => { osc(g, t, 'sine', 980, 240, .3, .28, .01); osc(g, t, 'sine', 1470, 330, .24, .1, .02); },
@@ -147,7 +163,7 @@ function makeSound(ac) {
     bam: (g, t) => wood(g, t, .22, 760)
   };
   // shortest gap between two of the same sound, so a crowd does not turn into noise
-  const GAP = { bap: .055, trung: .05, troi: .06, xu: .045, nay: .05, no_to: .07, vo: .06, re: .09, tim_dap: .8 }, last = {};
+  const GAP = { bap: .055, trung: .05, troi: .06, xu: .045, nay: .05, no_to: .07, no_nho: .06, cham: .06, chi_mang: .07, bap2: .05, vo: .06, re: .09, tim_dap: .8 }, last = {};
   function play(name, { pan = 0, vol = 1, t } = {}) {
     const now = t ?? ac.currentTime; if (!FX[name] || vol < .03 || now - (last[name] ?? -9) < (GAP[name] || .035)) return; last[name] = now;
     const g = ac.createGain(), p = ac.createStereoPanner(); g.gain.value = vol; p.pan.value = Math.max(-.85, Math.min(.85, pan)); g.connect(p).connect(sfx); FX[name](g, now + .001); setTimeout?.(() => { p.disconnect(); }, 4000);
