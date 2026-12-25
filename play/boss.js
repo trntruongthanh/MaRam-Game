@@ -3,9 +3,10 @@
 // Every attack has three parts: a wind-up with its own pose and a red mark, the blow, then a short rest in which the boss stands open.
 const SWING = 82, CHARGE = { v: 230, t: .8, wide: 48 }, AIM_LOCK = .3; // reach of the axe; the sack man's charge; seconds before the charge when its line stops following you
 
+const isSack = e => e.k === 'babi' || e.k === 'noel'; // the sack man, also when he is dressed up for Christmas (noel.js)
 // which drawing of a monster to show right now
 function lookOf(e) {
-  if (e.k === 'babi') return e.dash > 0 ? 'babi_dash' : e.wind > 0 ? (e.move === 'bag' ? 'babi_lift' : 'babi_wind') : e.hold > 0 ? e.pose : 'babi';
+  if (isSack(e)) return e.dash > 0 ? e.k + '_dash' : e.wind > 0 ? e.k + (e.move === 'dash' ? '_wind' : '_lift') : e.hold > 0 ? e.pose.replace('babi', e.k) : e.k;
   if (e.k === 'moc') return e.open > 0 ? (e.hold > 0 ? 'moc_spit' : 'moc') : e.gape > 0 ? 'mocz_gape' : e.lift > 0 ? 'mocz_up' : e.hold > 0 ? 'mocz_slam' : 'mocz';
   if (e.k === 'chan') return e.wind > 0 ? (e.move === 'axe' ? 'chan_raise' : 'chan_lift') : e.hold > 0 ? e.pose : 'chan';
   return e.k;
@@ -60,7 +61,7 @@ function chanTick(e, dt, d, mx, my, v) { // axe up close, stomp from afar; below
 const hopOf = e => e.k === 'chan' && e.wind > 0 && e.move === 'stomp' && e.wind < .3 ? Math.sin((1 - e.wind / .3) * Math.PI) * 20 : 0; // he leaves the ground just before the stomp
 function bossMarks(e) { // on the ground, under everyone's feet: fills up until the blow lands
   if (!(e.wind > 0)) return; const k = 1 - e.wind / e.w0;
-  if (e.k === 'babi' && e.move === 'dash') {
+  if (isSack(e) && e.move === 'dash') {
     const long = CHARGE.v * CHARGE.t + 24, h = CHARGE.wide, set = e.wind <= AIM_LOCK; g.save(); g.translate(e.x, e.y - 4); g.rotate(Math.atan2(e.jy, e.jx));
     g.fillStyle = 'rgba(216,67,79,.28)'; g.fillRect(0, -h / 2, long, h); g.fillStyle = 'rgba(255,122,107,.45)'; g.fillRect(0, -h / 2, long * k, h); g.strokeStyle = set ? '#fffaea' : '#ff7a6b'; g.lineWidth = set ? 2 : 1; g.strokeRect(0, -h / 2, long, h);
     g.fillStyle = set ? '#fffaea' : '#ff7a6b'; for (let x = 40; x < long - 10; x += 44) { g.beginPath(); g.moveTo(x + 9, 0); g.lineTo(x - 3, -9); g.lineTo(x + 1, 0); g.lineTo(x - 3, 9); g.fill(); } g.restore();
@@ -72,5 +73,5 @@ function bossMarks(e) { // on the ground, under everyone's feet: fills up until 
 function bossFx(e) { // on top of the boss
   if (e.k === 'chan' && e.slash > 0) { const k = 1 - e.slash / .22, a = (e.left ? Math.PI : 0) - Math.PI * .9 * (e.left ? -1 : 1), s = e.left ? -1 : 1; for (const [w, c, o] of [[16, '#b4c1c3', .45], [7, '#fffaea', .9]]) { g.globalAlpha = o * (1 - k * .7); g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(e.x, e.y - 10, SWING - 14, a + s * k * 3.2, a + s * (k * 3.2 + 2.2), s < 0); g.stroke(); } g.globalAlpha = 1; g.lineWidth = 1; }
   if (e.k === 'moc' && e.gape > 0) light(e.x, e.y - 16, 30 + Math.round((1 - e.gape / .6) * 4) * 8, '255,130,160');
-  if (e.k === 'babi' && e.wind > 0 && e.move === 'dash') light(e.x, e.y - 42, 22, '255,110,90');
+  if (isSack(e) && e.wind > 0 && e.move === 'dash') light(e.x, e.y - 42, 22, '255,110,90');
 }

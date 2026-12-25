@@ -53,7 +53,7 @@ const PAD = (() => {
     rep -= dt; if (d && (d !== dir || rep <= 0)) { rep = d === dir ? .12 : .38; if (at.type === 'range' && (d === 'left' || d === 'right')) { d === 'left' ? at.stepDown() : at.stepUp(); at.dispatchEvent(new Event('input', { bubbles: true })); } else go(at, d); } dir = d;
     if ((wait -= dt) > 0) return;
     if (hit(A_)) return at.click();
-    if ((mode === 'pause' || mode === 'gate') && (hit(START) || hit(B_))) return box.querySelector('[data-act=resume]')?.click();
+    if (mode === 'pause' && (hit(START) || hit(B_))) return box.querySelector('[data-act=resume]')?.click();
     if (hit(B_)) { const back = box.querySelector('.go[data-act=menu]'); if (back) back.click(); }
   }
 
@@ -64,10 +64,10 @@ const PAD = (() => {
     if (used && (!me.on || used.index !== index && !busy(p))) { if (used.index !== index) was = []; p = used; index = p.index; kind = maker(p.id); me.set(true); labels(); wakeSound(); }
     if (!me.on) { if (p) was = p.buttons.map((b, i) => down(p, i)); return; }
     const old = was, hit = i => down(p, i) && !old[i]; was = p.buttons.map((b, i) => down(p, i)); if (was.some((b, i) => b && !old[i])) wakeSound();
-    me.move = me.aim = null; me.fire = me.blade = false; if (!panel.hidden) return menu(p, hit, dt); if (mode === 'talk') { if (hit(A_)) nextLine(); else if (hit(B_) || hit(START)) endTalk(); return; } if (mode !== 'play' && mode !== 'shop') return; screen = null;
+    me.move = me.aim = null; me.fire = me.blade = false; if (!panel.hidden) return menu(p, hit, dt); if (mode === 'talk') { if (hit(A_)) nextLine(); else if (hit(B_) || hit(START)) endTalk(); return; } if (mode === 'cross' && hit(A_)) skipCross(); if (mode !== 'play' && mode !== 'shop') return; screen = null;
     const x = (down(p, RIGHT) ? 1 : 0) - (down(p, LEFT) ? 1 : 0), y = (down(p, DOWN) ? 1 : 0) - (down(p, UP) ? 1 : 0), d = Math.hypot(x, y);
     me.move = d ? { x: x / d, y: y / d } : stick(p, 0); me.aim = right(p); me.fire = down(p, RT); me.blade = down(p, RS);
-    if (hit(START)) return pause(); if (mode === 'shop') { if (hit(A_)) useStand(); else if (hit(Y_)) openGate(); return; }
+    if (hit(START)) return pause(); if (mode === 'shop') { if (hit(A_)) useStand(); return; }
     if (hit(A_) || hit(LB)) skill(); if (hit(B_) || hit(LT)) bomb(); if (hit(X_)) reload(); if (hit(Y_)) swap(); if (hit(RB)) ultimate();
   };
 

@@ -10,6 +10,7 @@ const PETS = {
   rua: { rk: 2, n: ['Rùa Vàng', 'Golden Turtle'], d: ['Đỡ cho bạn 1 đòn, 12 giây sau lại đỡ được tiếp', 'Blocks 1 hit for you, ready again 12 seconds later'] },
   tho: { rk: 3, n: ['Thỏ Ngọc', 'Jade Rabbit'], d: ['Giã thuốc, cứ 6 giây hồi cho bạn 5 máu', 'Pounds medicine that restores 5 health every 6 seconds'] },
   ho: { rk: 3, bite: 1.4, knock: 120, voice: 'gam', n: ['Hổ Trắng', 'White Tiger'], d: ['Vồ quái rất đau, 9 giây gầm một tiếng làm cả bầy choáng', 'Mauls monsters, and its roar stuns the crowd every 9 seconds'] },
+  loc: { rk: 3, ev: 'noel', bite: 1.2, knock: 320, voice: 'nghe', n: ['Tuần Lộc', 'Reindeer'], d: ['Lao vào húc văng quái ra xa', 'Charges in and sends monsters flying'] }, // ev: only won in that event
   rong: { rk: 4, fly: 16, shot: { wait: 2.1, dm: 26, k: 'ot', boom: 40 }, voice: 'gam', n: ['Rồng Con', 'Baby Dragon'], d: ['Bay theo bạn, phun cầu lửa nổ tung cả đám', 'Flies with you and spits fireballs that blow up a crowd'] },
   phuong: { rk: 4, fly: 18, voice: 'phuong', n: ['Phượng Hoàng', 'Phoenix'], d: ['5 giây hồi 5 máu, mỗi đêm cứu bạn một lần khi gục', 'Restores 5 health every 5 seconds and lifts you back up once a night'] }
 };
@@ -21,6 +22,7 @@ const PET_DROP = { carrier: .15, leader: .2, boss: .7 };
 const PET_ODDS = { early: [0, 90, 10, 0, 0], mid: [0, 80, 18, 2, 0], lead: [0, 60, 32, 8, 0], late: [0, 42, 38, 18, 2], boss5: [0, 35, 50, 15, 0], boss10: [0, 0, 55, 38, 7], boss15: [0, 0, 20, 55, 25] };
 const PET_SHELLS = [0, 5, 10, 20, 40];
 const PET_WHERE = [['Có sẵn từ đầu', 'Yours from the start'], ['Quái phát sáng, quái đầu đàn, trùm đêm 5', 'Glowing monsters, pack leaders, night 5 boss'], ['Quái đầu đàn và trùm, hiếm gặp', 'Pack leaders and bosses, uncommon'], ['Chủ yếu từ trùm đêm 10 và 15', 'Mostly from the night 10 and 15 bosses'], ['Trùm đêm 15, rất hiếm ở trùm đêm 10 và quái đầu đàn sau đêm 10', 'Night 15 boss, very rarely night 10 boss and leaders after night 10']];
+const petWhere = k => PETS[k].ev ? ['Phần thưởng khi thắng sự kiện Noel', 'The prize for winning the Christmas event'] : PET_WHERE[PETS[k].rk];
 const OLD_PETS = { ga: 50, co: 70 }; // companions that left the game, and the shells they had cost
 
 // ---------- which ones are yours ----------
@@ -37,9 +39,9 @@ function usePet(k) {
 }
 
 // ---------- finding one ----------
-function rollPet(from) { const rk = rollRank(from, PET_ODDS), all = Object.keys(PETS).filter(k => PETS[k].rk === rk); return pick(all.filter(k => !petOwned(k))) || pick(all); }
+function rollPet(from) { const rk = rollRank(from, PET_ODDS), all = Object.keys(PETS).filter(k => PETS[k].rk === rk && !PETS[k].ev); return pick(all.filter(k => !petOwned(k))) || pick(all); }
 function petDrop(e) { // called when a monster that carries a gun falls; the very first one always brings a companion
-  const boss = FOES[e.k].boss, from = boss ? 'boss' + Math.min(LAST_NIGHT, G.night) : e.elite ? leadOdds() : G.night < 5 ? 'early' : 'mid', first = Object.keys(PETS).every(k => !PETS[k].rk || !petOwned(k)) && !G.drops.some(d => d.pet);
+  const boss = FOES[e.k].boss, from = boss ? 'boss' + Math.min(LAST_NIGHT, G.night) : e.elite ? leadOdds() : G.night < 5 ? 'early' : 'mid', first = Object.keys(PETS).every(k => !PETS[k].rk || PETS[k].ev || !petOwned(k)) && !G.drops.some(d => d.pet);
   if (!first && Math.random() >= PET_DROP[boss ? 'boss' : e.elite ? 'leader' : 'carrier']) return;
   const id = rollPet(from), c = RANKS[PETS[id].rk].c; drop('pet', e.x, e.y + 24, true); G.drops[G.drops.length - 1].pet = { id, rk: PETS[id].rk }; ring(e.x, e.y + 16, 46, c); sfx(PETS[id].voice, e.x, e.y);
 }
@@ -91,4 +93,4 @@ ART.shade = (id, rk) => { const s = ART.hero(id), c = ART.canvas(s.width, s.heig
 
 // ---------- cards ----------
 const petTitle = k => `<h3>${T(PETS[k].n)}</h3><b style="color:${RANKS[PETS[k].rk].c}">${T(RANKS[PETS[k].rk].n)}</b>`, petText = k => `<span>${T(PETS[k].d)}</span>${PETS[k].rk ? `<span>${T(petBuffText(PETS[k].rk))}</span>` : ''}`;
-const petCards = all => `<div class="cards small pets">${Object.keys(PETS).filter(k => all || petOwned(k)).map(k => petOwned(k) ? btn('pet ' + k, pic('hero ' + petLook(k)) + petTitle(k) + petText(k), `aria-pressed="${pet() === k}"`) : `<div class="lost">${pic(`shade ${k} ${PETS[k].rk}`)}${petTitle(k)}${petText(k)}<span class="cost">${T(['Chưa tìm thấy. ', 'Not found yet. '])}${T(PET_WHERE[PETS[k].rk])}</span></div>`).join('')}</div>`;
+const petCards = all => `<div class="cards small pets">${Object.keys(PETS).filter(k => petOwned(k) || all && (!PETS[k].ev || PETS[k].ev === SEASON.event)).map(k => petOwned(k) ? btn('pet ' + k, pic('hero ' + petLook(k)) + petTitle(k) + petText(k), `aria-pressed="${pet() === k}"`) : `<div class="lost">${pic(`shade ${k} ${PETS[k].rk}`)}${petTitle(k)}${petText(k)}<span class="cost">${T(['Chưa tìm thấy. ', 'Not found yet. '])}${T(petWhere(k))}</span></div>`).join('')}</div>`;

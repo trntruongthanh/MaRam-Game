@@ -18,9 +18,9 @@ const GOALS = {
 const CLOSE = 70, GOAL_FROM = 2, SPARE = 20; // px, first night with a goal, seconds left for a quick rescue
 const goalOdds = n => n > LAST_NIGHT ? 'goal3' : n > 7 ? 'goal2' : 'goal';
 // story mode sets its own goal for each night ('chuyen'), kept out of GOALS so it is never picked at random
-const goalText = q => T(q.id === 'chuyen' ? tale(q.n).task : GOALS[q.id].t(q.need)), judged = id => !!GOALS[id]?.dawn;
+const goalText = q => q.id === 'event' ? eventTask() : T(q.id === 'chuyen' ? tale(q.n).task : GOALS[q.id].t(q.need)), judged = id => !!GOALS[id]?.dawn;
 
-function pickGoal(n) { // the same answer for the gong the evening before and for the night itself
+function pickGoal(n) { // the same answer for the gate the evening before and for the night itself
   if (G.nextGoal?.n === n) return G.nextGoal; if (G.story) return G.nextGoal = { n, id: 'chuyen', need: tale(n).spots?.n || 1 }; if (n < GOAL_FROM) return null;
   const at = bossOf(n) ? 'boss' : 'plain', all = Object.keys(GOALS).filter(k => GOALS[k].at === at && (!GOALS[k].can || GOALS[k].can())), id = pick(all.filter(k => !G.pastGoals.includes(k))) || pick(all);
   return G.nextGoal = { n, id, need: GOALS[id].need(n) };

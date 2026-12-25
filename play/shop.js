@@ -10,14 +10,17 @@ const upCost = o => Math.round(25 * (o.lv + 1) * (1 + .12 * o.lv) * (G.saved.ren
 // ---------- going in and out ----------
 function shopDoor() { // called while walking the map
   const p = G.p, [x, y] = MAP.shop; if (Math.abs(p.x - x) > 13 || p.y < y || p.y > y + 11) return;
-  if (G.over) { if (more() && !(G.story && !G.dawnTold)) openShop(); } else if (G.shut !== G.night && !G.ev) { G.shut = G.night; toast(T(['Cửa hàng đóng cửa, trời sáng mới mở', 'The shop is closed until dawn'])); }
+  if (G.over) { if (gateReady()) through(x, y - 14, openShop); } else if (G.shut !== G.night && !G.ev) { G.shut = G.night; toast(T(['Cửa hàng đóng cửa, trời sáng mới mở', 'The shop is closed until dawn'])); }
+}
+function gatherDrops() { // coins, guns and companions still on their way to the hero
+  for (const d of G.drops) if (d.pull && (COIN[d.id] || d.gun || d.pet)) { if (d.gun) takeGun(d.gun); else if (d.pet) takePet(d.pet); else G.coins += COIN[d.id]; d.gone = 1; } G.drops = G.drops.filter(d => !d.gone);
 }
 function openShop() {
   if (G.shop?.night !== G.night) { // the charms on offer stay the same until the next night
     const n = G.saved.do ? 4 : 3, wild = shuffle(WILD.filter(c => lv(c[0]) < 2)).slice(0, n - 1); // mostly charms that change how you play
     G.shop = { night: G.night, picks: G.saved.do ? 2 : 1, got: [], charms: shuffle([...wild, ...shuffle([...CHARMS]).slice(0, n - wild.length)]) };
   }
-  for (const d of G.drops) if (d.pull && (COIN[d.id] || d.gun || d.pet)) { if (d.gun) takeGun(d.gun); else if (d.pet) takePet(d.pet); else G.coins += COIN[d.id]; d.gone = 1; } G.drops = G.drops.filter(d => !d.gone); // coins, guns and companions still on their way
+  gatherDrops();
   const p = G.p; Object.assign(p, { x: ROOM.door, y: 256, kx: 0, ky: 0, inv: 0, roll: 0, reload: 0, flash: 0, swing: null, wet: false, moving: 0, walk: 0, aim: 0 });
   Object.assign(G, { nums: [], fx: [], beams: [], hurt: 0, shake: 0, flash: 0, slowmo: 0, freeze: 0 }); G.dog.x = p.x - 24; G.dog.y = p.y + 4;
   G.shop.in = 1; G.shop.at = null; mode = 'shop'; document.body.classList.add('shopping'); hideDeal(); closePanel(); labels(); follow(1); sfx('xu');
@@ -27,12 +30,6 @@ function leaveShop() { // back to the doorstep
   document.body.classList.remove('shopping'); hideDeal(); if (!G?.shop?.in) return; G.shop.in = 0;
   [G.p.x, G.p.y] = [MAP.shop[0], MAP.shop[1] + 26]; G.dog.x = G.p.x - 20; G.dog.y = G.p.y + 4; Object.assign(G, { nums: [], fx: [], beams: [] });
 }
-function openGate() { // last look at tomorrow before the next night starts
-  const n = G.night + 1; planNight(n); const goal = pickGoal(n); mode = 'gate'; const left = G.shop.picks - G.shop.got.length;
-  show(() => top_(`<h2>${T(['Sang đêm ', 'Start night '])}${n}?</h2>`) + `${G.moods[n] ? `<p><b>${T(['Đêm tới: ', 'Tomorrow: '])}${T(MOODS[G.moods[n]].n)}</b>, ${T(MOODS[G.moods[n]].d)}.</p>` : bossOf(n) ? `<p><b>${T(['Đêm tới: ', 'Tomorrow: '])}${T(BOSS_NAME[bossOf(n)])}${T([' xuất hiện', ' arrives'])}.</b></p>` : ''}${landOf(n) !== G.map ? `<p><b>${T(['Lên đường tới ', 'Moving on to: '])}${T(MAPS[landOf(n)].n)}.</b></p>` : ''}${goal ? `<p><b>${T(['Nhiệm vụ: ', 'Goal: '])}</b>${goalText(goal)}. <b style="color:${RANKS[RARE].c}">${T(['Thưởng súng bậc Hiếm trở lên', 'Pays a Rare gun or better'])}</b></p>` : ''}<p>${T(['Bạn còn ', 'You have '])}<b>${G.coins}</b> ${T(['xu', 'coins'])}. ${T(['Máu ', 'Health '])}${Math.ceil(G.p.hp)}/${maxHp()}.</p>${left ? `<p class="cost">${T([`Bạn chưa lấy ${left} lá bùa miễn phí.`, `You still have ${left} free ${left > 1 ? 'charms' : 'charm'} to take.`])}</p>` : ''}<div class="row">${btn('next', T(['Sang đêm ', 'Start night ']) + n, 'class="go"')}${btn('resume', T(['Ở lại cửa hàng', 'Stay in the shop']))}</div>`);
-  if (!PAD.on) box.querySelector('.go').focus();
-}
-
 // ---------- what stands in the room ----------
 // guns that were put away hang on the rack and can be swapped back for free
 // x, y: where to stand; art: what the card shows; act: what buying does; why: the reason it cannot be bought
@@ -58,44 +55,46 @@ function stands() {
   });
   list.push(...bladeStands(poor));
   for (const k in G.saved) if (k !== G.hero && HELPERS[k]) list.push({ id: 'folk' + k, kind: 'folk', folk: k, x: HELPERS[k][0], y: HELPERS[k][1], art: pic('npc ' + k), name: T(FOLK[k].n), text: T(FOLK[k].d) });
-  list.push({ id: 'gate', kind: 'gong', x: 434, y: 238, art: pic('prop cong'), name: T(['Gõ chiêng sang đêm ', 'Ring in night ']) + (G.night + 1), text: T(['Xem đêm tới có gì rồi lên đường', 'See what tomorrow brings, then set off']), verb: ['Gõ', 'Ring'], act: openGate });
   return list;
 }
-const FURNITURE = () => [...G.shop.charms.map((c, i) => ['be_', 42 + i * 34, 92, 11, 12]), ['quay', 222, 98, 44, 14], ...G.guns.flatMap((o, i) => [['de', 60 + i * 60, 196, 13, 10], ...(FUSE[o.id] ? [['lo', 184 + i * 58, 198, 19, 14]] : [])]), ['de', ...BLADE_SPOTS.up, 13, 10], ['be_', ...BLADE_SPOTS.sale, 11, 10], ['cong', 434, 228, 18, 6], ['bao', 26, 262, 14, 10], ['lu', 474, 268, 9, 8], ['thung', 452, 272, 11, 9], ['thung', 60, 268, 11, 9]]; // art, x, y at the feet, half width, depth
+const FURNITURE = () => [...G.shop.charms.map((c, i) => ['be_', 42 + i * 34, 92, 11, 12]), ['quay', 222, 98, 44, 14], ...G.guns.flatMap((o, i) => [['de', 60 + i * 60, 196, 13, 10], ...(FUSE[o.id] ? [['lo', 184 + i * 58, 198, 19, 14]] : [])]), ['de', ...BLADE_SPOTS.up, 13, 10], ['be_', ...BLADE_SPOTS.sale, 11, 10], ['bao', 26, 262, 14, 10], ['lu', 474, 268, 9, 8], ['thung', 452, 272, 11, 9], ['thung', 60, 268, 11, 9]]; // art, x, y at the feet, half width, depth
 
 // ---------- one tick ----------
+function bits(dt) { // numbers and sparks, wherever the fighting stands still
+  for (const n of G.nums) { n.t += dt; n.y -= 26 * dt; } G.nums = G.nums.filter(n => n.t < .9); for (const f of G.fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; } G.fx = G.fx.filter(f => f.t < f.l);
+}
 function shopTick(dt) {
   const p = G.p, m = moveDir(), s = G.shop, sp = HEROES[G.hero].sp * (1 + G.up.sp * .08) * 1.1, solid = FURNITURE(); G.t += dt;
   const free = (x, y) => x > 18 && x < ROOM.w - 18 && y > 74 && (y < ROOM.h - 12 || Math.abs(x - ROOM.door) < 18) && !solid.some(([, a, b, w, d]) => Math.abs(x - a) < w + 6 && y > b - d - 3 && y < b + 5);
   const nx = p.x + m.x * sp * dt, ny = p.y + m.y * sp * dt, stuck = !free(p.x, p.y); if (stuck || free(nx, p.y)) p.x = clamp(nx, 19, ROOM.w - 19); if (stuck || free(p.x, ny)) p.y = clamp(ny, 75, ROOM.h); // furniture can appear around the hero, let them walk out
   p.moving = m.x || m.y; p.walk = p.moving ? p.walk + dt * 9 : 0; if (m.x) p.aim = m.x < 0 ? Math.PI : 0;
   const d = G.dog, q = Math.hypot(p.x - 20 - d.x, p.y + 5 - d.y); if (q > 14) { d.left = p.x - 20 < d.x; d.x += (p.x - 20 - d.x) / q * 115 * dt; d.y += (p.y + 5 - d.y) / q * 115 * dt; }
-  for (const n of G.nums) { n.t += dt; n.y -= 26 * dt; } G.nums = G.nums.filter(n => n.t < .9); for (const f of G.fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; } G.fx = G.fx.filter(f => f.t < f.l);
-  if (p.y > ROOM.h - 9) { leaveShop(); mode = 'play'; closePanel(); labels(); follow(1); return; }
+  bits(dt);
+  if (p.y > ROOM.h - 9) { return through(p.x, p.y - 12, () => { leaveShop(); mode = 'play'; closePanel(); labels(); follow(1); if (!G.toldGate) { G.toldGate = 1; toast(T(['Sắm xong thì đi qua cổng làng để sang đêm ', 'When you are ready, walk through the village gate to night ']) + (G.night + 1), 3600); } }); }
   s.list = stands(); const near = s.list.map(e => [Math.hypot(e.x - p.x, (e.y - p.y) * .8), e]).filter(e => e[0] < (e[1].kind === 'folk' ? 22 : 30)).sort((a, b) => a[0] - b[0])[0]?.[1] || null;
   s.at = near; deal(near);
 }
 function useStand() {
   const s = G.shop, e = s.at; if (mode !== 'shop' || !e?.act) return; if (e.why) { toast(e.why); return sfx('go'); }
-  if (e.cost) { G.coins -= e.cost; sfx('mua_do'); num('-' + e.cost, G.p.x, G.p.y - 40, '#ffe07a'); } e.act(); if (e.kind !== 'gong') burst(e.x, e.y - 24, ['#ffe07a', '#ffa3b5', '#fffaea'], 14, 90);
+  if (e.cost) { G.coins -= e.cost; sfx('mua_do'); num('-' + e.cost, G.p.x, G.p.y - 40, '#ffe07a'); } e.act(); burst(e.x, e.y - 24, ['#ffe07a', '#ffa3b5', '#fffaea'], 14, 90);
   s.at = null; // read the prices again before the next purchase
 }
 
 // ---------- the card for whatever the hero stands next to ----------
-let dealKey = '';
+let dealKey = '', shopCam = [0, 0];
 function hideDeal() { dealKey = ''; $('deal').hidden = true; }
 function deal(e) {
   if (!e) { if (dealKey) hideDeal(); return; }
   const key = [e.id, e.name, e.text, e.cost, e.why, lang, PAD.on, isTouch()].join('|'); if (key === dealKey) return; dealKey = key;
   const verb = e.verb || ['Mua', 'Buy'], price = e.kind === 'charm' ? T(['Miễn phí', 'Free']) : e.cost ? e.cost + T([' xu', ' coins']) : '';
-  $('deal').innerHTML = `${e.art}<div><h3>${e.name}</h3><span>${e.text}</span>${price ? `<br><b class="cost">${price}</b>` : ''}</div>` + (!e.act ? '' : e.why ? `<span class="why">${e.why}</span>` : `<button>${T(verb)}${PAD.on ? ` (${PAD.name(0)})` : isTouch() ? '' : ' (E)'}</button>`);
+  $('deal').className = e.kind; $('deal').innerHTML = `${e.art}<div><h3>${e.name}</h3><span>${e.text}</span>${price ? `<br><b class="cost">${price}</b>` : ''}</div>` + (!e.act ? '' : e.why ? `<span class="why">${e.why}</span>` : `<button>${T(verb)}${PAD.on ? ` (${PAD.name(0)})` : isTouch() ? '' : ' (E)'}</button>`);
   paint($('deal')); $('deal').hidden = false;
 }
 
 // ---------- drawing ----------
 function drawShop() {
   animate();
-  const p = G.p, s = G.shop, fit = (v, size, room, a, b) => size >= room + a + b ? -(size - room) / 2 : clamp(v - size / 2, -a, room - size + b), cx = Math.round(fit(p.x, W, ROOM.w, 0, 0)), cy = Math.round(fit(p.y - 10, H, ROOM.h, 26, 34)), list = [];
+  const p = G.p, s = G.shop, fit = (v, size, room, a, b) => size >= room + a + b ? -(size - room) / 2 : clamp(v - size / 2, -a, room - size + b), cx = Math.round(fit(p.x, W, ROOM.w, 0, 0)), cy = Math.round(fit(p.y - 10, H, ROOM.h, 26, 34)), list = []; shopCam = [cx, cy];
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#17131c'; g.fillRect(0, 0, W, H); g.translate(-cx, -cy); g.drawImage(A.shopRoom(), 0, 0);
   const all = s.list || (s.list = stands()), tag = (e, x, y) => { if (!e.cost) return; const t = String(e.cost), w = t.length * 4 + 3; R(x - w / 2, y, w, 9, A.OUT); A.num(g, t, Math.round(x - w / 2) + 2, y + 2, 1, G.coins >= e.cost ? '#ffe07a' : '#ff7a6b'); };
   const bob = e => Math.round(Math.sin(G.t * 3 + e.x) * 1.5), halo = (e, x, y, r) => light(x, y, r + (e.id === s.at?.id ? 10 : 0), e.id === s.at?.id ? '255,225,150' : '150,110,60');

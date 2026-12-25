@@ -40,7 +40,7 @@ function gunArt(id, rk = 0, w = 46, h = 22) {
 ART.rgun = (id, rk) => gunArt(id, rk);
 
 // ---------- dropping and picking up ----------
-const rollRank = (from, odds = ODDS) => { let n = Math.random() * 100, rk = 0; while (n >= odds[from][rk] && rk < LEGEND) n -= odds[from][rk++]; return rk; };
+const rollRank = (from, odds = ODDS) => { let n = Math.random() * 100, rk = 0; const o = odds[from] || odds.boss5; while (n >= o[rk] && rk < LEGEND) n -= o[rk++]; return rk; };
 function rollGun(from) {
   const rk = rollRank(from);
   const mine = G.guns.map(o => pick(GUNS[o.id].base || [o.id])); return { id: Math.random() < .6 ? pick(mine) : pick(['ong', ...RACK]), rk }; // often one the hero already carries, so it can merge

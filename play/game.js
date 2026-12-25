@@ -1,5 +1,5 @@
 // Ma Rằm. Art comes from design/art.js (global ART), the shop from shop.js, gun ranks and ultimates from rank.js,
-// melee weapons from blade.js, bosses from boss.js, night goals from goal.js, the nights after the last one from endless.js, story mode from story.js, the door to the admin tools from admin.js.
+// the gate between two nights from gate.js, events from season.js, event.js and noel.js, melee weapons from blade.js, bosses from boss.js, night goals from goal.js, the nights after the last one from endless.js, story mode from story.js, the door to the admin tools from admin.js.
 const A = ART, $ = id => document.getElementById(id), TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -12,14 +12,14 @@ const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform =
 
 // ---------- balance ----------
 const LAST_NIGHT = 15, BOSS = { 5: 'babi', 10: 'moc', 15: 'chan' };
-const BOSS_NAME = { babi: ['Ông Ba Bị', 'the Sack Man'], moc: ['Mộc Tinh', 'the Tree Demon'], chan: ['Chằn Tinh', 'the Ogre King'] };
+const BOSS_NAME = { babi: ['Ông Ba Bị', 'the Sack Man'], moc: ['Mộc Tinh', 'the Tree Demon'], chan: ['Chằn Tinh', 'the Ogre King'], ...Object.fromEntries(Object.values(EVENTS).map(v => [v.boss, v.bossName])) };
 // regular monsters: 12% more health a night, and faster growth after night 5; damage also climbs from there
 const toughness = n => 1 + .12 * (n - 1) + .042 * Math.max(0, n - 5) ** 2, sting = n => 1 + .09 * Math.max(0, n - 3), might = n => 1 + .11 * (n - 1); // might: damage of charms
 // n monsters per night, hp health, dm damage, sp speed, gap time between spawns, alive at once, save seconds to rescue, bags the boss throws
 const DIFF = {
-  de: { t: ['Dễ', 'Easy'], d: ['Quái ít hơn, đánh nhẹ hơn, có 65 giây để cứu người.', 'Fewer, weaker monsters and 65 seconds for each rescue.'], n: .8, hp: .75, dm: .55, sp: .92, gap: 1.2, alive: .85, save: 65, bags: 2 },
-  thuong: { t: ['Thường', 'Normal'], d: ['Mức cân bằng, có 50 giây để cứu người.', 'The balanced setting, 50 seconds for each rescue.'], n: 1, hp: 1, dm: 1, sp: 1, gap: 1, alive: 1, save: 50, bags: 3 },
-  kho: { t: ['Khó', 'Hard'], d: ['Quái đông, nhanh và đánh đau. Từ đêm 2, đêm nào không có trùm cũng là đêm đặc biệt. Ông Ba Bị ném 5 bị, chỉ có 40 giây để cứu người.', 'More, faster, harder-hitting monsters. From night 2, every night without a boss is special. The Sack Man throws 5 sacks, and rescues last 40 seconds.'], n: 1.3, hp: 1.35, dm: 1.35, sp: 1.12, gap: .8, alive: 1.25, save: 40, bags: 5 }
+  de: { t: ['Dễ', 'Easy'], d: ['Quái ít hơn, đánh nhẹ hơn, có 65 giây để cứu người.', 'Fewer, weaker monsters and 65 seconds for each rescue.'], n: .85, hp: .85, dm: .65, sp: .95, gap: 1.12, alive: .9, save: 65, bags: 2 },
+  thuong: { t: ['Thường', 'Normal'], d: ['Mức cân bằng, có 50 giây để cứu người.', 'The balanced setting, 50 seconds for each rescue.'], n: 1, hp: 1.1, dm: 1.1, sp: 1.03, gap: .95, alive: 1, save: 50, bags: 3 },
+  kho: { t: ['Khó', 'Hard'], d: ['Quái đông, nhanh và đánh đau. Từ đêm 2, đêm nào không có trùm cũng là đêm đặc biệt. Ông Ba Bị ném 5 bị, chỉ có 40 giây để cứu người.', 'More, faster, harder-hitting monsters. From night 2, every night without a boss is special. The Sack Man throws 5 sacks, and rescues last 40 seconds.'], n: 1.35, hp: 1.5, dm: 1.5, sp: 1.15, gap: .75, alive: 1.3, save: 40, bags: 5 }
 };
 const D = () => DIFF[G.diff], bestKey = d => d === 'thuong' ? 'best' : 'best_' + d;
 const HEROES = {
@@ -58,7 +58,8 @@ const FOES = {
   trang: { hp: 95, dm: 16, sp: 36, r: 10, from: 12, w: 2, coin: 2.6 }, // falls once and gets up again unless finished on the ground
   babi: { hp: 3000, dm: 25, sp: 40, r: 24, boss: 1 },
   moc: { hp: 5200, dm: 30, sp: 0, r: 30, boss: 1 },
-  chan: { hp: 13000, dm: 40, sp: 46, r: 26, boss: 1 }
+  chan: { hp: 13000, dm: 40, sp: 46, r: 26, boss: 1 },
+  ...Object.assign({}, ...Object.values(EVENTS).map(v => v.foes)) // no `from`: they never come on an ordinary night
 };
 const ELITE = { from: 8, kinds: ['coc', 'chum', 'nhin', 'ran', 'cop'], hp: 4, dm: 1.3, size: 1.4 }; // one pack leader a night, it carries a charm
 const RETRY = [3, 5, 6, 10, 11, 15, 16]; // nights a lost run can be picked up from
@@ -124,7 +125,7 @@ const nightCount = n => 10 + 4 * (n - 1) + Math.floor((n - 1) ** 2 / 4), maxAliv
 const WW = 1920, WH = 1440;
 let PONDS = [], VILLAGE, SOLID = [], GROUND, MINI, MAP = null, mapDirty = false;
 const inPond = (x, y, m = 0) => PONDS.some(([a, b, c, d]) => ((x - a) / (c + m)) ** 2 + ((y - b) / (d + m)) ** 2 < 1);
-const RADIUS = { tre: 13, chuoi: 6, da: 24, rom: 16, gieng: 15, lu: 9, thung: 11, choi: 27, trong: 12, tram: 6, sap: 19 };
+const RADIUS = { tre: 13, chuoi: 6, da: 24, rom: 16, gieng: 15, lu: 9, thung: 11, choi: 27, trong: 12, tram: 6, sap: 19, ...Object.assign({}, ...Object.values(EVENTS).map(v => v.radius)) };
 const seededRng = s => () => ((s = s * 16807 % 2147483647) - 1) / 2147483646;
 const wet = (x, y) => !!MAP.wet && MAP.wet(x, y); // open water that can be walked into, slowly
 const dry = (x, y, m) => !inPond(x, y, m) && !(MAP.wet && (wet(x - m, y) || wet(x + m, y) || wet(x, y - m) || wet(x, y + m)));
@@ -145,10 +146,10 @@ function layoutKit(seed) {
 }
 const MAPS = {
   dinh: {
-    n: ['Sân Đình', 'Village Hall'], start: [970, 640], home: [970, 540], drum: [1086, 520], shop: [800, 700], ponds: [[380, 1070, 250, 150], [1560, 300, 160, 95]], slow: 1,
+    n: ['Sân Đình', 'Village Hall'], start: [970, 640], home: [970, 540], drum: [1086, 520], shop: [800, 700], gate: [1160, 700], ponds: [[380, 1070, 250, 150], [1560, 300, 160, 95]], slow: 1,
     build() {
       const { seeded, props, breakables, add, all, cluster } = layoutKit(4242), free = (x, y, d) => !inPond(x, y, d) && props.every(o => Math.hypot(o.x - x, o.y - y) > d);
-      add('dinh', 970, 500); add('tiem', 800, 700); add('trong', 1086, 520); add('da', 620, 470); add('gieng', 730, 610);
+      add('dinh', 970, 500); add('tiem', 800, 700); add('cua', 1160, 700); add('trong', 1086, 520); add('da', 620, 470); add('gieng', 730, 610);
       all('choi', [[230, 800], [420, 690], [1640, 640], [1790, 520], [770, 1240], [1170, 1260], [970, 210], [1240, 260], [1330, 1390]]);
       all('rom', [[1410, 960], [1450, 975], [1790, 1010], [1620, 1210], [1820, 1330], [1240, 640], [660, 1330]]);
       const scatter = (p, n, x0, y0, x1, y1, d) => { for (let i = 0, tries = 0; i < n && tries < n * 30; tries++) { const x = x0 + seeded() * (x1 - x0), y = y0 + seeded() * (y1 - y0); if (Math.abs(y - 720) < 34 || Math.abs(x - 970) < 34 && y > 860 || !free(x, y, d)) continue; add(p, x, y); i++; } };
@@ -160,29 +161,30 @@ const MAPS = {
     }
   },
   cho: {
-    n: ['Chợ Nổi', 'Floating Market'], start: [962, 790], home: [962, 575], drum: [1165, 590], shop: [800, 690], boss: [962, 650], ponds: [], slow: .5, fall: 10,
+    n: ['Chợ Nổi', 'Floating Market'], start: [962, 790], home: [962, 575], drum: [1165, 590], shop: [800, 690], gate: [1112, 690], boss: [962, 650], ponds: [], slow: .5, fall: 10,
     wet: (x, y) => !DECKS.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h),
     build() {
       const { props, breakables, add, all, cluster } = layoutKit(77);
-      add('trong', 1165, 590); add('tiem', 800, 690); all('choi', [[240, 250], [440, 235], [1070, 180], [1500, 250], [1700, 245], [180, 715], [1755, 715], [250, 1150], [470, 1295], [850, 1200], [1490, 1150], [1700, 1295]]);
+      add('trong', 1165, 590); add('tiem', 800, 690); add('cua', 1112, 690); all('choi', [[240, 250], [440, 235], [1070, 180], [1500, 250], [1700, 245], [180, 715], [1755, 715], [250, 1150], [470, 1295], [850, 1200], [1490, 1150], [1700, 1295]]);
       all('sap', [[775, 860], [870, 868], [1060, 868], [1155, 860], [400, 850], [1530, 855], [1090, 1320], [840, 285]]);
       all('ghe', [[600, 440], [1330, 480], [620, 1010], [1310, 1020], [70, 520], [1850, 530], [80, 980], [1840, 980], [660, 90], [1270, 90], [660, 1370], [1280, 1390]]);
-      [[735, 800, 1], [1180, 690, 2], [760, 560, 2], [1010, 540, 2], [220, 380, 3], [470, 370, 2], [820, 140, 3], [1090, 290, 2], [1450, 390, 3], [1720, 380, 2], [170, 840, 3], [400, 660, 3], [1520, 660, 3], [1770, 850, 3], [220, 1290, 3], [510, 1100, 2], [830, 1320, 3], [1110, 1140, 2], [1450, 1290, 3], [1740, 1100, 3]].forEach(c => cluster(...c));
+      [[735, 800, 1], [1186, 778, 2], [760, 560, 2], [1010, 540, 2], [220, 380, 3], [470, 370, 2], [820, 140, 3], [1090, 290, 2], [1450, 390, 3], [1720, 380, 2], [170, 840, 3], [400, 660, 3], [1520, 660, 3], [1770, 850, 3], [220, 1290, 3], [510, 1100, 2], [830, 1320, 3], [1110, 1140, 2], [1450, 1290, 3], [1740, 1100, 3]].forEach(c => cluster(...c));
       const lamps = [[722, 712], [1200, 712], [922, 532], [1004, 532], [922, 892], [1004, 892], [282, 440], [360, 612], [282, 1052], [1592, 440], [1670, 592], [1592, 1052], [510, 250], [790, 330], [1130, 330], [1410, 250], [550, 1170], [790, 1170], [1150, 1170], [1410, 1170]];
       return { props, breakables, lamps };
     }
   },
   tram: {
-    n: ['Rừng Tràm', 'Cajuput Forest'], start: [960, 740], home: [960, 620], drum: [1110, 620], shop: [810, 745], ponds: [], slow: .55, fogs: true, wet: (x, y) => !onLand(x, y),
+    n: ['Rừng Tràm', 'Cajuput Forest'], start: [960, 740], home: [960, 620], drum: [1110, 620], shop: [810, 745], gate: [1112, 745], ponds: [], slow: .55, fogs: true, wet: (x, y) => !onLand(x, y),
     build() {
       const { seeded, props, breakables, add, all, cluster } = layoutKit(1505);
-      add('trong', 1110, 620); add('tiem', 810, 745); all('choi', [[960, 540], [280, 290], [1650, 290], [270, 1080], [1650, 1080], [900, 180]]); all('da', [[690, 690], [1250, 800]]); all('rom', [[400, 1180], [1520, 1190], [1040, 1300], [800, 860]]); all('chuoi', [[420, 380], [1480, 390], [1100, 230], [820, 1290]]);
+      add('trong', 1110, 620); add('tiem', 810, 745); add('cua', 1112, 745); all('choi', [[960, 540], [280, 290], [1650, 290], [270, 1080], [1650, 1080], [900, 180]]); all('da', [[690, 690], [1250, 800]]); all('rom', [[400, 1180], [1520, 1190], [1040, 1300], [800, 860]]); all('chuoi', [[420, 380], [1480, 390], [1100, 230], [820, 1290]]);
       for (let i = 0, t = 0; i < 70 && t < 3000; t++) { const x = 40 + seeded() * (WW - 80), y = 90 + seeded() * (WH - 110); if (Math.hypot(x - 960, y - 700) < 210 || Math.hypot(x - 810, y - 725) < 110 || !props.every(o => Math.hypot(o.x - x, o.y - y) > 62)) continue; let near = false; for (let k = 1; k < ISLES.length; k++) { const dx = ISLES[k][0] - 960, dy = ISLES[k][1] - 720, u = clamp(((x - 960) * dx + (y - 720) * dy) / (dx * dx + dy * dy), 0, 1); if (Math.hypot(960 + dx * u - x, 720 + dy * u - y) < 46) near = true; } if (near) continue; add('tram', x, y); i++; }
       [[840, 600, 3], [1080, 860, 3], [640, 780, 2], [1290, 700, 2], [960, 900, 2], [230, 350, 3], [420, 270, 2], [1500, 290, 3], [1720, 370, 2], [220, 1160, 3], [420, 1080, 2], [1500, 1080, 3], [1730, 1150, 2], [1010, 160, 3], [860, 240, 2], [900, 1290, 3], [1080, 1250, 2]].forEach(c => cluster(...c));
       const lamps = [[850, 560], [1070, 560], [620, 600], [1300, 600], [620, 860], [1300, 860], [500, 420], [1420, 420], [500, 1000], [1420, 1000], [330, 240], [1590, 240], [330, 1040], [1590, 1040], [1010, 280], [1010, 1190], [960, 420], [1010, 1020]];
       return { props, breakables, lamps };
     }
-  }
+  },
+  ...Object.fromEntries(Object.entries(EVENTS).map(([k, v]) => [k, v.map]))
 };
 function paintGround() {
   const c = A.canvas(WW, WH), g = c.getContext('2d'), im = g.createImageData(WW, WH), px = new Uint32Array(im.data.buffer);
@@ -204,10 +206,10 @@ function paintGround() {
     const n = h(x >> 1, y); if (onLand(x, y)) return !onLand(x, y + 5) ? edge : Math.sin(x / 41 + 2 * Math.sin(y / 33)) + Math.sin(y / 27 - x / 70) > 1.05 + n * .5 ? (n < .1 ? gr3 : n > .85 ? gr2 : moss) : n < .05 ? mud2 : n > .955 ? mud3 : mud;
     return Math.sin(x / 37 + 2 * Math.sin(y / 29)) + Math.sin(y / 21 + x / 90) > 1.25 ? deep : n > .95 ? du2 : du;
   };
-  const f = { dinh: village, cho: river, tram: swamp }[MAP.id];
+  const f = { dinh: village, cho: river, tram: swamp }[MAP.id] || MAP.paint(h, col);
   for (let y = 0, i = 0; y < WH; y++) for (let x = 0; x < WW; x++, i++) px[i] = f(x, y);
   g.putImageData(im, 0, 0);
-  const lilies = { dinh: [[230, 1050], [300, 1150], [420, 1130], [520, 1030], [350, 980], [460, 1180], [1480, 290], [1610, 350], [1580, 240]], cho: [[570, 580], [640, 860], [1290, 600], [1380, 900], [860, 420], [1080, 430], [840, 1020], [1060, 1010], [60, 260], [1850, 300], [70, 1200], [1840, 1180], [420, 500], [1500, 500], [450, 960], [1470, 970]], tram: [[620, 320], [1290, 330], [560, 1120], [1330, 1130], [150, 620], [1760, 640], [180, 860], [1730, 860], [660, 180], [1270, 160]] }[MAP.id];
+  const lilies = { dinh: [[230, 1050], [300, 1150], [420, 1130], [520, 1030], [350, 980], [460, 1180], [1480, 290], [1610, 350], [1580, 240]], cho: [[570, 580], [640, 860], [1290, 600], [1380, 900], [860, 420], [1080, 430], [840, 1020], [1060, 1010], [60, 260], [1850, 300], [70, 1200], [1840, 1180], [420, 500], [1500, 500], [450, 960], [1470, 970]], tram: [[620, 320], [1290, 330], [560, 1120], [1330, 1130], [150, 620], [1760, 640], [180, 860], [1730, 860], [660, 180], [1270, 160]] }[MAP.id] || [];
   if (MAP.id === 'cho') { const q = seededRng(31), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
     for (const [x, y, w, h] of DECKS) R(x + 4, y + h, w - 4, 9, '#164a60');
     for (const [x, y, w, h] of DECKS) { const side = h > w && w < 70; R(x, y, w, h, '#96664d'); if (side) for (let k = y; k < y + h; k += 8) { R(x, k, w, 1, '#5b3831'); if (q() > .5) R(x + q() * w * .8, k + 3, 7, 1, '#b98157'); } else for (let k = x; k < x + w; k += 8) { R(k, y, 1, h, '#5b3831'); for (let j = 0; j < h / 40; j++) if (q() > .4) R(k + 2, y + q() * h, 3, 1, q() > .5 ? '#b98157' : '#7d5241'); } }
@@ -223,7 +225,7 @@ function loadMap(id) {
   VILLAGE = MAP.build(); VILLAGE.props.sort((a, b) => a.y - b.y); solids();
   if (!same) { GROUND = paintGround(); MINI = A.canvas(72, 54); const q = MINI.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(GROUND, 0, 0, 72, 54); }
 }
-function solids() { SOLID = VILLAGE.props.flatMap(o => o.p === 'dinh' ? Array.from({ length: 9 }, (_, i) => ({ x: o.x - 80 + i * 20, y: o.y - 14, r: 15 })) : o.p === 'tiem' ? Array.from({ length: 8 }, (_, i) => ({ x: o.x - 49 + i * 14, y: o.y - 14, r: 14 })) : RADIUS[o.p] ? [{ x: o.x, y: o.y - 5, r: RADIUS[o.p], o }] : []); }
+function solids() { SOLID = VILLAGE.props.flatMap(o => o.p === 'dinh' ? Array.from({ length: 9 }, (_, i) => ({ x: o.x - 80 + i * 20, y: o.y - 14, r: 15 })) : o.p === 'tiem' ? Array.from({ length: 8 }, (_, i) => ({ x: o.x - 49 + i * 14, y: o.y - 14, r: 14 })) : o.p === 'cua' ? gateBody(o) : RADIUS[o.p] ? [{ x: o.x, y: o.y - 5, r: RADIUS[o.p], o }] : []); }
 
 // ---------- path finding: distance to the hero over a 16 px grid ----------
 const CELL = 16, GW = WW / CELL, GH = WH / CELL, COST = new Uint8Array(GW * GH);
@@ -259,9 +261,9 @@ function sfx(name, x, y, v = 1) { // with a position, the sound is panned and fa
   SND.play(name, { pan, vol: v });
 }
 function soundFrame() { // chooses music and background noise for what is on screen
-  if (!SND || SND.ac.state !== 'running') return; const live = G && !G.shop?.in && (mode === 'play' || mode === 'pause' || mode === 'talk'), boss = live && G.boss && !G.boss.dead, near = live ? G.foes.filter(e => !e.guard && dist(e, G.p) < 260).length : 0;
-  SND.scene({ track: !live ? 'menu' : boss ? 'boss' : MAP.id, heat: G?.over ? 0 : Math.min(1, near / 10), bugs: live && G.mood !== 'mua' && !boss && MAP.id,
-    amb: !live ? [] : [G.mood === 'mua' && !G.over && 'rain', (G.mood === 'suong' || MAP.fogs) && !G.over && 'fog', MAP.id === 'cho' && 'water'].filter(Boolean) });
+  if (!SND || SND.ac.state !== 'running') return; const live = G && !G.shop?.in && (mode === 'play' || mode === 'cross' || mode === 'door' || mode === 'pause' || mode === 'talk'), boss = live && G.boss && !G.boss.dead, near = live ? G.foes.filter(e => !e.guard && dist(e, G.p) < 260).length : 0;
+  SND.scene({ track: !live ? 'menu' : boss ? 'boss' : MAP.id, heat: G?.over ? 0 : Math.min(1, near / 10), bugs: live && G.mood !== 'mua' && !boss && !MAP.snow && MAP.id,
+    amb: !live ? [] : [G.mood === 'mua' && !G.over && 'rain', (G.mood === 'suong' || MAP.fogs || MAP.snow) && !G.over && 'fog', MAP.id === 'cho' && 'water'].filter(Boolean) });
   SND.duck(mode === 'pause' || mode === 'talk');
 }
 
@@ -275,11 +277,11 @@ function newRun(id, saved) {
   const h = HEROES[id];
   const diff = DIFF[saved?.diff] ? saved.diff : diffId;
   G = { hero: id, diff, night: saved?.night || 1, coins: saved ? saved.coins || 0 : perk('xu') * 10, up: saved?.up || { dm: 0, hp: 0, sp: 0, rl: 0, mg: 0, lk: 0 }, kills: saved?.kills || 0, t: 0,
-    bag: saved?.bag || {}, saved: saved?.saved || {}, moods: saved?.story ? storyMoods() : saved?.moods?.length > LAST_NIGHT ? saved.moods : makeMoods(diff), cp: saved?.cp || null, paid: saved?.paid || 0, earned: saved?.earned || 0, revived: saved?.revived || 0, maxCombo: saved?.maxCombo || 0, endless: saved?.endless || 0, k0: saved?.k0 || 0, goalsDone: saved?.goalsDone || 0, pastGoals: saved?.pastGoals || [], nextGoal: saved?.nextGoal || null, story: saved?.story || 0, heard: saved?.heard || 0, spots: [], cast: [],
+    bag: saved?.bag || {}, saved: saved?.saved || {}, moods: saved?.story ? storyMoods() : saved?.moods?.length > LAST_NIGHT ? saved.moods : makeMoods(diff), cp: saved?.cp || null, paid: saved?.paid || 0, earned: saved?.earned || 0, revived: saved?.revived || 0, maxCombo: saved?.maxCombo || 0, endless: saved?.endless || 0, k0: saved?.k0 || 0, goalsDone: saved?.goalsDone || 0, pastGoals: saved?.pastGoals || [], nextGoal: saved?.nextGoal || null, story: saved?.story || 0, event: saved?.event ? newEvent() : null, heard: saved?.heard || 0, spots: [], cast: [],
     guns: saved?.guns?.map(unpackGun) || ['ong', ...(META.start && META.own['gun_' + META.start] ? [META.start] : [])].map(id => newGun(id)), stash: (saved?.stash || []).map(unpackGun), cur: 0, blades: loadBlades(saved?.blades), hand: 0, bombs: saved?.bombs ?? 2,
     p: { x: 970, y: 640, hp: saved?.hp || h.hp + perk('hp') * 8 + petBuff().hp, inv: 0, roll: 0, cd: 0, aim: 0, walk: 0, fire: 0, reload: 0, shield: 0, buff: {} }, dog: { x: 940, y: 650, walk: 0 } };
   G.p.hp = Math.min(G.p.hp, maxHp()); G.hand = G.blades[saved?.hand] ? saved.hand : 0; if (FOLK[id]) G.saved[id] = 1; // a playable villager brings their own help
-  startNight();
+  startNight(); openVeil(G.p.x, G.p.y - 12);
 }
 const lv = k => G.up[k] || 0, guards = () => lv('khien') + (pet() === 'rua' ? 1 : 0), maxHp = () => HEROES[G.hero].hp + G.up.hp * 20 + perk('hp') * 8 + petBuff().hp;
 // what a saved run needs; written at the start of every night
@@ -288,21 +290,21 @@ const runKey = () => G.story ? 'story' : 'run';
 const loadRun = (key = 'run') => { try { const d = JSON.parse(store.get(key)); return d && unlocked(d.hero) && d.night >= 1 && (d.night <= LAST_NIGHT || d.endless) ? d : null; } catch (e) { return null; } };
 function startNight() {
   leaveShop();
-  const id = landOf(G.night); loadMap(id); planNight(G.night); if (G.story) storyHero(); setGoal();
-  if (G.map !== id) { G.map = id; [G.p.x, G.p.y] = MAP.start; G.dog.x = G.p.x - 26; G.dog.y = G.p.y + 8; }
-  if ((G.story || RETRY.includes(G.night)) && G.cp?.night !== G.night) G.cp = { ...saveData(), hp: maxHp() };
-  store.set(runKey(), JSON.stringify({ ...saveData(), cp: G.cp }));
-  Object.assign(G, { foes: [], shots: [], bad: [], drops: [], fx: [], nums: [], beams: [], warn: [], waves: [], pools: [], boss: null, bossDue: 0, nt: 0, gone: [], fires: [], puffs: [], booms: [], scorch: [], ults: [], falls: [], cuts: [], flares: [], byBlade: 0, combo: 0, comboT: 0, boltT: 3, guardT: 0, petT: 4, reborn: 0, slowmo: 0, freeze: 0, flash: 0, spawnT: 1.5, left: Math.round(crowd(G.night) * D().n), over: 0, shake: 0, drum: 1, day: 0 });
+  const id = landOf(G.night); loadMap(id); planNight(G.night); if (G.story) storyHero(); if (!G.event) setGoal();
+  if (G.map !== id) { G.map = id; [G.p.x, G.p.y] = MAP.start; G.dog.x = G.p.x - 26; G.dog.y = G.p.y + 8; } if (CROSS.on) atGate(28); shutGate(); // whoever walked through the gate comes out of the one on the other side
+  if (!G.event && (G.story || RETRY.includes(G.night)) && G.cp?.night !== G.night) G.cp = { ...saveData(), hp: maxHp() };
+  if (!G.event) store.set(runKey(), JSON.stringify({ ...saveData(), cp: G.cp })); // an event is played in one go
+  Object.assign(G, { foes: [], shots: [], bad: [], drops: [], fx: [], nums: [], beams: [], warn: [], waves: [], pools: [], boss: null, bossDue: 0, nt: 0, gone: [], fires: [], puffs: [], booms: [], scorch: [], ults: [], falls: [], cuts: [], flares: [], byBlade: 0, combo: 0, comboT: 0, boltT: 3, guardT: 0, petT: 4, reborn: 0, slowmo: 0, freeze: 0, flash: 0, spawnT: 1.5, left: G.event ? 0 : Math.round(crowd(G.night) * D().n), over: 0, shake: 0, drum: 1, day: 0 });
   if (bossOf(G.night)) G.bossDue = 1;
   G.drumT = 0; G.arrowT = 2; G.les = G.night === 1 && !store.get('taught') ? { i: 0, t: 0, walk: 0 } : null; if (G.saved.phao) G.bombs += 2;
   G.boxes = VILLAGE.breakables.map(([p, x, y]) => ({ p, x, y, r: RADIUS[p], hp: 20 }));
   for (const o of [...G.guns, ...G.stash]) { refill(o); o.ult = 0; }
-  G.mood = G.moods[G.night] || null; G.flood = G.mood === 'mua' ? 36 : 0; G.gridOld = 1; FIELD = null; G.pathT = 0; G.p.wet = false; if (G.mood === 'mau') G.left = Math.round(G.left * 1.5);
+  G.mood = !G.event && G.moods[G.night] || null; G.flood = G.mood === 'mua' ? 36 : 0; G.gridOld = 1; FIELD = null; G.pathT = 0; G.p.wet = false; if (G.mood === 'mau') G.left = Math.round(G.left * 1.5);
   G.elites = G.night >= ELITE.from && !bossOf(G.night) ? Array.from({ length: leaders(G.night) }, (_, i, n = leaders(G.night)) => Math.round(G.left * (n > 1 ? .85 - .7 * (i + rand(.2, .8)) / n : rand(.4, .7)))) : []; G.gunAt = G.night > 1 && G.night < ELITE.from && !bossOf(G.night) ? Math.round(G.left * rand(.35, .7)) : -1; // one monster carries a ranked gun
-  G.ev = null; G.evT = 6; G.evDone = !!bossOf(G.night) || !!G.story && !tale().who; G.p.slow = 0;
+  G.ev = null; G.evT = 6; G.evDone = !!G.event || !!bossOf(G.night) || !!G.story && !tale().who; G.p.slow = 0;
   G.p.reload = 0; G.p.swing = null; G.p.buff = {}; if (G.saved.nuoc) heal(40); if (guards()) G.p.shield = Math.max(G.p.shield, guards() + (lv('khien') ? 1 : 0));
   for (let i = 0; i < 5; i++) { const q = freeSpot(300); drop(rollItem(), q.x, q.y, true); } scatterGoal(); // rewards for exploring
-  mode = 'play'; follow(1); closePanel(); sfx('vao_dem'); const opening = T(['Đêm ', 'Night ']) + G.night + (G.night % 5 === 1 ? ', ' + T(MAP.n) : '') + (bossOf(G.night) ? ': ' + T(BOSS_NAME[bossOf(G.night)]) + T([' tới', ' is coming']) : G.mood ? `. ${T(MOODS[G.mood].n)}: ${T(MOODS[G.mood].d)}` : ''); G.story ? storyNight(opening) : toast(opening, 3200);
+  mode = 'play'; follow(1); closePanel(); sfx('vao_dem'); if (G.event) return eventBegin(); const opening = T(['Đêm ', 'Night ']) + G.night + (G.night % 5 === 1 ? ', ' + T(MAP.n) : '') + (bossOf(G.night) ? ': ' + T(BOSS_NAME[bossOf(G.night)]) + T([' tới', ' is coming']) : G.mood ? `. ${T(MOODS[G.mood].n)}: ${T(MOODS[G.mood].d)}` : ''); G.story ? storyNight(opening) : afterCross(() => toast(opening, 3200));
 }
 function freeSpot(min) {
   for (let i = 0; i < 200; i++) { const q = { x: rand(40, WW - 40), y: rand(60, WH - 40) }; if (dist(q, G.p) > min && (PONDS.length ? !inPond(q.x, q.y, 56) : dry(q.x, q.y, 24)) && SOLID.every(s => dist(s, q) > s.r + 16)) return q; }
@@ -325,7 +327,7 @@ const cure = n => heal(Math.round(n * (G.saved.thuoc ? 1.5 : 1))); // food and h
 function gainCharm(k) { G.up[k] = lv(k) + 1; if (k === 'hp') G.p.hp += 20; }
 const COIN = { xu: 1, xau: 5, vang: 20 };
 function take(d) {
-  if (d.gun) return takeGun(d.gun); if (d.pet) return takePet(d.pet); const p = G.p, b = p.buff, c = COIN[d.id];
+  if (G.event && d.id === eventOn().item) return eventTake(); if (d.gun) return takeGun(d.gun); if (d.pet) return takePet(d.pet); const p = G.p, b = p.buff, c = COIN[d.id];
   if (d.id === 'oc') { shells(1); num('+1', p.x, p.y - 34, '#ffa3b5'); burst(d.x, d.y - 8, ['#ffa3b5', '#fffaea'], 12, 90); sfx('nhat'); return goalUp('oc'); }
   if (c) { G.coins += c; num('+' + c, p.x, p.y - 34, '#ffe07a'); sfx('xu'); return; }
   if (d.id === 'buala') { const q = pick([...WILD.filter(o => lv(o[0]) < 2), ...CHARMS]); gainCharm(q[0]); ring(p.x, p.y - 10, 60, '#ffa3b5'); sfx('ghep'); return toast(T(['Được bùa: ', 'Charm found: ']) + T(q[2]) + '. ' + T(q[3]), 3200); }
@@ -371,12 +373,12 @@ function hurtFoe(e, dm) {
   if (e.hp > 0) return sfx('trung', e.x, e.y, .6);
   if (e.k === 'trang' && !e.risen) { e.risen = 1; e.down = 2.4; e.hp = e.max * .3; e.burn = 0; burst(e.x, e.y - 6, ['#b9d6d2', '#4a546b'], 10); return sfx('trang', e.x, e.y, .7); }
   e.dead = 1; G.foes.splice(G.foes.indexOf(e), 1); G.kills++; const f = FOES[e.k]; G.felled = (G.felled || 0) + 1;
-  burst(e.x, e.y - 10, { troi: ['#8fe0d2', '#e2fff0'], coc: ['#7b4a92', '#f0688d'], chum: ['#b4624a', '#8fe0d2'], nhin: ['#e3bd6c', '#26878a'], da: ['#2f86a0', '#8fe0d2'], den: ['#ffe07a', '#d8434f'], ran: ['#36875a', '#cfe573', '#93bf47'], cop: ['#f2ae3d', '#fffaea', '#2d3548'], trang: ['#b9d6d2', '#7b4a92', '#4a546b'], moc: ['#8c5a43', '#36875a', '#93bf47', '#f0688d'], chan: ['#36875a', '#f2ae3d', '#fffaea'], babi: ['#7b4a92', '#e3bd6c', '#fffaea'] }[e.k], f.boss ? 60 : 12); sfx(f.boss ? 'boss_chet' : e.k, e.x, e.y, .8); felled(e, f);
+  burst(e.x, e.y - 10, { troi: ['#8fe0d2', '#e2fff0'], coc: ['#7b4a92', '#f0688d'], chum: ['#b4624a', '#8fe0d2'], nhin: ['#e3bd6c', '#26878a'], da: ['#2f86a0', '#8fe0d2'], den: ['#ffe07a', '#d8434f'], ran: ['#36875a', '#cfe573', '#93bf47'], cop: ['#f2ae3d', '#fffaea', '#2d3548'], trang: ['#b9d6d2', '#7b4a92', '#4a546b'], moc: ['#8c5a43', '#36875a', '#93bf47', '#f0688d'], chan: ['#36875a', '#f2ae3d', '#fffaea'], babi: ['#7b4a92', '#e3bd6c', '#fffaea'] }[e.k] || ['#fffaea', '#cfe2f2', '#d8434f'], f.boss ? 60 : 12); sfx(f.boss ? 'boss_chet' : e.k, e.x, e.y, .8); felled(e, f);
   if (e.k === 'den') { explode(e.x, e.y - 6, 48, 60, false); if (dist(e, G.p) < 48) hurtHero(f.dm, e.x, e.y); }
   if (e.gun) { dropGun(e.x + (e.elite ? 26 : 0), e.y, e.gun); bladeDrop(e); petDrop(e); }
   if (e.elite) { drop('buala', e.x, e.y, true); G.shake = 6; G.slowmo = .35; toast(T(['Hạ được quái đầu đàn! Nhặt lá bùa và khẩu súng', 'Pack leader down! Grab its charm and its gun'])); }
   if (e.k === 'chum') for (const s of [-9, 9]) spawnFoe('troi', e.x + s, e.y);
-  if (f.boss) { for (let i = 0; i < 3; i++) drop('vang', e.x, e.y); for (let i = 0; i < 4; i++) drop(rollItem(), e.x, e.y); for (let i = 0; i < 24; i++) drop('xu', e.x, e.y, false, rand(2, 6)); G.shake = 12; G.slowmo = 1.1; G.flash = calm ? 0 : .3; } else if (!e.extra) loot(e.x, e.y, f.coin); else if (Math.random() < .4) drop('xu', e.x, e.y);
+  if (f.boss) { for (let i = 0; i < 3; i++) drop('vang', e.x, e.y); for (let i = 0; i < 4; i++) drop(rollItem(), e.x, e.y); for (let i = 0; i < 24; i++) drop('xu', e.x, e.y, false, rand(2, 6)); G.shake = 12; G.slowmo = 1.1; G.flash = calm ? 0 : .3; } else if (!e.extra) loot(e.x, e.y, f.coin); else if (Math.random() < .4) drop('xu', e.x, e.y); if (G.event) eventKill(e);
 }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, STEPS = [10, 25, 50, 80, 120, 170, 230, 300];
 function felled(e, f) { // everything a kill sets off: the body flies, the streak grows, charms trigger
@@ -401,8 +403,8 @@ const fire = (x, y) => { if (G.fires.length < 60) G.fires.push({ x: x + rand(-4,
 function hurtHero(dm, x, y) {
   const p = G.p; if (p.inv > 0 || p.roll > 0 || G.over) return; dm = Math.round(dm * D().dm * (bossOf(G.night) ? 1.2 * bossPower(G.night) : sting(G.night) * bite(G.night))); p.inv = .7;
   if (p.shield > 0) { p.shield--; ring(p.x, p.y - 12, 26, '#f7d27a'); sfx('chan_don'); return; }
-  p.hp -= dm; goalHit(); num('-' + dm, p.x, p.y - 34, '#ff7a6b'); G.shake = 4; G.hurt = .35; sfx('dau'); PAD.rumble(.7, .5, 180); const d = Math.hypot(p.x - x, p.y - y) || 1; p.kx = (p.x - x) / d * 120; p.ky = (p.y - y) / d * 120;
-  if (p.hp <= 0 && petSaves()) return;
+  p.hp -= dm; goalHit(); if (G.event) eventHit(); num('-' + dm, p.x, p.y - 34, '#ff7a6b'); G.shake = 4; G.hurt = .35; sfx('dau'); PAD.rumble(.7, .5, 180); const d = Math.hypot(p.x - x, p.y - y) || 1; p.kx = (p.x - x) / d * 120; p.ky = (p.y - y) / d * 120;
+  if (p.hp <= 0 && (petSaves() || G.event && eventSaves())) return;
   if (p.hp <= 0 && META.own.hoi && !G.revived) { G.revived = 1; p.hp = Math.round(maxHp() / 2); p.inv = 2.5; sweep(170, 420, 0, 1.2); ring(p.x, p.y - 8, 170, '#8fe07a'); sfx('cuu'); return toast(T(['Tổ tiên phù hộ! Bạn đứng dậy', 'The ancestors lift you back up!'])); }
   if (p.hp <= 0) { p.hp = 0; finish(false); }
 }
@@ -533,8 +535,8 @@ function lessonTick(dt) {
 function step(dt) {
   const p = G.p, h = HEROES[G.hero]; G.t += dt; G.nt += dt; lessonTick(dt); if ((G.pathT -= dt) <= 0) { G.pathT = .4; if (G.gridOld) gridCosts(); FIELD = fieldTo(p.x, p.y); }
   for (const k of ['inv', 'roll', 'cd', 'fire', 'flash', 'slow']) p[k] = Math.max(0, (p[k] || 0) - dt); for (const k in p.buff) p.buff[k] -= dt;
-  const m = moveDir(), sp = h.sp * (1 + G.up.sp * .08) * (p.buff.caphe > 0 ? 1.35 : 1) * (p.slow > 0 ? .5 : 1) * (p.wet && !G.saved.chai ? MAP.slow : 1);
-  if (p.roll > 0) { p.x += p.rx * 270 * dt; p.y += p.ry * 270 * dt; } else { p.x += m.x * sp * dt; p.y += m.y * sp * dt; }
+  const m = moveDir(); if (CROSS.held > 0) { CROSS.held = m.y < -.3 ? CROSS.held - dt : 0; if (CROSS.held > 0) m.x = m.y = 0; } const sp = h.sp * (1 + G.up.sp * .08) * (p.buff.caphe > 0 ? 1.35 : 1) * (p.slow > 0 ? .5 : 1) * (p.wet && !G.saved.chai ? MAP.slow : 1);
+  if (p.roll > 0) { p.x += p.rx * 270 * dt; p.y += p.ry * 270 * dt; } else if (MAP.ice) glide(p, m.x * sp, m.y * sp, dt); else { p.x += m.x * sp * dt; p.y += m.y * sp * dt; }
   p.moving = m.x || m.y; p.walk = p.moving ? p.walk + dt * 9 : 0;
   p.x += (p.kx || 0) * dt; p.y += (p.ky || 0) * dt; p.kx = (p.kx || 0) * .86; p.ky = (p.ky || 0) * .86; bump(p, 7);
   const w = p.roll <= 0 && wet(p.x, p.y); p.dip = Math.max(0, (p.dip || 0) - dt);
@@ -559,7 +561,7 @@ function step(dt) {
   petTick(dt);
   // spawning
   G.day = G.over ? Math.min(1, G.day + dt / 2.5) : 0; // 0 at night, climbs to 1 while the sun rises
-  if (!G.over && !(G.les?.i < 2) && (G.spawnT -= dt) <= 0) { // the first two lessons are safe
+  if (G.event) eventTick(dt); else if (!G.over && !(G.les?.i < 2) && (G.spawnT -= dt) <= 0) { // the first two lessons are safe
     if (G.bossDue) { G.bossDue = 0; const k = bossOf(G.night); if (k === 'moc') { const [x, y] = MAP.boss; G.boss = spawnFoe(k, x, y, false); burst(x, y, ['#8c5a43', '#36875a'], 40, 160); G.shake = 8; } else G.boss = spawnRing(k); G.boss.gun = rollGun('boss' + Math.min(LAST_NIGHT, G.night)); G.boss.bags = D().bags; G.boss.act = 3; sfx(k); }
     if (G.left > 0 && G.foes.filter(e => !e.guard).length < maxAlive(G.night) * D().alive) { const pool = Object.entries(FOES).filter(([k, f]) => f.from <= G.night || k === 'da' && (G.mood === 'mua' || G.map === 'cho')).flatMap(([k, f]) => Array(f.w).fill(k)); if (G.elites.includes(G.left)) leader(); else if (G.left === G.gunAt) carrier(pick(pool)); else spawnRing(pick(pool)); G.left--; }
     G.spawnT = pace(G.night) * D().gap;
@@ -587,10 +589,10 @@ function step(dt) {
     s.x += s.vx * dt; s.y += s.vy * dt; s.t -= dt;
     if (s.bag) { if (s.t > 0) return true; burst(s.x, s.y, ['#e3bd6c', '#b98a45'], 16); for (let i = 0; i < 4; i++) spawnFoe('troi', s.x + rand(-14, 14), s.y + rand(-14, 14)); return false; }
     if (s.venom) { if (s.t > 0) return true; if (G.pools.length < 14) G.pools.push({ x: s.x, y: s.y, r: 24, t: 4.5 }); burst(s.x, s.y, ['#cfe573', '#93bf47'], 10); sfx('re', s.x, s.y, .5); return false; }
-    if (Math.hypot(p.x - s.x, p.y - 12 - s.y) < 10) { hurtHero(12, s.x, s.y); return false; } return s.t > 0 && !SOLID.some(b => Math.hypot(b.x - s.x, b.y - 6 - s.y) < b.r);
+    if (Math.hypot(p.x - s.x, p.y - 12 - s.y) < 10) { if (s.snow) { burst(s.x, s.y, ['#ffffff', '#cfe2f2'], 10); if (!(p.inv > 0) && !(p.roll > 0)) p.slow = 1; } hurtHero(s.snow ? 9 : 12, s.x, s.y); return false; } return s.t > 0 && !SOLID.some(b => Math.hypot(b.x - s.x, b.y - 6 - s.y) < b.r);
   });
   // boss attacks: marked spots that burst, and rings that spread
-  G.warn = G.warn.filter(q => { if (q.t > 0 && (q.t -= dt) <= 0) { burst(q.x, q.y, ['#8c5a43', '#b98157', '#5b3831'], 10, 110); sfx('re', q.x, q.y); if (Math.hypot(p.x - q.x, p.y - q.y) < q.r + 5) hurtHero(q.dm, q.x, q.y); } else if (q.t <= 0) q.t -= dt; return q.t > -.35; });
+  G.warn = G.warn.filter(q => { if (q.t > 0 && (q.t -= dt) <= 0) { if (q.gift) { blast(q.x, q.y, q.r); sfx('no_nho', q.x, q.y, .7); } else { burst(q.x, q.y, ['#8c5a43', '#b98157', '#5b3831'], 10, 110); sfx('re', q.x, q.y); } if (Math.hypot(p.x - q.x, p.y - q.y) < q.r + 5) hurtHero(q.dm, q.x, q.y); } else if (q.t <= 0) q.t -= dt; return q.t > -.35; });
   G.waves = G.waves.filter(q => { q.r += q.v * dt; const d = Math.hypot(p.x - q.x, p.y - q.y); if (!q.hit && Math.abs(d - q.r) < 9) { q.hit = 1; if (p.roll <= 0) p.slow = .8; hurtHero(q.dm, q.x, q.y); } return q.r < q.max; });
   G.pools = G.pools.filter(q => { if (Math.hypot(p.x - q.x, (p.y - q.y) / .7) < q.r + 2 && p.roll <= 0 && !G.over) { p.slow = Math.max(p.slow, .25); hurtHero(8, q.x, q.y); } return (q.t -= dt) > 0; });
   // things on the ground
@@ -606,14 +608,15 @@ function step(dt) {
   for (const e of G.foes) if (e.burn > 0 && !(e.sub > 0) && Math.random() < dt * 14) puff(e.x + rand(-7, 7), e.y - rand(2, 18), 'fire', rand(2, 4), .35, 0, -30);
   for (const f of G.fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += (f.floor ? 420 : 160) * dt; if (f.floor && f.y > f.floor && f.vy > 0) { f.y = f.floor; f.vy *= -.4; f.vx *= .5; } } G.fx = G.fx.filter(f => f.t < f.l);
   for (const n of G.nums) { n.t += dt; n.y -= 26 * dt; } G.nums = G.nums.filter(n => n.t < .7); for (const b of G.beams) b.t += dt; G.beams = G.beams.filter(b => b.t < b.l); G.shake = Math.max(0, G.shake - dt * 20);
-  if (!G.over && !G.left && !G.bossDue && !G.foes.length && !G.bad.length && !G.ev && G.evDone && !spotsLeft().length) { G.over = 3; const pay = G.night > G.paid ? Math.round((5 + G.night + (bossOf(G.night) ? 25 : 0) + (G.night === LAST_NIGHT ? 50 : 0)) * { de: .8, thuong: 1, kho: 1.6 }[G.diff]) : 0; if (pay) { G.paid = G.night; shells(pay); const d = loadRun(runKey()); if (d) store.set(runKey(), JSON.stringify({ ...d, paid: G.paid, earned: G.earned })); } if (bossOf(G.night)) G.p.hp = maxHp(); const top = dawnRecord(); goalDawn(); G.warn = []; G.waves = []; G.pools = []; for (const d of G.drops) if (!d.stay || d.gun || d.pet) d.pull = 1; toast((top ? T(['Kỷ lục mới! ', 'New record! ']) : '') + (pay ? `+${pay} ${T(['vỏ ốc', 'shells'])}. ` : '') + (!more() ? T(['Trời sáng rồi!', 'Dawn breaks!']) : T(['Trời sáng! Cửa hàng trong làng đã sáng đèn, tìm tới mà vào', 'Dawn! The village shop has its lights on, go and find it'])), 2800); sfx('ga_gay'); }
+  if (!G.event && !G.over && !G.left && !G.bossDue && !G.foes.length && !G.bad.length && !G.ev && G.evDone && !spotsLeft().length) { G.over = 3; const pay = G.night > G.paid ? Math.round((5 + G.night + (bossOf(G.night) ? 25 : 0) + (G.night === LAST_NIGHT ? 50 : 0)) * { de: .8, thuong: 1, kho: 1.6 }[G.diff]) : 0; if (pay) { G.paid = G.night; shells(pay); const d = loadRun(runKey()); if (d) store.set(runKey(), JSON.stringify({ ...d, paid: G.paid, earned: G.earned })); } if (bossOf(G.night)) G.p.hp = maxHp(); const top = dawnRecord(); goalDawn(); G.warn = []; G.waves = []; G.pools = []; for (const d of G.drops) if (!d.stay || d.gun || d.pet) d.pull = 1; toast((top ? T(['Kỷ lục mới! ', 'New record! ']) : '') + (pay ? `+${pay} ${T(['vỏ ốc', 'shells'])}. ` : '') + (!more() ? T(['Trời sáng rồi!', 'Dawn breaks!']) : T(['Trời sáng! Tìm cửa hàng trong làng sắm đồ, rồi đi qua cổng làng để sang đêm mới', 'Dawn! Find the village shop and stock up, then walk through the village gate to the next night'])), 2800); sfx('ga_gay'); }
   else if (G.over && !more() && mode === 'play' && (G.over -= dt) <= 0) { G.over = 1; finish(true); }
-  if (G.story) storyTick(dt);
+  gateTick(dt); if (G.story) storyTick(dt);
 }
 const canSee = (a, b, pad = 0) => { // with pad, whether a body that wide can walk the straight line
   const dx = b.x - a.x, dy = b.y - a.y, q = dx * dx + dy * dy || 1, hit = s => { const k = clamp(((s.x - a.x) * dx + (s.y - a.y) * dy) / q, 0, 1); return Math.hypot(a.x + dx * k - s.x, a.y + dy * k - s.y) < s.r + pad; };
   return !SOLID.some(hit) && !(pad && G.boxes.some(hit));
 };
+const MOVES = Object.assign({}, ...Object.values(EVENTS).map(v => v.moves)); // monsters that belong to an event
 function foeTick(e, dt) {
   const f = FOES[e.k], p = G.p; e.hit -= dt; e.x += e.kx * dt; e.y += e.ky * dt; e.kx *= .88; e.ky *= .88;
   if (e.burn > 0) { const b = Math.floor(e.burn * 2); e.burn -= dt; if (Math.floor(e.burn * 2) < b) hurtFoe(e, 4 * (1 + (toughness(G.night) - 1) * .6)); if (Math.random() < .3) G.fx.push({ x: e.x + rand(-6, 6), y: e.y - rand(4, 20), vx: 0, vy: -40, c: '#f2ae3d', t: 0, l: .3 }); if (e.dead) return; }
@@ -644,12 +647,13 @@ function foeTick(e, dt) {
     else if (d < 115 && e.act > 0) { const k = d < 85 ? -.6 : 0; [mx, my] = [-dy / d * e.side + dx / d * k, dx / d * e.side + dy / d * k]; }
   }
   if (e.k === 'babi') [mx, my, v] = babiTick(e, dt, d, dx, dy, mx, my, v);
+  if (MOVES[e.k]) { [mx, my, v] = MOVES[e.k](e, dt, d, dx, dy, mx, my, v); if (e.dead) return; }
   if (e.nav > 0) { e.nav -= dt; [mx, my] = [-my * e.side * .9 + mx * .3, mx * e.side * .9 + my * .3]; }
   e.x += mx * v * dt; e.y += my * v * dt; const hit = bump(e, f.boss ? 16 : e.r * .7, f.fly);
   if (hit) { if (f.boss && hit.s && G.boxes.includes(hit.s)) smash(hit.s); else if (hit.nx * mx + hit.ny * my < -.4 && !(e.nav > 0)) { e.nav = .9; if (Math.random() < .15) e.side *= -1; } }
   if (!f.boss && !(e.sub > 0) && d < e.r + 5) { e.x = p.x - dx / d * (e.r + 5); e.y = p.y - dy / d * (e.r + 5); }
-  if (d < e.r + 7 && !(e.sub > 0) && e.k !== 'den') { if (e.k === 'da' && !(p.inv > 0) && !(p.roll > 0)) p.slow = 1; hurtHero((e.k === 'chan' ? 20 : f.dm) * (e.elite ? ELITE.dm : 1), e.x, e.y); }
-  if (!f.boss && d > 700) { const q = spawnRing(e.k); G.foes.pop(); e.x = q.x; e.y = q.y; }
+  if (d < e.r + 7 && !(e.sub > 0) && e.k !== 'den' && !f.flees) { if (e.k === 'da' && !(p.inv > 0) && !(p.roll > 0)) p.slow = 1; hurtHero((e.k === 'chan' ? 20 : f.dm) * (e.elite ? ELITE.dm : 1), e.x, e.y); }
+  if (!f.boss && !f.flees && d > 700) { const q = spawnRing(e.k); G.foes.pop(); e.x = q.x; e.y = q.y; }
 }
 
 // ---------- drawing ----------
@@ -662,6 +666,9 @@ function flip(c, x, y, left, sink = 0) { const h = c.height - sink; g.save(); g.
 const shadow = (x, y, w) => { g.fillStyle = 'rgba(8,26,38,.38)'; g.beginPath(); g.ellipse(x + 2, y - 1, w, Math.max(2, w * .35), 0, 0, 7); g.fill(); };
 const WHITE = {};
 const white = (c, key) => WHITE[key] || (WHITE[key] = (() => { const s = A.canvas(c.width, c.height), q = s.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fffaea'; q.fillRect(0, 0, c.width, c.height); return s; })());
+// a prop as this map shows it: under snow, and the tree of an event as far as it is lit
+const propArt = o => { const id = G?.event && eventOn().prop && o.p === 'cay' ? eventOn().prop() : o.p === 'tiem' && !G?.over ? 'tiemd' : o.p; return MAP.frost?.includes(o.p) ? A.frost(A.prop(id), id) : A.prop(id); };
+const lampArt = () => A.prop(MAP.lamp || 'long');
 function drawHero() {
   const p = G.p, left = Math.cos(p.swing ? p.swing.a : p.aim) < 0; shadow(p.x, p.y, 10); if (p.inv > 0 && Math.floor(p.inv * 14) % 2) return;
   if (p.roll > 0) { g.save(); g.translate(p.x, p.y - 14); g.rotate((1 - p.roll / .3) * TAU * (p.rx < 0 ? -1 : 1)); g.drawImage(A.hero(G.hero), -17, -19); g.restore(); return; }
@@ -674,7 +681,7 @@ function drawHero() {
   g.restore(); }
   if (p.swing); else if (held.rk > 1) light(p.x + Math.cos(p.aim) * 14, p.y - 10 + Math.sin(p.aim) * 14, 14 + held.rk * 3, RANKS[held.rk].l); else if (GUNS[held.id].base) light(p.x + Math.cos(p.aim) * 16, p.y - 10 + Math.sin(p.aim) * 16, 18, '255,170,80');
   if (p.shield > 0) for (let i = 0; i < p.shield; i++) { const a = G.t * 3 + i * TAU / p.shield; g.drawImage(A.item('mam'), p.x + Math.cos(a) * 20 - 5, p.y - 16 + Math.sin(a) * 10 - 5, 11, 11); }
-  if (p.reload > 0) { g.fillStyle = A.OUT; g.fillRect(p.x - 11, p.y - 40, 22, 4); g.fillStyle = '#fff1c9'; g.fillRect(p.x - 10, p.y - 39, 20 * (1 - p.reload / p.rl0), 2); }
+  if (p.reload > 0) { const y = p.y - (MAP.hats ? 50 : 40); g.fillStyle = A.OUT; g.fillRect(p.x - 11, y, 22, 4); g.fillStyle = '#fff1c9'; g.fillRect(p.x - 10, y + 1, 20 * (1 - p.reload / p.rl0), 2); }
 }
 const disk = (x, y, r, c) => { // a round blob with hard pixel edges
   r = Math.round(r); if (r < 1) return; const s = GLOW['d' + r + c] || (GLOW['d' + r + c] = (() => { const s = A.canvas(r * 2, r * 2), q = s.getContext('2d'); q.fillStyle = c; for (let i = 0; i < r * 2; i++) { const w = Math.round(Math.sqrt(r * r - (i + .5 - r) ** 2)); q.fillRect(r - w, i, w * 2, 1); } return s; })()); g.drawImage(s, Math.round(x) - r, Math.round(y) - r);
@@ -696,12 +703,13 @@ let nightC = null;
 const NIGHT = { mau: [138, 84, 104], mua: [58, 80, 124], suong: [84, 102, 132] }, DAWN = [[232, 172, 160], [255, 244, 222]];
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), rgb = c => `rgb(${c.map(Math.round)})`;
 function dusk(cx, cy) {
-  const p = G.p, d = G.day, moon = Math.min(1, (G.night - 1) / (LAST_NIGHT - 1)), dark = NIGHT[G.mood] || mix([62, 78, 134], [92, 112, 164], moon); // the fuller the moon, the brighter the night
+  const p = G.p, d = G.day, moon = Math.min(1, (G.night - 1) / (LAST_NIGHT - 1)), dark = MAP.night || NIGHT[G.mood] || mix([62, 78, 134], [92, 112, 164], moon); // the fuller the moon, the brighter the night
   if (!nightC || nightC.width !== W || nightC.height !== H) nightC = A.canvas(W, H);
   const q = nightC.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = rgb(d < .5 ? mix(dark, DAWN[0], d * 2) : mix(DAWN[0], DAWN[1], d * 2 - 1)); q.fillRect(0, 0, W, H);
   if (d < 1) {
     q.globalCompositeOperation = 'lighter';
     const lit = (x, y, r, c, a = 1) => { if (x < cx - r || x > cx + W + r || y < cy - r || y > cy + H + r) return; q.globalAlpha = a * (1 - d); q.drawImage(beam(r, c), Math.round(x - cx - r), Math.round(y - cy - r)); };
+    if (G.event) eventOn().lights(lit);
     for (const [x, y] of VILLAGE.lamps) lit(x, y - 20, 104, '255,196,120', .92 + .08 * Math.sin(G.t * 5 + x)); if (G.map === 'dinh') lit(970, 475, 130, '255,196,120');
     lit(p.x, p.y - 10, 120, '225,200,165', .85); if (p.flash > 0) lit(p.x + Math.cos(p.aim) * 28, p.y - 11 + Math.sin(p.aim) * 28, 90, '255,215,140');
     for (const e of G.foes) if (!(e.sub > 0)) { const f = FOES[e.k]; if (e.k === 'troi') lit(e.x, e.y - 14, 52, '110,235,225'); else if (e.k === 'den') lit(e.x, e.y - 14, 60, '255,180,90'); else lit(e.x, e.y - 14, f.boss ? 100 : 40, e.elite ? '255,210,130' : '190,190,205', .9); }
@@ -717,11 +725,11 @@ const beam = (r, c) => GLOW['b' + r + c] || (GLOW['b' + r + c] = (() => { const 
 // cast shadows: each sprite's outline laid flat on the ground, away from the sun by day and from the nearest lantern or blast by night
 const DARK = new WeakMap(), SHADE = '#1e1834'; let shadeC = null;
 const outline = c => { let s = DARK.get(c); if (!s) { s = A.canvas(c.width, c.height); const q = s.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = SHADE; q.fillRect(0, 0, c.width, c.height); DARK.set(c, s); } return s; };
-const lampPost = () => GLOW.post || (GLOW.post = (() => { const s = A.canvas(14, 34), q = s.getContext('2d'); q.fillRect(6, 0, 2, 34); q.drawImage(A.prop('long'), 0, 0); return s; })());
+const lampPost = () => GLOW['post' + MAP.lamp] || (GLOW['post' + MAP.lamp] = (() => { const s = A.canvas(14, 34), q = s.getContext('2d'); q.fillRect(6, 0, 2, 34); q.drawImage(lampArt(), 0, 0); return s; })());
 function casts(cx, cy) {
   const d = G.day, p = G.p, all = [], near = (x, y, m = 90) => x > cx - m && x < cx + W + m + 60 && y > cy - m && y < cy + H + 120;
   const add = (c, x, y, w = c.width, h = c.height, left = false, up = 0) => { if (near(x, y)) all.push([c, x, y, w, h, left, up]); };
-  for (const o of VILLAGE.props) add(A.prop(o.p), o.x, o.y); for (const o of G.boxes) add(A.prop(o.p), o.x, o.y);
+  for (const o of VILLAGE.props) add(propArt(o), o.x, o.y); for (const o of G.boxes) add(propArt(o), o.x, o.y);
   if (d > 0) for (const [x, y] of VILLAGE.lamps) add(lampPost(), x, y);
   for (const e of G.foes) if (!(e.sub > 0) && !(e.down > 0) && e.k !== 'troi') { const c = foeFrame(e), b = foeBend(e), z = e.elite ? ELITE.size : 1; add(c, e.x, e.y, c.width * z * b.sx, c.height * z * b.sy, e.left, b.hop); } // a will-o'-the-wisp has no shadow
   for (const k in G.saved) if (k !== G.hero) add(A.npc(k, Math.floor(G.t * 2)), MAP.home[0] + FOLK[k].x, MAP.home[1] + FOLK[k].y, undefined, undefined, k === 'do'); if (G.ev) add(A.npc(G.ev.id, Math.floor(G.t * 5)), G.ev.x, G.ev.y, undefined, undefined, p.x < G.ev.x);
@@ -745,11 +753,11 @@ function shine(cx, cy) {
   if (d > 0) rays(wood ? 9 : 7, '255,222,150', .34 * d, .82, 1);
   if (d < 1 && m !== 'mua' && m !== 'suong') rays(4, m === 'mau' ? '255,90,100' : '140,175,240', (.07 + .11 * moon) * (1 - d), -.6, -1);
   if (d > 0) for (let i = 0; i < 26; i++) { const x = loopAt(i * 71.3 + Math.sin(t * .3 + i) * 14 - t * 5 - cx, W), y = loopAt(i * 43.7 + Math.cos(t * .4 + i * 2) * 9 + t * 3 - cy, H); g.globalAlpha = d * (.35 + .35 * Math.sin(t * 1.3 + i * 2.7)); g.fillStyle = '#ffe9b0'; g.fillRect(Math.round(x), Math.round(y), 1 + i % 2, 1 + i % 2); }
-  if (d < 1 && G.map !== 'cho' && m !== 'mua') for (let i = 0; i < (wood ? 20 : 12); i++) { // fireflies
+  if (d < 1 && G.map !== 'cho' && !MAP.snow && m !== 'mua') for (let i = 0; i < (wood ? 20 : 12); i++) { // fireflies
     const x = Math.round(loopAt(i * 97.1 + Math.sin(t * .5 + i * 1.3) * 26 - cx, W + 30) - 15), y = Math.round(loopAt(i * 61.9 + Math.sin(t * .7 + i * 2.1) * 16 - cy, H + 30) - 15), k = Math.max(0, Math.sin(t * 1.1 + i * 1.9)) * (1 - d); if (k < .05) continue; g.globalAlpha = k; g.drawImage(glowSprite(9, '190,235,110'), x - 9, y - 9); g.fillStyle = '#e6f7a0'; g.fillRect(x, y, 1, 1);
   }
-  const water = (x, y) => inPond(x, y, -6) || wet(x, y); g.fillStyle = d > .5 ? '#fff4cf' : '#a9c8ee';
-  if (PONDS.length || MAP.wet) for (let j = Math.floor(cy / 38); j <= (cy + H) / 38; j++) for (let i = Math.floor(cx / 44); i <= (cx + W) / 44; i++) { const h = loopAt(i * 73 + j * 131, 97), k = Math.sin(t * 1.6 + h); if (k < .55) continue; const x = i * 44 + h % 37, y = j * 38 + h * 7 % 31; if (!water(x, y)) continue; g.globalAlpha = (k - .55) * (d > .5 ? 1.7 : .9); const w = 3 + h % 5; g.fillRect(Math.round(x - cx), Math.round(y - cy), w, 1); g.fillRect(Math.round(x - cx) + 2, Math.round(y - cy) + 2, w - 2, 1); }
+  const water = (x, y) => inPond(x, y, -6) || wet(x, y) || !!MAP.ice?.(x, y); g.fillStyle = d > .5 ? '#fff4cf' : '#a9c8ee';
+  if (PONDS.length || MAP.wet || MAP.ice) for (let j = Math.floor(cy / 38); j <= (cy + H) / 38; j++) for (let i = Math.floor(cx / 44); i <= (cx + W) / 44; i++) { const h = loopAt(i * 73 + j * 131, 97), k = Math.sin(t * 1.6 + h); if (k < .55) continue; const x = i * 44 + h % 37, y = j * 38 + h * 7 % 31; if (!water(x, y)) continue; g.globalAlpha = (k - .55) * (d > .5 ? 1.7 : .9); const w = 3 + h % 5; g.fillRect(Math.round(x - cx), Math.round(y - cy), w, 1); g.fillRect(Math.round(x - cx) + 2, Math.round(y - cy) + 2, w - 2, 1); }
   g.restore();
 }
 function draw() {
@@ -759,7 +767,7 @@ function draw() {
   g.drawImage(GROUND, clamp(cx, 0, WW), clamp(cy, 0, WH), W, H, clamp(cx, 0, WW), clamp(cy, 0, WH), W, H);
   if (G.flood) { g.fillStyle = 'rgba(38,98,132,.62)'; for (const [a, b, c, d] of PONDS) { g.beginPath(); g.ellipse(a, b, c + G.flood, d + G.flood, 0, 0, TAU); g.fill(); } }
   for (const q of G.scorch) { const k = Math.min(1, q.t / 4); g.fillStyle = `rgba(20,16,24,${.42 * k})`; g.beginPath(); g.ellipse(q.x, q.y, q.r, q.r * .62, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(q.x + 2, q.y, q.r * .6, q.r * .36, 0, 0, TAU); g.fill(); if (q.t > 10) { g.fillStyle = `rgba(232,116,59,${(q.t - 10) / 2})`; for (let i = 0; i < 7; i++) g.fillRect(Math.round(q.x + Math.cos(i * 2.4) * q.r * .13 * i), Math.round(q.y + Math.sin(i * 2.4) * q.r * .08 * i), 2, 2); } }
-  casts(cx, cy); for (const e of G.foes) if (FOES[e.k].boss) bossMarks(e);
+  if (MAP.snow) drawTracks(); casts(cx, cy); for (const e of G.foes) if (FOES[e.k].boss) bossMarks(e);
   const see = (x, y, w = 60, h = 110) => x > cx - w && x < cx + W + w && y > cy - 20 && y < cy + H + h, list = [];
   for (const q of G.warn) if (q.t > 0) { g.fillStyle = `rgba(216,67,79,${.18 + .3 * (1 - q.t / q.t0)})`; g.beginPath(); g.ellipse(q.x, q.y, q.r, q.r * .7, 0, 0, TAU); g.fill(); g.strokeStyle = '#ff7a6b'; g.beginPath(); g.ellipse(q.x, q.y, q.r * (1 - q.t / q.t0), q.r * .7 * (1 - q.t / q.t0), 0, 0, TAU); g.stroke(); }
   for (const q of G.waves) if (q.r > 0) { g.strokeStyle = '#ffe07a'; g.lineWidth = 5; g.globalAlpha = 1 - q.r / q.max * .6; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
@@ -767,19 +775,19 @@ function draw() {
   for (const q of G.fires) if (see(q.x, q.y)) { const h = 5 + Math.sin(G.t * 14 + q.x) * 2, k = Math.min(1, q.t); g.fillStyle = '#d8434f'; g.fillRect(Math.round(q.x) - 4, Math.round(q.y - h * k), 8, Math.ceil(h * k) + 1); g.fillStyle = '#f2ae3d'; g.fillRect(Math.round(q.x) - 2, Math.round(q.y - h * 1.4 * k), 5, Math.ceil(h * 1.4 * k)); g.fillStyle = '#ffe07a'; g.fillRect(Math.round(q.x) - 1, Math.round(q.y - h * .7 * k), 2, 3); }
   if (p.buff.toi > 0) { g.fillStyle = 'rgba(255,250,234,.16)'; g.beginPath(); g.arc(p.x, p.y - 6, 46, 0, TAU); g.fill(); }
   if (p.buff.nhang > 0) { g.strokeStyle = 'rgba(255,163,181,.5)'; g.beginPath(); g.arc(p.x, p.y - 6, 130, 0, TAU); g.stroke(); }
-  for (const o of VILLAGE.props) if (see(o.x, o.y, 100)) list.push([o.y, () => { const c = A.prop(o.p === 'tiem' && !G.over ? 'tiemd' : o.p), hide = p.y < o.y - 4 && p.y > o.y - c.height && Math.abs(p.x - o.x) < c.width / 2; if (hide) g.globalAlpha = .5; A.put(g, c, o.x, o.y); g.globalAlpha = 1; }]);
-  for (const o of G.boxes) if (see(o.x, o.y)) list.push([o.y, () => A.put(g, A.prop(o.p), o.x, o.y)]);
-  for (const [x, y] of VILLAGE.lamps) if (see(x, y, 50, 60)) list.push([y, () => { g.fillStyle = '#5b3831'; g.fillRect(x - 1, y - 30, 2, 30); g.drawImage(A.prop('long'), x - 7, y - 34); }]);
+  for (const o of VILLAGE.props) if (see(o.x, o.y, 100, 210)) list.push([o.y, () => { const c = propArt(o), hide = !CROSS.on && p.y < o.y - 4 && p.y > o.y - c.height && Math.abs(p.x - o.x) < c.width / 2; if (hide) g.globalAlpha = .5; if (o.p === 'cua') drawGate(o, G.gate); else A.put(g, c, o.x, o.y); g.globalAlpha = 1; }]);
+  for (const o of G.boxes) if (see(o.x, o.y)) list.push([o.y, () => A.put(g, propArt(o), o.x, o.y)]);
+  for (const [x, y] of VILLAGE.lamps) if (see(x, y, 50, 60)) list.push([y, () => { g.fillStyle = '#5b3831'; g.fillRect(x - 1, y - 30, 2, 30); const c = lampArt(); g.drawImage(c, x - (c.width >> 1), y - 34); }]);
   for (const d of G.drops) if (see(d.x, d.y) && !(d.t > 24 && !d.stay && !d.pull && Math.floor(d.t * 6) % 2)) list.push([d.y, () => { if (d.pet) return drawFound(d); if (d.gun) { const up = Math.round(Math.sin(G.t * 3 + d.x) * 2) + 6; shadow(d.x, d.y + 2, 14); g.drawImage(gunArt(d.gun.id, d.gun.rk), Math.round(d.x) - 24, Math.round(d.y) - 20 - up); aura(d.gun, Math.round(d.x) - 23, Math.round(d.y) - 19 - up, 46, 22); return; } const z = ['xu', 'xau', 'tim'].includes(d.id) ? 13 : 19, up = Math.round(Math.sin(G.t * 4 + d.x) * 2) + 3; shadow(d.x, d.y + 2, z * .32); if (z > 13) light(d.x, d.y - 8, 20, '255,225,150'); g.drawImage(A.item(d.id), Math.round(d.x - z / 2), Math.round(d.y - z - up + 3), z, z); }]);
   for (const e of G.foes) if (see(e.x, e.y)) list.push([e.y, () => drawFoe(e)]);
-  for (const q of G.warn) if (q.t <= 0) list.push([q.y, () => { const h = 26 * Math.min(1, (q.t + .35) / .2); for (const [a, k] of [[-8, .7], [0, 1], [8, .8]]) { g.fillStyle = A.OUT; g.fillRect(q.x + a - 3, q.y - h * k - 1, 7, h * k + 1); g.fillStyle = '#8c5a43'; g.fillRect(q.x + a - 2, q.y - h * k, 5, h * k); g.fillStyle = '#b98157'; g.fillRect(q.x + a - 2, q.y - h * k, 1, h * k); } }]);
+  for (const q of G.warn) if (q.t <= 0 && !q.gift) list.push([q.y, () => { const h = 26 * Math.min(1, (q.t + .35) / .2); for (const [a, k] of [[-8, .7], [0, 1], [8, .8]]) { g.fillStyle = A.OUT; g.fillRect(q.x + a - 3, q.y - h * k - 1, 7, h * k + 1); g.fillStyle = '#8c5a43'; g.fillRect(q.x + a - 2, q.y - h * k, 5, h * k); g.fillStyle = '#b98157'; g.fillRect(q.x + a - 2, q.y - h * k, 1, h * k); } }]);
   for (const k in G.saved) if (k !== G.hero) { const x = MAP.home[0] + FOLK[k].x, y = MAP.home[1] + FOLK[k].y; if (see(x, y)) list.push([y, () => { shadow(x, y, 9); flip(A.npc(k, Math.floor(G.t * 2)), x, y + 2, k === 'do'); }]); }
   if (G.ev) { const v = G.ev; list.push([v.y, () => { shadow(v.x, v.y, 9); light(v.x, v.y - 12, 46, '143,224,122'); flip(A.npc(v.id, Math.floor(G.t * 5)), v.x, v.y + 2 - (v.free ? Math.abs(Math.sin(G.t * 7)) * 5 : 0), p.x < v.x); if (!v.free) { g.fillStyle = A.OUT; g.fillRect(v.x - 13, v.y - 44, 26, 4); g.fillStyle = '#8fe07a'; g.fillRect(v.x - 12, v.y - 43, 24 * v.t / D().save, 2); } }]); }
-  if (G.story) storyList(list, see); list.push([p.y, drawHero], [G.dog.y, drawPet]);
+  if (G.story) storyList(list, see); if (CROSS.on) list.push([Math.max(p.y, MAP.gate[1] + 1), crossHero]); else list.push([p.y, drawHero], [G.dog.y, drawPet]);
   list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
   for (const q of G.puffs) if (q.k === 'smoke') { const k = q.t / q.l; g.globalAlpha = .7 * (1 - k); disk(q.x, q.y, q.r * (.6 + k * .8), q.c); disk(q.x - q.r * .2, q.y - q.r * .25, q.r * (.35 + k * .4), '#c9ccd4'); } g.globalAlpha = 1;
   dusk(cx, cy); shine(cx, cy);
-  g.globalAlpha = 1 - G.day * .8; for (const [x, y] of VILLAGE.lamps) if (see(x, y, 60, 90)) light(x, y - 24, 46, '255,190,90'); if (G.map === 'dinh' && see(970, 490, 100)) light(970, 475, 62, '255,190,90'); g.globalAlpha = 1; if (G.over) light(MAP.shop[0], MAP.shop[1] - 30, 78, '255,200,110');
+  g.globalAlpha = 1 - G.day * .8; for (const [x, y] of VILLAGE.lamps) if (see(x, y, 60, 90)) light(x, y - 24, 46, '255,190,90'); if (G.map === 'dinh' && see(970, 490, 100)) light(970, 475, 62, '255,190,90'); g.globalAlpha = 1; if (G.over) light(MAP.shop[0], MAP.shop[1] - 30, 78, '255,200,110'); gateGlow(); if (G.event) eventOver(cx, cy, see);
   for (const q of G.booms) { const k = q.t / q.l; if (k < .2) { g.globalAlpha = k < .1 ? 1 : .55; disk(q.x, q.y, q.r * (.45 + k * 1.6), k < .1 ? '#fffaea' : '#ffe07a'); } g.globalAlpha = 1 - k; g.strokeStyle = '#ffe9b0'; g.lineWidth = Math.max(1, 5 * (1 - k)); g.beginPath(); g.ellipse(q.x, q.y, q.r * (.3 + .95 * Math.sqrt(k)), q.r * (.3 + .95 * Math.sqrt(k)) * .72, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
   for (const q of G.puffs) if (q.k !== 'smoke') { const k = q.t / q.l; if (q.k === 'pop') { disk(q.x, q.y, q.r * (.5 + k * .5), k < .5 ? '#fffaea' : q.c); continue; } const i = Math.min(5, k * 6 | 0), r = q.r * (1 - k * .65); disk(q.x, q.y, r, HOT[Math.min(5, i + 1)]); if (i < 4) disk(q.x, q.y + r * .15, r * .6, HOT[i]); }
   drawRanked(); drawAuras(); drawCuts(); drawFlares();
@@ -794,6 +802,7 @@ function draw() {
   for (const s of G.bad) if (s.bag) { const up = Math.sin(s.t / s.t0 * Math.PI) * 50, tx = s.x + s.vx * s.t, ty = s.y + s.vy * s.t, tr = 18 * (1 - s.t / s.t0 * .6); g.strokeStyle = '#ff7a6b'; g.lineWidth = 2; g.beginPath(); g.ellipse(tx, ty, tr, tr * .7, 0, 0, TAU); g.stroke(); g.lineWidth = 1; shadow(s.x, s.y + 10, 9); g.fillStyle = A.OUT; g.beginPath(); g.arc(s.x, s.y - up, 11, 0, TAU); g.fill(); g.fillStyle = '#e3bd6c'; g.beginPath(); g.arc(s.x, s.y - up, 10, 0, TAU); g.fill(); g.fillStyle = A.OUT; g.fillRect(s.x - 5, s.y - up - 2, 3, 3); g.fillRect(s.x + 2, s.y - up - 2, 3, 3); }
     else if (s.venom) { const up = Math.sin(s.t / s.t0 * Math.PI) * 36, x = Math.round(s.x), y = Math.round(s.y - up); shadow(s.x, s.y + 6, 5); g.fillStyle = A.OUT; g.fillRect(x - 5, y - 5, 10, 10); g.fillStyle = '#93bf47'; g.fillRect(x - 4, y - 4, 8, 8); g.fillStyle = '#cfe573'; g.fillRect(x - 3, y - 3, 3, 3); }
     else if (s.seed) { g.fillStyle = A.OUT; g.fillRect(s.x - 4, s.y - 4, 8, 8); g.fillStyle = '#f0688d'; g.fillRect(s.x - 3, s.y - 3, 6, 6); g.fillStyle = '#ffa3b5'; g.fillRect(s.x - 3, s.y - 3, 2, 2); }
+    else if (s.snow) { disk(s.x, s.y, 5, A.OUT); disk(s.x, s.y, 4, '#e6f2fb'); disk(s.x - 1, s.y - 1, 2, '#ffffff'); }
     else { const d = Math.hypot(s.vx, s.vy); g.strokeStyle = '#fbe3a0'; g.lineWidth = 3; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx / d * 11, s.y - s.vy / d * 11); g.stroke(); g.lineWidth = 1; }
   for (const b of G.beams) { if (b.rk) { drawBeam(b); continue; } g.strokeStyle = b.c; g.globalAlpha = 1 - b.t / b.l; g.lineWidth = 3; g.beginPath(); if (b.ring) g.arc(b.x, b.y, b.ring * (.3 + .7 * b.t / b.l), 0, TAU); else { g.moveTo(b.x, b.y); if (b.zig) for (let i = 1; i < 7; i++) g.lineTo(b.x + (b.x2 - b.x) * i / 7 + rand(-9, 9), b.y + (b.y2 - b.y) * i / 7); g.lineTo(b.x2, b.y2); } g.stroke(); if (!b.ring) { g.strokeStyle = '#fffaea'; g.lineWidth = 1; g.stroke(); } g.globalAlpha = 1; g.lineWidth = 1; }
   for (const q of G.gone) { g.save(); g.globalAlpha = 1 - q.t / q.s; g.translate(q.x, q.y - q.c.height / 2); g.rotate(q.t * 5 * (q.left ? -1 : 1)); g.drawImage(q.c, -q.c.width / 2, -q.c.height / 2); g.restore(); }
@@ -804,7 +813,7 @@ function draw() {
 let fogC = null;
 const hole = r => GLOW['h' + r] || (GLOW['h' + r] = (() => { const s = A.canvas(r * 2, r * 2), q = s.getContext('2d'), k = q.createRadialGradient(r, r, r * .35, r, r, r); k.addColorStop(0, '#000'); k.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = k; q.fillRect(0, 0, r * 2, r * 2); return s; })());
 function weather(cx, cy) {
-  const m = MOODS[G.mood] || {}, cyc = G.nt % 40, fog = G.mood === 'suong' ? 1 : MAP.fogs ? clamp(Math.min(cyc - 28, 40 - cyc) / 2, 0, 1) : 0; if (G.over) return; g.setTransform(1, 0, 0, 1, 0, 0);
+  const m = MOODS[G.mood] || {}, cyc = G.nt % 40, fog = G.mood === 'suong' ? 1 : MAP.fogs ? clamp(Math.min(cyc - 28, 40 - cyc) / 2, 0, 1) : 0; if (MAP.snow) { g.setTransform(1, 0, 0, 1, 0, 0); snowfall(g, W, H, G.t, { x: cx, y: cy, many: 1.1 }); } if (G.over) return; g.setTransform(1, 0, 0, 1, 0, 0);
   if (m.tint) { g.fillStyle = m.tint; g.fillRect(0, 0, W, H); }
   if (G.mood === 'mua') { g.strokeStyle = 'rgba(190,225,240,.4)'; g.beginPath(); for (let i = 0; i < W * H / 1500; i++) { const x = (i * 97.3 + G.t * 90 - cx * .9) % W, y = (i * 53.7 + G.t * (330 + i % 5 * 25) - cy * .9) % H, a = (x + W) % W, b = (y + H) % H; g.moveTo(a, b); g.lineTo(a + 2, b + 8); } g.stroke(); }
   if (fog > 0) {
@@ -840,18 +849,20 @@ function hud(cx, cy) {
   const p = G.p, narrow = W < 330; vitals(narrow);
   let bx = 7; for (const k in p.buff) if (p.buff[k] > 0) { g.drawImage(A.item(k), bx, 36, 16, 16); R(bx, 53, 16, 3, A.OUT); R(bx + 1, 54, 14 * p.buff[k] / 8, 1, '#ffa3b5'); bx += 19; }
   const mw = narrow ? 52 : 72, mh = mw * .75, x0 = W - mw - 7, mx = narrow ? Math.round((97 + x0) / 2) - 1 : Math.round(W / 2), mz = narrow ? 24 : 28; // narrow: the moon sits between the health bar and the small map
-  g.drawImage(moonNow(), mx - mz / 2, 4, mz, mz); const nl = G.night + (G.endless ? '' : '/' + LAST_NIGHT); A.num(g, nl, mx - nl.length * 4 + 1, 32, 2, G.endless ? '#ffc42e' : undefined); goalHud();
+  if (G.event) eventHud(mx, mz); else g.drawImage(moonNow(), mx - mz / 2, 4, mz, mz); const nl = G.night + (G.endless ? '' : '/' + LAST_NIGHT); if (!G.event) A.num(g, nl, mx - nl.length * 4 + 1, 32, 2, G.endless ? '#ffc42e' : undefined); goalHud();
   const foes = G.left + G.foes.length + (G.bossDue || 0);
   R(x0 - 1, 6, mw + 2, mh + 2, A.OUT); g.drawImage(MINI, x0, 7, mw, mh); const k = mw / WW; g.strokeStyle = 'rgba(255,241,201,.6)'; g.strokeRect(x0 + cx * k + .5, 7 + cy * k + .5, W * k, H * k);
-  for (const d of G.drops) if (!['xu', 'xau'].includes(d.id)) d.gun || d.pet ? R(x0 + d.x * k - 2, 7 + d.y * k - 2, 4, 4, RANKS[(d.gun || d.pet).rk].c) : d.id === 'oc' ? R(x0 + d.x * k - 1.5, 7 + d.y * k - 1.5, 3, 3, '#ff86a3') : R(x0 + d.x * k - .5, 7 + d.y * k - .5, 2, 2, '#ffe07a'); if (G.mood !== 'suong') for (const e of G.foes) R(x0 + e.x * k - 1, 7 + e.y * k - 1, FOES[e.k].boss || e.gun ? 4 : 2, FOES[e.k].boss || e.gun ? 4 : 2, e.elite ? '#ffb347' : e.gun && !FOES[e.k].boss ? RANKS[e.gun.rk].c : '#ff5b6b'); R(x0 + p.x * k - 1, 7 + p.y * k - 1, 3, 3, '#fff');
+  if (G.event) R(x0 + MAP.heart[0] * k - 2, 7 + MAP.heart[1] * k - 3, 5, 5, '#8fe07a');
+  for (const d of G.drops) if (!['xu', 'xau'].includes(d.id)) d.gun || d.pet ? R(x0 + d.x * k - 2, 7 + d.y * k - 2, 4, 4, RANKS[(d.gun || d.pet).rk].c) : d.id === 'oc' || d.id === 'qua' ? R(x0 + d.x * k - 1.5, 7 + d.y * k - 1.5, 3, 3, '#ff86a3') : R(x0 + d.x * k - .5, 7 + d.y * k - .5, 2, 2, '#ffe07a'); if (G.mood !== 'suong') for (const e of G.foes) R(x0 + e.x * k - 1, 7 + e.y * k - 1, FOES[e.k].boss || e.gun ? 4 : 2, FOES[e.k].boss || e.gun ? 4 : 2, e.elite || e.gift ? '#ffb347' : e.gun && !FOES[e.k].boss ? RANKS[e.gun.rk].c : '#ff5b6b'); R(x0 + p.x * k - 1, 7 + p.y * k - 1, 3, 3, '#fff');
   for (const q of spotsLeft()) R(x0 + q.x * k - 2, 7 + q.y * k - 2, 4, 4, '#ffb347');
   if (G.ev && G.t % .6 < .4) R(x0 + G.ev.x * k - 2, 7 + G.ev.y * k - 2, 4, 4, '#8fe07a');
   g.drawImage(A.foe('troi'), W - 46, mh + 10, 13, 16); A.num(g, foes, W - 30, mh + 13);
   if (G.boss && !G.boss.dead) { const w = Math.min(200, W - 40), x = (W - w) / 2, y = narrow ? 92 : 48; R(x - 1, y, w + 2, 8, A.OUT); R(x, y + 1, w, 6, '#4e2f63'); R(x, y + 1, w * G.boss.hp / G.boss.max, 6, '#f0688d'); }
   const arrow = (x, y, z, c) => { const a = Math.atan2(y - p.y, x - p.x); g.save(); g.translate(p.x - cx + Math.cos(a) * 46, p.y - 12 - cy + Math.sin(a) * 46); g.rotate(a); g.scale(z, z); g.fillStyle = A.OUT; g.beginPath(); g.moveTo(6, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(4, 0); g.lineTo(-3, -4); g.lineTo(-3, 4); g.fill(); g.restore(); };
   if (G.les?.i === 4) arrow(...MAP.drum, 1.8 + Math.sin(G.t * 6) * .2, '#ffe07a');
-  if (G.over && more()) { const [x, y] = MAP.shop; if (G.t % .8 < .5) R(x0 + x * k - 2, 7 + y * k - 2, 4, 4, '#ffb347'); }
+  if (G.over && more()) { const [x, y] = MAP.shop; if (G.t % .8 < .5) R(x0 + x * k - 2, 7 + y * k - 2, 4, 4, '#ffb347'); if (gateReady()) R(x0 + MAP.gate[0] * k - 2, 7 + MAP.gate[1] * k - 2, 4, 4, '#8fd0ff'); if (gateFar()) arrow(...MAP.gate, 1.8 + Math.sin(G.t * 6) * .2, '#8fd0ff'); }
   const off = e => e.x < cx || e.y < cy || e.x > cx + W || e.y > cy + H;
+  if (G.event) eventArrows(arrow, off);
   if (G.hurt > 0 || p.hp < maxHp() * .25 && !G.over) { const a = Math.max(G.hurt * 1.3, p.hp < maxHp() * .25 ? .16 + .08 * Math.sin(G.t * 5) : 0); for (let i = 0; i < 4; i++) { g.fillStyle = `rgba(200,30,50,${a / 2.2})`; const z = 5 + i * 5; g.fillRect(0, 0, W, z); g.fillRect(0, H - z, W, z); g.fillRect(0, z, z, H - 2 * z); g.fillRect(W - z, z, z, H - 2 * z); } }
   if (G.flash > 0) { g.fillStyle = `rgba(255,250,234,${G.flash})`; g.fillRect(0, 0, W, H); }
   if (G.combo > 2) { const big = G.combo >= 25 ? 3 : 2; A.num(g, 'x' + G.combo, 8, 62, big, G.combo >= 50 ? '#ff86a3' : '#ffe07a'); R(8, 64 + big * 5, 40, 3, A.OUT); R(9, 65 + big * 5, 38 * Math.max(0, G.comboT / 2.6), 1, '#ffe07a'); }
@@ -870,15 +881,15 @@ function hud(cx, cy) {
 // ---------- menus ----------
 const panel = $('panel'), box = $('box'); let redraw = null, toastT;
 function toast(s, ms = 1900) { $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), ms); }
-function closePanel() { panel.hidden = true; padKey = ''; $('pause').hidden = false; $('rest').hidden = mode !== 'shop'; $('pads').classList.toggle('on', mode !== 'shop'); if (mode === 'shop') $('goal').hidden = true; labels(); cv.focus(); }
-const labels = () => { $('pause').textContent = T(['Dừng', 'Pause']) + (PAD.on ? ` (${PAD.name(9)})` : ''); $('rest').textContent = T(['Sang đêm ', 'Start night ']) + ((G?.night || 0) + 1) + (PAD.on ? ` (${PAD.name(3)})` : isTouch() ? '' : ' (N)'); };
+function closePanel() { panel.hidden = true; padKey = ''; $('pause').hidden = false; $('pads').classList.toggle('on', mode !== 'shop'); if (mode === 'shop') $('goal').hidden = true; labels(); cv.focus(); }
+const labels = () => { $('pause').textContent = T(['Dừng', 'Pause']) + (PAD.on ? ` (${PAD.name(9)})` : ''); };
 const paint = el => el.querySelectorAll('canvas[data-a]').forEach(c => { const [t, ...a] = c.dataset.a.split(' '), s = A[t](...a); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); });
 function show(fn) {
   hideDeal(); redraw = () => {
     box.innerHTML = fn(); paint(box);
     document.documentElement.lang = lang; document.title = 'Ma Rằm'; labels(); padKey = ''; $('bBomb').setAttribute('aria-label', T(['Ném bom', 'Throw a bomb'])); $('bSwap').setAttribute('aria-label', T(['Đổi súng', 'Swap guns'])); $('bBlade').setAttribute('aria-label', T(['Đánh gần', 'Melee attack'])); $('bUlt').setAttribute('aria-label', T(['Tung ulti của súng', 'Gun ultimate']));
   };
-  redraw(); panel.hidden = false; $('hint').hidden = $('goal').hidden = $('talk').hidden = true; $('pause').hidden = $('rest').hidden = true; $('pads').classList.remove('on'); mouse.down = false; sticks.l = sticks.r = null; bladeHeld = false; for (const k in keys) keys[k] = 0;
+  redraw(); panel.hidden = false; $('hint').hidden = $('goal').hidden = $('talk').hidden = true; $('pause').hidden = true; $('pads').classList.remove('on'); mouse.down = false; sticks.l = sticks.r = null; bladeHeld = false; for (const k in keys) keys[k] = 0;
 }
 const btn = (act, inner, more = '') => `<button data-act="${act}" ${more}>${inner}</button>`, pic = a => `<canvas data-a="${a}"></canvas>`;
 const top_ = title => `<div class="row">${title}<div class="lang" role="group" aria-label="Tiếng Việt / English">${btn('lang vi', 'VN', `aria-pressed="${lang === 'vi'}"`)}${btn('lang en', 'EN', `aria-pressed="${lang === 'en'}"`)}</div></div>`;
@@ -886,7 +897,7 @@ const slider = (id, label, v) => `<label>${T(label)} <input type="range" id="${i
 const soundBox = () => `<div class="sound">${slider('volM', ['Nhạc', 'Music'], vol.off ? 0 : vol.m)}${slider('volS', ['Hiệu ứng', 'Effects'], vol.off ? 0 : vol.s)}${PAD.on ? btn('rung', T(['Rung tay cầm: ', 'Vibration: ']) + (store.get('rung') === '0' ? T(['Tắt', 'Off']) : T(['Bật', 'On']))) : ''}</div>`;
 box.oninput = e => { if (!/^vol[MS]$/.test(e.target.id)) return; wakeSound(); if (vol.off) { vol.off = false; store.set('mute', '0'); vol.m = +$('volM').value; vol.s = +$('volS').value; } vol[e.target.id === 'volM' ? 'm' : 's'] = +e.target.value; store.set('vm', vol.m); store.set('vs', vol.s); applyVolume(); if (e.target.id === 'volS') sfx('bam'); };
 function toggleMute() { vol.off = !vol.off; store.set('mute', vol.off ? '1' : '0'); applyVolume(); if (panel.hidden) toast(vol.off ? T(['Tắt tiếng', 'Sound off']) : T(['Bật tiếng', 'Sound on'])); else redraw?.(); }
-const help = () => `<p id="keys">${PAD.on ? T([`Cần bên trái: đi. ${PAD.name(7)}: bắn, súng tự ngắm; gạt cần bên phải để tự ngắm. ${PAD.name(0)} hoặc ${PAD.name(4)}: kỹ năng. ${PAD.name(1)} hoặc ${PAD.name(6)}: ném bom. ${PAD.name(5)}: ulti của súng. Nhấn giữ cần bên phải: đánh gần. ${PAD.name(3)}: đổi súng. ${PAD.name(2)}: nạp đạn. ${PAD.name(9)}: dừng.`, `Left stick: walk. ${PAD.name(7)}: shoot, the gun aims for you; use the right stick to aim yourself. ${PAD.name(0)} or ${PAD.name(4)}: skill. ${PAD.name(1)} or ${PAD.name(6)}: bomb. ${PAD.name(5)}: gun ultimate. Press and hold the right stick: melee. ${PAD.name(3)}: swap guns. ${PAD.name(2)}: reload. ${PAD.name(9)}: pause.`]) : document.body.classList.contains('touch') ? T(['Kéo bên trái để đi. Giữ nút đỏ bên phải để bắn, súng tự ngắm con gần nhất; muốn tự ngắm thì giữ rồi kéo. Quái áp sát thì giữ nút hình đòn gánh để đánh gần.', 'Drag on the left to walk. Hold the red button on the right to shoot: the gun aims at the nearest monster, or drag while holding to aim yourself. Hold the pole button to hit monsters that get close.']) : T(['WASD để đi, chuột để ngắm và bắn. Không có chuột thì giữ K hoặc C để bắn, súng tự ngắm. Space: kỹ năng. F: ulti của súng. Giữ V: đánh gần. 3: đổi vũ khí cận chiến. Q hoặc chuột phải: ném bom. R: nạp đạn. 1, 2: đổi súng. M: tắt tiếng. Esc: dừng. Có tay cầm thì cắm vào và bấm một nút.', 'WASD to walk, mouse to aim and shoot. No mouse? Hold K or C to shoot, the gun aims for you. Space: skill. F: gun ultimate. Hold V: melee. 3: swap melee weapon. Q or right click: bomb. R: reload. 1, 2: swap guns. M: mute. Esc: pause. Got a gamepad? Plug it in and press a button.'])} ${T(['Trừ đêm có trùm, mỗi đêm có một người bị ma vây, chạy theo mũi tên xanh để cứu. Đập chum và thùng để lấy tiền, máu. Chấm vàng trên bản đồ nhỏ là đồ đáng nhặt. Chạm vào trống đình để đẩy lùi quái, mỗi đêm một lần. Trời sáng thì tìm tới cửa hàng trong làng, bước qua cửa để lấy bùa, mua đồ, nâng và ghép súng. Hạ quái liên tiếp để nối chuỗi lấy thưởng. Từ đêm 2, mỗi đêm có một nhiệm vụ, làm xong được một khẩu súng bậc Hiếm trở lên. Quái phát sáng, quái đầu đàn và trùm rơi súng có bậc: trắng, xanh lá, xanh dương, tím, vàng. Nhặt khẩu cùng loại cùng bậc thì súng tự lên một bậc. Vũ khí cận chiến cũng có 5 bậc như vậy, không tốn đạn và gạt được đạn của quái. Kẻ rơi súng đôi khi dẫn theo một con vật: tìm được là của bạn mãi mãi, con càng hiếm càng cho nhiều sức mạnh, đổi con khác ở màn hình đầu hoặc khi bấm Dừng.', 'Except on boss nights, ghosts corner a villager: follow the green arrow to the rescue. Break jars and crates for coins and health. Yellow dots on the small map are worth collecting. Touch the hall drum to push monsters back, once a night. At dawn, walk into the village shop for charms, supplies, upgrades and fused guns. Chain kills for bonus coins. From night 2 every night has a goal that pays a Rare gun or better. Glowing monsters, pack leaders and bosses drop ranked guns: white, green, blue, purple, gold. Pick up the same gun in the same rank and yours moves up a rank. Melee weapons have the same five ranks, need no ammo and knock darts away. Whoever drops a gun sometimes brings a companion: once found it is yours for good, rarer ones give more power, and you can switch on the title screen or while paused.'])}</p>`;
+const help = () => `<p id="keys">${PAD.on ? T([`Cần bên trái: đi. ${PAD.name(7)}: bắn, súng tự ngắm; gạt cần bên phải để tự ngắm. ${PAD.name(0)} hoặc ${PAD.name(4)}: kỹ năng. ${PAD.name(1)} hoặc ${PAD.name(6)}: ném bom. ${PAD.name(5)}: ulti của súng. Nhấn giữ cần bên phải: đánh gần. ${PAD.name(3)}: đổi súng. ${PAD.name(2)}: nạp đạn. ${PAD.name(9)}: dừng.`, `Left stick: walk. ${PAD.name(7)}: shoot, the gun aims for you; use the right stick to aim yourself. ${PAD.name(0)} or ${PAD.name(4)}: skill. ${PAD.name(1)} or ${PAD.name(6)}: bomb. ${PAD.name(5)}: gun ultimate. Press and hold the right stick: melee. ${PAD.name(3)}: swap guns. ${PAD.name(2)}: reload. ${PAD.name(9)}: pause.`]) : document.body.classList.contains('touch') ? T(['Kéo bên trái để đi. Giữ nút đỏ bên phải để bắn, súng tự ngắm con gần nhất; muốn tự ngắm thì giữ rồi kéo. Quái áp sát thì giữ nút hình đòn gánh để đánh gần.', 'Drag on the left to walk. Hold the red button on the right to shoot: the gun aims at the nearest monster, or drag while holding to aim yourself. Hold the pole button to hit monsters that get close.']) : T(['WASD để đi, chuột để ngắm và bắn. Không có chuột thì giữ K hoặc C để bắn, súng tự ngắm. Space: kỹ năng. F: ulti của súng. Giữ V: đánh gần. 3: đổi vũ khí cận chiến. Q hoặc chuột phải: ném bom. R: nạp đạn. 1, 2: đổi súng. M: tắt tiếng. Esc: dừng. Có tay cầm thì cắm vào và bấm một nút.', 'WASD to walk, mouse to aim and shoot. No mouse? Hold K or C to shoot, the gun aims for you. Space: skill. F: gun ultimate. Hold V: melee. 3: swap melee weapon. Q or right click: bomb. R: reload. 1, 2: swap guns. M: mute. Esc: pause. Got a gamepad? Plug it in and press a button.'])} ${T(['Trừ đêm có trùm, mỗi đêm có một người bị ma vây, chạy theo mũi tên xanh để cứu. Đập chum và thùng để lấy tiền, máu. Chấm vàng trên bản đồ nhỏ là đồ đáng nhặt. Chạm vào trống đình để đẩy lùi quái, mỗi đêm một lần. Trời sáng thì tìm tới cửa hàng trong làng, bước qua cửa để lấy bùa, mua đồ, nâng và ghép súng. Sắm xong thì đi qua cổng làng để sang đêm mới. Hạ quái liên tiếp để nối chuỗi lấy thưởng. Từ đêm 2, mỗi đêm có một nhiệm vụ, làm xong được một khẩu súng bậc Hiếm trở lên. Quái phát sáng, quái đầu đàn và trùm rơi súng có bậc: trắng, xanh lá, xanh dương, tím, vàng. Nhặt khẩu cùng loại cùng bậc thì súng tự lên một bậc. Vũ khí cận chiến cũng có 5 bậc như vậy, không tốn đạn và gạt được đạn của quái. Kẻ rơi súng đôi khi dẫn theo một con vật: tìm được là của bạn mãi mãi, con càng hiếm càng cho nhiều sức mạnh, đổi con khác ở màn hình đầu hoặc khi bấm Dừng.', 'Except on boss nights, ghosts corner a villager: follow the green arrow to the rescue. Break jars and crates for coins and health. Yellow dots on the small map are worth collecting. Touch the hall drum to push monsters back, once a night. At dawn, walk into the village shop for charms, supplies, upgrades and fused guns. Then walk through the village gate to the next night. Chain kills for bonus coins. From night 2 every night has a goal that pays a Rare gun or better. Glowing monsters, pack leaders and bosses drop ranked guns: white, green, blue, purple, gold. Pick up the same gun in the same rank and yours moves up a rank. Melee weapons have the same five ranks, need no ammo and knock darts away. Whoever drops a gun sometimes brings a companion: once found it is yours for good, rarer ones give more power, and you can switch on the title screen or while paused.'])}</p>`;
 const homeBtn = () => btn('home', `<span class="oc">${pic('item oc')}${T(['Kho làng', 'Village store'])}: ${META.oc}</span>`);
 const charmPic = c => pic(c[0] === 'cho' ? 'hero ' + petLook() : 'item ' + c[1]);
 const runCharms = () => { const l = [...WILD, ...CHARMS].filter(c => lv(c[0])); return l.length ? `<div class="folk">${l.map(c => `<div>${charmPic(c)}<span><b>${T(c[2])}</b>${lv(c[0]) > 1 ? ' x' + lv(c[0]) : ''}<br>${T(c[3])}</span></div>`).join('')}</div>` : ''; };
@@ -913,9 +924,10 @@ function buyHome(a, v) {
 function openMenu() {
   leaveShop();
   loadMap('dinh');
-  mode = 'menu'; show(() => top_(`<div class="brand">${pic('avatar')}<div><h1>Ma Rằm</h1><p>${T(['Giữ làng mười lăm đêm trăng', 'Ghosts of the full moon'])}</p></div></div>`) + `${storyCard()}<p>${T(['Giữ làng qua 15 đêm, ba vùng đất, ba trùm. Thắng rồi thì mở chế độ vô tận. Chọn người ra trận.', 'Hold out for 15 nights across three lands and three bosses. Win and endless mode opens. Choose your hero.'])}</p>${IOS && !INSTALLED ? `<p class="cost">${T(['Cài game vào máy: mở trang này bằng Safari, bấm Chia sẻ (có khi nằm trong nút ba chấm), rồi chọn Thêm vào MH chính.', 'Install the game: open this page in Safari, tap Share (sometimes behind the three dots), then Add to Home Screen.'])}</p>` : ''}<div class="cards">${Object.entries(HEROES).filter(([k]) => unlocked(k)).map(([k, h]) => btn('hero ' + k, `${pic(`armed ${k} ong`)}<h3>${T(h.n)}</h3><span>${T(h.d)}</span>`, `aria-pressed="${k === heroId}"`)).join('')}</div><h3>${T(['Con vật đi theo', 'Companion'])}</h3>${petCards(true)}<h3>${T(['Độ khó', 'Difficulty'])}</h3><div class="levels" role="group">${Object.entries(DIFF).map(([k, d]) => btn('diff ' + k, T(d.t), `aria-pressed="${k === diffId}"`)).join('')}</div><p>${T(DIFF[diffId].d)}${+store.get(bestKey(diffId)) ? ` <b>${T(['Kỷ lục: qua ', 'Best: '])}${store.get(bestKey(diffId))}${T([' đêm.', ' nights.'])}</b>` : ''}</p>${recordTable()}<div class="row stick">${loadRun() ? btn('cont', T(['Chơi tiếp đêm ', 'Continue night ']) + loadRun().night + (loadRun().endless ? T([' vô tận', ', endless']) : ''), 'class="go"') : ''}${btn('play', loadRun() ? T(['Ván mới', 'New run']) : T(['Vào làng', 'Enter the village']), loadRun() ? '' : 'class="go"')}${homeBtn()}</div>${soundBox()}${help()}<div class="links">${INSTALLED ? '' : `<a href="../index.html">${T(['Về trang chủ', 'Home page'])}</a>`}${document.documentElement.requestFullscreen && !INSTALLED ? btn('full', T(['Toàn màn hình', 'Full screen'])) : ''}${btn('admin', 'Admin')}</div>`);
+  mode = 'menu'; show(() => top_(`<div class="brand">${pic('avatar')}<div><h1>Ma Rằm</h1><p>${T(['Giữ làng mười lăm đêm trăng', 'Ghosts of the full moon'])}</p></div></div>`) + `${storyCard()}${eventCard()}<p>${T(['Giữ làng qua 15 đêm, ba vùng đất, ba trùm. Thắng rồi thì mở chế độ vô tận. Chọn người ra trận.', 'Hold out for 15 nights across three lands and three bosses. Win and endless mode opens. Choose your hero.'])}</p>${IOS && !INSTALLED ? `<p class="cost">${T(['Cài game vào máy: mở trang này bằng Safari, bấm Chia sẻ (có khi nằm trong nút ba chấm), rồi chọn Thêm vào MH chính.', 'Install the game: open this page in Safari, tap Share (sometimes behind the three dots), then Add to Home Screen.'])}</p>` : ''}<div class="cards">${Object.entries(HEROES).filter(([k]) => unlocked(k)).map(([k, h]) => btn('hero ' + k, `${pic(`armed ${k} ong`)}<h3>${T(h.n)}</h3><span>${T(h.d)}</span>`, `aria-pressed="${k === heroId}"`)).join('')}</div><h3>${T(['Con vật đi theo', 'Companion'])}</h3>${petCards(true)}<h3>${T(['Độ khó', 'Difficulty'])}</h3><div class="levels" role="group">${Object.entries(DIFF).map(([k, d]) => btn('diff ' + k, T(d.t), `aria-pressed="${k === diffId}"`)).join('')}</div><p>${T(DIFF[diffId].d)}${+store.get(bestKey(diffId)) ? ` <b>${T(['Kỷ lục: qua ', 'Best: '])}${store.get(bestKey(diffId))}${T([' đêm.', ' nights.'])}</b>` : ''}</p>${recordTable()}<div class="row stick">${loadRun() ? btn('cont', T(['Chơi tiếp đêm ', 'Continue night ']) + loadRun().night + (loadRun().endless ? T([' vô tận', ', endless']) : ''), 'class="go"') : ''}${btn('play', loadRun() ? T(['Ván mới', 'New run']) : T(['Vào làng', 'Enter the village']), loadRun() ? '' : 'class="go"')}${homeBtn()}</div>${soundBox()}${help()}<div class="links">${INSTALLED ? '' : `<a href="../index.html">${T(['Về trang chủ', 'Home page'])}</a>`}${document.documentElement.requestFullscreen && !INSTALLED ? btn('full', T(['Toàn màn hình', 'Full screen'])) : ''}${btn('admin', 'Admin')}</div>`);
 }
 function finish(win) {
+  if (G.event) return eventFinish(win);
   if (!win) { const n = Math.floor((G.night > G.paid ? 1 : 0) * G.night / 2) + 1; shells(n); } if (G.cp) { G.cp.paid = G.paid; G.cp.revived = 0; }
   if (G.story) return storyFinish(win); if (!win && G.endless) addRecord(); mode = 'end'; store.set('run', win ? JSON.stringify(endlessRun()) : ''); const best = Math.max(+store.get(bestKey(G.diff)) || 0, win ? LAST_NIGHT : G.night - 1); store.set(bestKey(G.diff), best); sfx(win ? 'thang' : 'thua');
   show(() => top_(`<h2>${win ? T(['Trăng rằm bình yên', 'Peace under the full moon']) : T(['Bạn gục ở đêm ', 'You fell on night ']) + G.night + (G.endless ? T([' vô tận', ', endless']) : '')}</h2>`) + `<p>${T(['Mức ', 'Difficulty: '])}<b>${T(D().t)}</b>. ${T(['Hạ ', 'Monsters beaten: '])}${G.kills}${T([' con quái, còn ', '. Coins left: '])}${G.coins}${T([' xu. Kỷ lục: qua ', '. Best: '])}${best}${T([' đêm.', ' nights survived.'])} ${T(['Chuỗi dài nhất: ', 'Longest streak: '])}${G.maxCombo}. ${T(['Nhiệm vụ xong: ', 'Goals completed: '])}${G.goalsDone}.${G.fresh ? ` <b class="cost">${T(['Kỷ lục mới!', 'New record!'])}</b>` : ''}</p>${win ? `<p><b>${T(['Chế độ vô tận đã mở.', 'Endless mode is open.'])}</b> ${T(['Giữ nguyên súng, bùa và xu, quái mạnh dần mỗi đêm, trùm trở lại 5 đêm một lần. Xem bạn trụ được tới đâu.', 'Keep your guns, charms and coins. Monsters grow stronger every night and a boss returns every fifth. See how far you get.'])}</p>` : ''}<p class="oc big">${pic('item oc')}<b>+${G.earned}</b> ${T(['vỏ ốc trong ván này', 'shells from this run'])}</p>${G.endless ? recordTable() : ''}${runCharms()}<div class="row">${win ? btn('endless', T(['Chơi tiếp vô tận', 'Go endless']), 'class="go"') : ''}${!win && G.cp ? btn('cp', T(['Chơi lại từ đêm ', 'Retry from night ']) + G.cp.night, 'class="go"') : ''}${btn('again', T(['Chơi lại từ đầu', 'Start over']), win || G.cp ? '' : 'class="go"')}${homeBtn()}${btn('menu', T(['Đổi nhân vật, độ khó', 'Change hero or difficulty']))}</div>`);
@@ -923,7 +935,7 @@ function finish(win) {
 function pause() { if (mode !== 'play' && mode !== 'shop') return; mode = 'pause'; show(() => top_(`<h2>${T(['Tạm dừng', 'Paused'])}, ${T(['mức ', ''])}${T(D().t)}</h2>`) + `<div class="row">${btn('resume', T(['Chơi tiếp', 'Resume']), 'class="go"')}${btn('menu', T(['Về màn hình đầu', 'Back to title']))}</div>${runGuns()}<h3>${T(['Con vật đi theo', 'Companion'])}</h3>${petCards(false)}${runCharms()}${soundBox()}${help()}`); }
 box.onclick = e => {
   const b = e.target.closest('button[data-act]'); if (!b) return; const [a, v] = b.dataset.act.split(' ');
-  wakeSound(); if (!['next', 'perk', 'own'].includes(a)) sfx('bam');
+  wakeSound(); if (!['perk', 'own'].includes(a)) sfx('bam');
   if (a === 'full') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); return; }
   if (a === 'lang') { lang = v; store.set('lang', v); }
   if (a === 'admin') return adminAct(...b.dataset.act.split(' ').slice(1));
@@ -932,11 +944,11 @@ box.onclick = e => {
   if (a === 'rung') { store.set('rung', store.get('rung') === '0' ? '1' : '0'); PAD.rumble(.6, .6, 200); }
   if (a === 'diff') { diffId = v; store.set('diff', v); }
   if (a === 'hero') { heroId = v; store.set('hero', v); }
-  if (a === 'tale') return storyAct(v);
+  if (a === 'tale') return storyAct(v); if (a === 'event') return eventAct(v);
   if (a === 'endless') return goEndless();
   if (a === 'cont') { const d = loadRun(); newRun(d.hero, d); return; }
   if (a === 'cp') { const d = G.cp; const { cp, ...rest } = d; newRun(d.hero, { ...d, earned: 0, cp: rest, heard: 1 }); return; }
-  if (a === 'play' || a === 'again') { newRun(a === 'play' ? heroId : G.hero); follow(1); return; } if (a === 'menu') return openMenu(); if (a === 'resume') return resume(); if (a === 'next') { G.night++; return startNight(); }
+  if (a === 'play' || a === 'again') { newRun(a === 'play' ? heroId : G.hero); follow(1); return; } if (a === 'menu') return openMenu(); if (a === 'resume') return resume();
   redraw(); [...box.querySelectorAll('button')].find(q => q.dataset.act === b.dataset.act && !q.disabled)?.focus();
 };
 
@@ -946,20 +958,21 @@ const resume = () => { mode = G.shop?.in ? 'shop' : 'play'; closePanel(); labels
 addEventListener('keydown', e => {
   wakeSound(); if (e.code === 'KeyM' && !e.repeat) toggleMute();
   if (mode === 'talk') { if (/Arrow|Space|Enter/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') endTalk(); if (['Space', 'Enter', 'KeyE'].includes(e.code)) nextLine(); return; }
-  if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play' || mode === 'shop') pause(); else if (mode === 'pause' || mode === 'gate') resume(); return; }
-  if (mode === 'shop') { keys[e.code] = 1; if (/Arrow|Space|Enter/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (['KeyE', 'Space', 'Enter'].includes(e.code)) useStand(); if (e.code === 'KeyN') openGate(); return; }
+  if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play' || mode === 'shop') pause(); else if (mode === 'pause') resume(); return; }
+  if (mode === 'shop') { keys[e.code] = 1; if (/Arrow|Space|Enter/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (['KeyE', 'Space', 'Enter'].includes(e.code)) useStand(); return; }
+  if (mode === 'cross' || mode === 'door') { keys[e.code] = 1; if (/Arrow|Space|Enter/.test(e.code)) e.preventDefault(); if (!e.repeat && ['KeyE', 'Space', 'Enter'].includes(e.code)) skipCross(); return; } // a key still held goes on counting on the other side
   if (mode !== 'play') return; keys[e.code] = 1; if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.repeat) return;
   if (e.code === 'Space') skill(); if (e.code === 'KeyQ') bomb(); if (e.code === 'KeyF') ultimate(); if (e.code === 'KeyR') reload(); if (e.code === 'Digit1') swap(0); if (e.code === 'Digit2') swap(1); if (e.code === 'Digit3') nextBlade();
 });
-addEventListener('keyup', e => { keys[e.code] = 0; }); const away = () => { for (const k in keys) keys[k] = 0; if (mode === 'play') pause(); }; addEventListener('blur', away); document.addEventListener('visibilitychange', () => { if (document.hidden) { away(); SND?.ac.suspend(); } else SND?.ac.resume().catch(() => {}); });
+addEventListener('keyup', e => { keys[e.code] = 0; }); const away = () => { for (const k in keys) keys[k] = 0; if (mode === 'play') pause(); if (mode === 'cross') CROSS.away = 1; }; addEventListener('blur', away); addEventListener('focus', () => CROSS.away = 0); document.addEventListener('visibilitychange', () => { if (document.hidden) { away(); SND?.ac.suspend(); } else SND?.ac.resume().catch(() => {}); });
 window.goBack = () => { // the phone's Back button; false on the title screen, where the app closes
-  if (mode === 'talk') endTalk(); else if (mode === 'play' || mode === 'shop') pause(); else if (mode === 'pause' || mode === 'gate') resume(); else if (mode === 'menu' && box.querySelector('[data-act=play]')) return false; else openMenu();
+  if (mode === 'talk') endTalk(); else if (mode === 'play' || mode === 'shop') pause(); else if (mode === 'cross' || mode === 'door') return true; else if (mode === 'pause') resume(); else if (mode === 'menu' && box.querySelector('[data-act=play]')) return false; else openMenu();
   return true;
 };
 const touchMode = on => { if (document.body.classList.toggle('touch', on) !== undefined && !panel.hidden) redraw?.(); };
 for (const t of ['pointerdown', 'touchend']) addEventListener(t, wakeSound, true); // iPhone only allows sound once the finger lifts
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault(); cv.focus(); if (mode === 'talk') return nextLine();
+  e.preventDefault(); cv.focus(); if (mode === 'talk') return nextLine(); if (mode === 'cross') skipCross();
   if (e.pointerType === 'mouse') { document.body.classList.remove('touch'); mouse.x = e.clientX; mouse.y = e.clientY; if (e.button === 2) { if (mode === 'play') bomb(); } else mouse.down = true; return; }
   document.body.classList.add('touch'); const side = e.clientX < innerWidth / 2 ? 'l' : 'r'; if (!sticks[side]) { sticks[side] = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 }; cv.setPointerCapture(e.pointerId); }
 });
@@ -975,7 +988,7 @@ for (const b of $('pads').children) b.addEventListener('touchstart', e => e.prev
 cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('wheel', () => mode === 'play' && swap(), { passive: true });
 for (const [id, f] of [['bSkill', skill], ['bBomb', bomb], ['bSwap', swap], ['bUlt', ultimate]]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play') f(); });
 $('bBlade').addEventListener('pointerdown', e => { e.preventDefault(); bladeHeld = mode === 'play'; $('bBlade').setPointerCapture(e.pointerId); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('bBlade').addEventListener(t, () => bladeHeld = false);
-$('talk').onclick = e => { wakeSound(); e.target.closest('[data-talk=skip]') ? endTalk() : nextLine(); }; $('pause').onclick = pause; $('rest').onclick = () => mode === 'shop' && openGate(); $('deal').onclick = e => { if (e.target.closest('button') && mode === 'shop') { useStand(); cv.focus(); } }; for (const t of ['resize', 'orientationchange']) addEventListener(t, () => { layout(); setTimeout(layout, 400); }); // iPhone reports the old size for a moment after turning
+$('talk').onclick = e => { wakeSound(); e.target.closest('[data-talk=skip]') ? endTalk() : nextLine(); }; $('pause').onclick = pause; $('deal').onclick = e => { if (e.target.closest('button') && mode === 'shop') { useStand(); cv.focus(); } }; for (const t of ['resize', 'orientationchange']) addEventListener(t, () => { layout(); setTimeout(layout, 400); }); // iPhone reports the old size for a moment after turning
 
 // ---------- start ----------
 if (store.get('meta')) store.set('taught', '1'); // has played before the lessons existed
@@ -985,8 +998,10 @@ let last = 0, idle = 0;
 function advance(dt) { G.flash = Math.max(0, G.flash - dt); if (G.freeze > 0) { G.freeze -= dt; return; } const slow = G.slowmo > 0; if (slow) G.slowmo -= dt; step(slow ? dt * .25 : dt); }
 function loop(t) {
   requestAnimationFrame(loop); soundFrame(); const dt = Math.min(.05, (t - last) / 1000); last = t; PAD.poll(dt);
-  if (G && mode !== 'menu') { if (mode === 'play') { advance(dt); follow(Math.min(1, dt * 7)); if (mode === 'play') shopDoor(); } else if (mode === 'shop') shopTick(dt); else if (mode === 'talk') talkTick(dt); if (G.shop?.in) drawShop(); else draw(); return; }
-  idle += dt; const x = Math.round(clamp(700 + Math.sin(idle * .08) * 260, 0, Math.max(0, WW - W))), y = clamp(400, 0, Math.max(0, WH - H)); g.setTransform(1, 0, 0, 1, -x, -y); g.drawImage(GROUND, x, y, W, H, x, y, W, H); for (const o of VILLAGE.props) if (o.x > x - 100 && o.x < x + W + 100 && o.y > y && o.y < y + H + 110) A.put(g, A.prop(o.p), o.x, o.y); for (const [a, b] of VILLAGE.lamps) { g.drawImage(A.prop('long'), a - 7, b - 34); light(a, b - 24, 46, '255,190,90'); }
+  if (G && mode !== 'menu') { if (mode === 'play') { advance(dt); follow(Math.min(1, dt * 7)); if (mode === 'play') shopDoor(); if (mode === 'play') gateWalk(); } else if (mode === 'shop') shopTick(dt); else if (mode === 'talk') talkTick(dt); else if (mode === 'cross') crossTick(dt); veilTick(dt); if (G.shop?.in) drawShop(); else if (CROSS.on !== 2) draw(); drawVeil(); return; }
+  idle += dt; const x = Math.round(clamp(700 + Math.sin(idle * .08) * 260, 0, Math.max(0, WW - W))), y = clamp(400, 0, Math.max(0, WH - H)); g.setTransform(1, 0, 0, 1, -x, -y); g.drawImage(GROUND, x, y, W, H, x, y, W, H); for (const o of VILLAGE.props) if (o.x > x - 100 && o.x < x + W + 100 && o.y > y && o.y < y + H + 110) o.p === 'cua' ? drawGate(o, 0) : A.put(g, A.prop(o.p), o.x, o.y); for (const [a, b] of VILLAGE.lamps) { g.drawImage(A.prop('long'), a - 7, b - 34); light(a, b - 24, 46, '255,190,90'); }
+  if (SEASON.snow && !calm) { g.setTransform(1, 0, 0, 1, 0, 0); snowfall(g, W, H, idle, { x, y, many: 1 }); }
 }
-openMenu(); { const back = refundPets(); if (back) { redraw(); toast(T([`Vài con vật cũ đã rời làng, trả lại bạn ${back} vỏ ốc`, `Some old companions have left the village, ${back} shells returned to you`]), 6000); } } requestAnimationFrame(loop);
+openMenu(); if (location.hash === '#sukien' && eventOn()) openEvent(); // the link on the home page
+ { const back = refundPets(); if (back) { redraw(); toast(T([`Vài con vật cũ đã rời làng, trả lại bạn ${back} vỏ ốc`, `Some old companions have left the village, ${back} shells returned to you`]), 6000); } } requestAnimationFrame(loop);
 if (!APP && location.protocol === 'https:') navigator.serviceWorker?.register('../sw.js').catch(() => {}); // playable offline once opened

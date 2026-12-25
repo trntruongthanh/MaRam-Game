@@ -30,6 +30,7 @@
     document.documentElement.lang = lang; document.title = L(['Ma Rằm - Giữ làng mười lăm đêm trăng', 'Ma Rằm - Ghosts of the full moon']);
     document.querySelectorAll('[data-en]').forEach(e => { e.dataset.vi ??= e.textContent; e.textContent = e.dataset[lang]; });
     for (const i of ['vi', 'en']) $(i).setAttribute('aria-pressed', i === lang);
+    if (EVENT_TEXT[SEASON.event]) { const e = EVENT_TEXT[SEASON.event]; $('event').hidden = false; fill('event', `${pic('scene ' + SEASON.event)}<div><small>${L(e.tag)}</small><h2>${L(e.n)}</h2><p>${L(e.d)}</p><p><b>${L(e.prize)}</b></p><a class="go" href="play/index.html#sukien">${L(['Chơi sự kiện', 'Play the event'])}</a></div>`); }
     fill('lands', LANDS.map(([m, b, n, when, d, k]) => `<article><div class="shot">${pic('map ' + m)}${pic('foe ' + b, 'boss')}</div><div><h3>${L(n)}</h3><p class="pink">${L(when)}</p><p>${L(d)}</p><p>${L(k)}</p></div></article>`).join(''));
     fill('team', TEAM.map(([h, g, n, d]) => `<article><div class="stand">${pic(`armed ${h} ${g}`)}</div><h3>${L(n)}</h3><p>${L(d)}</p></article>`).join(''));
     fill('pets', Object.entries(PETS).map(([k, q]) => `<article><div class="stand">${pic('hero ' + k)}</div><h3>${L(q.n)}</h3><p><b class="rk" style="--rk:${RANKS[q.rk].c}">${L(RANKS[q.rk].n)}</b></p><p>${L(q.d)}</p></article>`).join(''));
@@ -45,6 +46,16 @@
     W = Math.ceil(w / S); H = Math.ceil(h / S); cv.width = W; cv.height = H; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px'; g.imageSmoothingEnabled = false; moon = [w / 2 / S, y / S, r / S];
     title.style.setProperty('--r', r + 'px'); title.style.top = y + 'px';
   }
-  const draw = () => A.poster(g, W, H, t, moon); size(); draw(); addEventListener('resize', () => { size(); draw(); });
+  const draw = () => A.poster(g, W, H, t, moon, SEASON.snow); size(); draw(); addEventListener('resize', () => { size(); draw(); });
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => { if (!document.hidden && scrollY < top.clientHeight) { t++; draw(); } }, 130);
+
+  // snow over the whole page: thick over the poster, light over the text below. People who asked for less motion get none.
+  if (SEASON.snow && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const sc = $('snow'), s = sc.getContext('2d'), PX = 3; let last = 0, w = 0, h = 0; sc.hidden = false;
+    const fall = now => {
+      requestAnimationFrame(fall); if (document.hidden || now - last < 32) return; last = now; const a = Math.ceil(innerWidth / PX), b = Math.ceil(innerHeight / PX); if (a !== w || b !== h) { w = sc.width = a; h = sc.height = b; }
+      s.clearRect(0, 0, w, h); snowfall(s, w, h, now / 1000, { y: scrollY / PX, many: scrollY < top.clientHeight * .7 ? 2.4 : .5, edge: true });
+    };
+    requestAnimationFrame(fall);
+  }
 }

@@ -40,6 +40,7 @@ function makeSound(ac) {
   const rim = (to, t, v = .3) => { osc(to, t, 'square', 420, 380, .035, v * .4); noise(to, t, 'bandpass', 1700, 1500, 3, .04, v); };
   const wood = (to, t, v = .3, f = 860) => { osc(to, t, 'sine', f, f * .93, .07, v); osc(to, t, 'triangle', f * 1.52, f * 1.45, .035, v * .4); };
   const shake = (to, t, v = .1) => noise(to, t, 'highpass', 6500, 7500, .7, .035, v);
+  const bells = (to, t, v = .05) => { for (const f of [3150, 4200, 5300]) osc(to, t, 'sine', f * rnd(.99, 1.01), f, .11, v * .5); noise(to, t, 'highpass', 7200, 8200, .8, .06, v); }; // sleigh bells
   const gong = (to, t, v = .4, f = 180) => [1, 1.48, 2.09, 2.74, 3.61].forEach((k, i) => osc(to, t, 'sine', f * k * 1.015, f * k, 2.4 / (1 + i * .5), v / (1.4 + i)));
 
   // ---------- music: 16 steps a bar, digits are scale degrees, a-e go above 9 ----------
@@ -49,12 +50,14 @@ function makeSound(ac) {
     dinh: { bpm: 104, root: 62, scale: BAC, bright: .5, tranh: ['5.7.8.7.5.4.2.4.', '5.7.8.9.a...8.7.', '5.4.2.4.5...7.5.', '4.2.1.2.0...2.4.'], sao: ['', '', '', '', 'a.......9...8...', '7...8...a.......', '9...8...7...5...', '7.......5.......'], bass: ['0.....0.3.....3.', '0.....0.2.....2.', '1.....1.3.....3.', '3.....2.0.....0.'], beat: ['t..m..s.t.m.s.m.', 't..m..s.t.m.s.mm'], hot: ['..rs.s.sr.rs.srr'] },
     cho: { bpm: 122, root: 60, scale: BAC, bright: .7, tranh: ['7.78a.8.7.5.7...', '5.578.7.5.4.5...', '7.8.a.c.a.8.7.8.', '5.7.5.4.2.4.5...'], sao: ['', '', '', '', 'c...a.8.a.......', '8...a.8.7.......', 'a...c.a.8...7...', '5.......7.......'], bass: ['0...3...0...3.2.', '1...3...1...3.2.', '0...3...4...3.2.', '2...3...0...0...'], beat: ['t.s.m.s.t.sm..s.', 't.s.m.s.t.sm.mms'], hot: ['r..r.sr.r.srr.rs'] },
     tram: { bpm: 84, root: 57, scale: NAM, bright: .25, tranh: ['5.......8...7...', '....5.......4...', '3.......5...4...', '....2.......0...'], sao: ['', '', 'a...........9...', '8.......7.......', '', '', '7.......8.......', '5...............'], bass: ['0...............', '0.......1.......', '2...............', '1.......0.......'], beat: ['t.......m.....m.', 't.......m...m...'], hot: ['t..s..ts..t.s.tt'], drone: 1 },
+    // the Christmas event: the refrain of Jingle Bells (1857, public domain) on a full major scale, with sleigh bells
+    noel: { bpm: 100, root: 60, scale: [0, 2, 4, 5, 7, 9, 11], bright: .75, tranh: ['9...9...9.......', '9...9...9.......', '9...b...7.....8.', '9...............', 'a...a...a.....a.', 'a...9...9...9.9.', '9...8...8...9...', '8.......b.......', '9...9...9.......', '9...9...9.......', '9...b...7.....8.', '9...............', 'a...a...a.....a.', 'a...9...9...9.9.', 'b...b...a...8...', '7...............'], sao: ['', '', '', '', '', '', '', '', '', '', '', '9.......b.......', 'a...............', '9...............', '', '7.......e.......'], bass: ['7...4...7...4...', '7...4...7...4...', '7...4...7...4...', '7...4...7...4...', '3...7...3...7...', '7...4...7...4...', '8...5...8...5...', '4...8...4...8...', '7...4...7...4...', '7...4...7...4...', '7...4...7...4...', '7...4...7...4...', '3...7...3...7...', '7...4...7...4...', '4...8...4...8...', '7...4...7.......'], beat: ['b...b...b...b...', 'b...b...b.b.b.b.'], hot: ['t...m...t.t.m...'] },
     boss: { bpm: 142, root: 57, scale: NAM, bright: .8, tranh: ['5.5.8.5.7.5.4.3.', '5.5.8.5.a.9.8.7.', '3.3.7.3.5.4.3.2.', '4.4.8.4.7.8.9.a.'], sao: ['', '', '', '', 'a...a...9...8...', '7.......8.......', 'a...c...a...9...', 'a...............'], bass: ['0.0.0.0.3.3.2.2.', '0.0.0.0.4.4.3.3.', '1.1.1.1.0.0.0.0.', '2.2.2.2.3.3.4.4.'], beat: ['t.rst.r.t.rsttrs', 't.rst.r.t.rrtttt'], hot: ['s.s.s.s.s.s.srsr'] }
   };
-  const deg = (tr, c, shift = 0) => { const n = parseInt(c, 16); return tr.root + shift + tr.scale[n % 5] + 12 * Math.floor(n / 5) - 12; };
+  const deg = (tr, c, shift = 0) => { const n = parseInt(c, 16); return tr.root + shift + tr.scale[n % tr.scale.length] + 12 * Math.floor(n / tr.scale.length) - 12; };
   const at = (list, bar) => list[bar % list.length] || '';
   function stepNotes(tr, bar, s, t, len, heat) { // everything that starts on one sixteenth
-    const c = (at(tr.tranh, bar))[s], b = (at(tr.bass, bar))[s], f = (at(tr.sao, bar))[s], hit = (ch, v) => { if (ch === 't') drum(tone, t, .62 * v); if (ch === 'm') wood(tone, t, .17 * v, s % 8 ? 760 : 930); if (ch === 'r') rim(tone, t, .24 * v); if (ch === 's') shake(tone, t, .09 * v); };
+    const c = (at(tr.tranh, bar))[s], b = (at(tr.bass, bar))[s], f = (at(tr.sao, bar))[s], hit = (ch, v) => { if (ch === 't') drum(tone, t, .62 * v); if (ch === 'm') wood(tone, t, .17 * v, s % 8 ? 760 : 930); if (ch === 'r') rim(tone, t, .24 * v); if (ch === 's') shake(tone, t, .09 * v); if (ch === 'b') bells(tone, t, .05 * v); };
     if (c && c !== '.') { const m = deg(tr, c), g = ac.createGain(); g.gain.value = 1; g.connect(tone); g.connect(roomIn); pluck(g, t, m, .3, tr.bright, s % 8 === 0 && bar % 2 ? 2 : 0); if (s % 8 === 0) pluck(g, t + .035, m - 12, .16, tr.bright); }
     if (b && b !== '.') { const m = deg(tr, b, -12); pluck(tone, t, m, .34, .1); osc(tone, t, 'triangle', hz(m), hz(m), len * 3.2, .2, .008); }
     if (f && f !== '.') { const line = at(tr.sao, bar); let n = 1; while (s + n < 16 && line[s + n] === '.') n++; const g = ac.createGain(); g.connect(tone); g.connect(roomIn); flute(g, t, deg(tr, f, tr.root > 60 ? 0 : 12), n * len * .95, .1); }
@@ -135,6 +138,12 @@ function makeSound(ac) {
     babi: (g, t) => { for (let i = 0; i < 4; i++) osc(g, t + i * .2, 'sawtooth', 175 - i * 12, 105, .15, .34, .02); },
     moc: (g, t) => { osc(g, t, 'sawtooth', 52, 92, .9, .4, .25); noise(g, t, 'bandpass', 260, 700, 3, 1, .5, .3); for (let i = 0; i < 6; i++) wood(g, t + rnd(.1, .9), .2, rnd(180, 320)); },
     chan: (g, t) => { osc(g, t, 'sawtooth', 135, 58, 1, .5, .08); osc(g, t, 'square', 92, 44, 1, .25, .08); noise(g, t, 'bandpass', 620, 260, 1.2, .9, .5, .08); },
+    // the Christmas event
+    noel: (g, t) => { for (let i = 0; i < 3; i++) { osc(g, t + i * .27, 'sawtooth', 128 - i * 8, 84, .2, .36, .03); noise(g, t + i * .27, 'bandpass', 520, 300, 1.6, .16, .3, .02); } bells(g, t + .1, .16); bells(g, t + .4, .16); },
+    tuyet: (g, t) => { noise(g, t, 'lowpass', 2600, 500, .7, .22, .6); noise(g, t + .06, 'highpass', 4200, 6200, .7, .16, .2); osc(g, t, 'sine', 300, 110, .14, .3); },
+    tinh: (g, t) => { [0, 4, 7].forEach((k, i) => osc(g, t + i * .06, 'square', hz(84 - k), hz(80 - k), .06, .1)); bells(g, t + .1, .2); },
+    treo: (g, t) => { const k = [0, 4, 7, 12][Math.random() * 4 | 0]; osc(g, t, 'sine', hz(84 + k), hz(84 + k), .5, .22); osc(g, t, 'sine', hz(96 + k) * 1.003, hz(96 + k), .28, .09); bells(g, t, .08); },
+    chuong: (g, t) => { [0, 4, 7, 12, 7, 12, 16].forEach((k, i) => { osc(g, t + i * .13, 'sine', hz(72 + k), hz(72 + k), 1.1, .2); osc(g, t + i * .13, 'sine', hz(84 + k) * 1.004, hz(84 + k), .7, .1); bells(g, t + i * .13, .12); }); gong(g, t, .3, 262); },
     dau: (g, t) => { osc(g, t, 'triangle', 330, 120, .16, .5); noise(g, t, 'lowpass', 1300, 300, .8, .1, .5); },
     chan_don: (g, t) => gong(g, t, .45, 620),
     tim_dap: (g, t) => { osc(g, t, 'sine', 72, 44, .12, .7); osc(g, t + .17, 'sine', 64, 40, .14, .5); },
@@ -156,6 +165,9 @@ function makeSound(ac) {
     goi: (g, t) => { gong(g, t, .3, 420); [12, 9, 12].forEach((k, i) => flute(g, t + .1 + i * .17, 69 + k, .17, .16)); },
     mat: (g, t) => [7, 5, 3, 0].forEach((k, i) => flute(g, t + i * .19, 62 + k, .2, .15)),
     cuu: (g, t) => { [0, 2, 5, 7, 9, 12].forEach((k, i) => pluck(g, t + i * .07, 67 + k, .45, .8)); flute(g, t + .4, 86, .5, .13); },
+    cong_mo: (g, t) => { noise(g, t, 'bandpass', 260, 520, 5, .7, .5, .1); noise(g, t + .35, 'bandpass', 420, 240, 6, .55, .35, .08); drum(g, t + .95, .5, 95); [0, 7, 12].forEach((k, i) => pluck(g, t + .6 + i * .12, 69 + k, .4, .6)); },
+    cong_dong: (g, t) => { noise(g, t + .25, 'bandpass', 420, 230, 5, .4, .35, .06); drum(g, t + .72, .7, 85); },
+    qua_cong: (g, t) => { noise(g, t, 'bandpass', 260, 2400, .9, .8, .4, .35); [0, 5, 7, 12].forEach((k, i) => flute(g, t + i * .13, 69 + k, .3, .13)); },
     vao_dem: (g, t) => { gong(g, t, .55, 130); drum(g, t + .02, .7, 95); },
     ga_gay: (g, t) => { for (const [d, a, b, l] of [[0, 520, 720, .13], [.17, 640, 760, .1], [.3, 700, 1020, .24], [.55, 1020, 560, .55]]) { osc(g, t + d, 'sawtooth', a, b, l, .13, .02); osc(g, t + d, 'triangle', a * 2, b * 2, l, .1, .02); } },
     sua: (g, t) => { for (let i = 0; i < 2; i++) { osc(g, t + i * .19, 'sawtooth', 430, 210, .08, .24); noise(g, t + i * .19, 'bandpass', 900, 600, 1.4, .07, .34); } },

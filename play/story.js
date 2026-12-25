@@ -255,7 +255,7 @@ function storyNight(opening) { // at the start of a night, once the map stands r
   const s = tale(), i = CHAPTERS.findIndex(c => c.from === G.night); if (i >= 0) store.set('storyAt', JSON.stringify({ ...storySaves(), [i]: saveData() }));
   G.spots = []; G.halfTold = G.dawnTold = G.relayed = 0; G.cast = [];
   if (s.spots) for (let k = 0; k < s.spots.n; k++) { let q = freeSpot(260); for (let j = 0; j < 30 && G.spots.some(o => dist(o, q) < 330); j++) q = freeSpot(260); G.spots.push({ x: q.x, y: q.y, t: 0, done: 0 }); }
-  const go = () => toast(opening, 3200); if (G.heard) { G.heard = 0; go(); } else talk(s.start, go);
+  const go = () => toast(opening, 3200); if (G.heard) { G.heard = 0; afterCross(go); } else afterCross(() => talk(s.start, go));
 }
 const spotsLeft = () => G.story ? G.spots.filter(q => !q.done) : [];
 const nextSpot = () => spotsLeft().sort((a, b) => dist(a, G.p) - dist(b, G.p))[0];
@@ -291,7 +291,7 @@ const TALK = { lines: null, i: 0, n: 0, wait: 0, done: null };
 const nameOf = id => T(FOLK[id]?.n || BOSS_NAME[id] || WHO[id]), faceOf = (id, f = 0) => FOLK[id] ? A.npc(id, f) : FOES[id] ? A.foe(id, f) : A.hero(id, f);
 function talk(lines, done) {
   Object.assign(TALK, { lines, i: 0, done: done || null }); mode = 'talk'; mouse.down = false; sticks.l = sticks.r = null; bladeHeld = false; for (const k in keys) keys[k] = 0;
-  clearTimeout(toastT); $('toast').classList.remove('on'); for (const id of ['hint', 'goal', 'pause', 'rest']) $(id).hidden = true; $('pads').classList.remove('on');
+  clearTimeout(toastT); $('toast').classList.remove('on'); for (const id of ['hint', 'goal', 'pause']) $(id).hidden = true; $('pads').classList.remove('on');
   for (const e of G.foes) e.hit = 0; const p = G.p, b = G.boss, here = new Set([G.hero, '', '#', pet(), 'trang', b && !b.dead ? b.k : '']), ids = [...new Set(lines.map(l => l[0]))].filter(id => !here.has(id)); let side = 0, large = b && !b.dead && b.x > p.x ? 1 : 0; // people gather around the hero, guardians further out and away from a living boss
   G.cast = ids.map(id => { const big = FOES[id]?.boss, k = big ? large++ : side++, x = p.x + (big ? (k % 2 ? -96 : 96) : (k % 2 ? -1 : 1) * (38 + (k >> 1) * 30)), y = p.y + (big ? -26 : (k >> 1) * 12 - 4); return { id, x: clamp(x, 40, WW - 40), y: clamp(y, 60, WH - 20) }; });
   showLine(); TALK.wait = .5; // whoever is in the middle of a fight should not skip the first line by accident

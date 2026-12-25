@@ -55,14 +55,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .touch #toast{bottom:auto;top:222px}.touch #hint{bottom:auto;top:274px}@media(max-height:480px){.touch #toast{top:98px}.touch #hint{top:auto;bottom:12px;font-size:14px;max-width:calc(100vw - 420px)}}
 #pads{display:none}.touch #pads.on{display:block}
 #pause{position:fixed;left:8px;bottom:8px;z-index:2;background:rgba(16,33,43,.7);font-size:14px}
-#pause[hidden],#rest[hidden]{display:none}
-#rest{position:fixed;top:8px;right:8px;z-index:2;background:var(--pink);color:var(--ink)}
+#pause[hidden]{display:none}
+#pause,#pads,#goal{transition:opacity .3s}.crossing #pause,.crossing #pads,.crossing #goal,.crossing #toast,.crossing #deal{opacity:0;pointer-events:none}
+#night{position:fixed;left:50%;top:76%;transform:translate(-50%,12px);z-index:2;display:grid;gap:2px;text-align:center;width:max-content;max-width:94vw;pointer-events:none;opacity:0;transition:opacity .35s,transform .5s}#night.on{opacity:1;transform:translate(-50%,0)}#night b{font:400 clamp(30px,6vw,54px)/1.15 Bungee,'Be Vietnam Pro',sans-serif}#night span{font-weight:600;font-size:clamp(16px,2.4vw,20px);color:var(--pink)}
 .cards.pets canvas{height:60px}.cards .lost{display:grid;gap:4px;align-content:start;padding:14px;background:rgba(23,49,61,.6);border:2px dashed #35606c;font-size:14px;line-height:1.4;color:#b9d6d2}.stall{grid-template-columns:repeat(4,minmax(0,1fr))}.stick{position:sticky;bottom:-20px;z-index:1}
 @media(max-width:640px){.cards.fuse button{grid-template-columns:minmax(0,1fr)}.cards.fuse .mix canvas{grid-row:auto;height:34px;width:auto}.cards,.cards.fuse{grid-template-columns:minmax(0,1fr)}.cards button{grid-template-columns:96px minmax(0,1fr);column-gap:12px}.cards button canvas{grid-row:1/9;height:64px;width:84px;object-fit:contain;align-self:center}.cards.pets{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.pets button,.cards.pets .lost{grid-template-columns:minmax(0,1fr);padding:10px;min-width:0}.cards.pets button canvas,.cards.pets .lost canvas{grid-row:auto;height:52px;width:auto;justify-self:start}}
 .shopping #view{cursor:default}.shopping #toast{bottom:auto;top:64px}
 #deal{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(94vw,640px);padding:10px 12px 10px 14px;background:rgba(16,33,43,.94);font-size:14px;line-height:1.35}
 #deal[hidden]{display:none}#deal canvas{height:44px;width:auto;flex:none}#deal div{flex:1 1 auto}#deal button{flex:none;background:var(--pink);color:var(--ink);font-weight:700}#deal .why{color:var(--pink);font-weight:700}
 .touch.shopping #pause{top:60px;right:8px}
+#deal.gate{bottom:calc(var(--s)*54);max-width:min(94vw,520px);pointer-events:none}.touch #deal.gate{bottom:268px}@media(max-height:480px){#deal.gate canvas{height:32px}.touch #deal.gate{bottom:52px;max-width:calc(100vw - 500px)}}
 @media(max-width:640px){#deal{width:94vw;gap:10px}.touch #deal{bottom:150px}}
 @media(max-height:480px){.touch #deal{max-width:calc(100vw - 280px);bottom:8px}}
 #talk{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;width:min(94vw,720px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;padding:16px 18px;background:rgba(12,30,40,.96);border:2px solid var(--moon);cursor:pointer}
@@ -75,24 +77,33 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .tale .scene{position:relative;flex:none;width:270px;height:170px;display:flex;justify-content:center;align-items:flex-end}.tale canvas{position:relative;height:100px;width:auto;margin:0 -7px}.tale canvas:first-child{position:absolute;top:0;left:50%;height:150px;margin-left:-75px}
 .tale .words{display:grid;gap:8px;justify-items:start}.tale small{color:var(--pink);font-weight:700;font-size:16px}.tale b{font:400 clamp(24px,4vw,34px)/1.25 Bungee,'Be Vietnam Pro',sans-serif}.tale i{font-style:normal;font-weight:700;font-size:18px;background:var(--pink);color:var(--ink);padding:9px 24px;margin-top:4px}
 @media(max-width:640px){.tale{flex-direction:column;gap:12px;padding:16px;text-align:center}.tale .scene{height:140px}.tale canvas{height:84px}.tale canvas:first-child{height:124px;margin-left:-62px}.tale .words{justify-items:center;width:100%}.tale i{width:100%}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+/* events: the banner under the story, and the panel it opens */
+.tale.fest{border-color:#ff7a6b;background:#5a2436;padding:16px 26px}.tale.fest:hover{background:#6d2c42}.tale.fest .scene{width:240px;height:136px}.tale.fest canvas,.tale.fest canvas:first-child{position:static;width:100%;height:100%;margin:0;object-fit:cover}.tale.fest small{color:#ffe07a}.tale.fest b{font-size:clamp(21px,3.2vw,27px)}.tale.fest i{background:#ffe07a;font-size:16px;padding:7px 20px}
+.evpic canvas{width:100%;height:clamp(150px,30vh,300px);object-fit:cover;object-position:50% 78%;border:3px solid var(--moon)}.cards .step{display:grid;gap:4px;align-content:start;padding:14px;background:var(--night);font-size:14px;line-height:1.4}.prize{display:flex;gap:16px;align-items:center;background:var(--night);padding:12px 16px;font-size:15px}.prize canvas{height:64px;width:auto;flex:none}
+@media(max-width:640px){.tale.fest{padding:14px}.tale.fest .scene{width:100%;height:120px}.cards .step{grid-template-columns:56px minmax(0,1fr);column-gap:12px}.cards.small .step canvas{grid-row:1/9;height:48px;width:56px;object-fit:contain}}
+@media(prefers-reduced-motion:reduce){#toast,#night{transition:none}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Ma Rằm"></canvas>
 <div id="toast" role="status"></div><div id="hint" role="status" hidden></div>
 <div id="goal" role="status" hidden></div>
 <div id="deal" role="status" hidden></div>
+<div id="night" role="status"></div>
 <div id="talk" role="dialog" aria-live="polite" hidden></div>
 <div id="pads"><button id="bSwap"></button><button id="bBomb"></button><button id="bSkill"></button><button id="bUlt"></button><button id="bBlade"></button></div>
-<button id="pause" hidden></button><button id="rest" hidden></button>
+<button id="pause" hidden></button>
 <div class="panel" id="panel"><div id="box"><h1>Ma Rằm</h1></div></div>
 <script src="../design/art.js"></script>
 <script src="audio.js"></script>
 <script src="pad.js"></script>
 <script src="shop.js"></script>
+<script src="gate.js"></script>
 <script src="rank.js"></script>
 <script src="blade.js"></script>
 <script src="pets.js"></script>
 <script src="glow.js"></script>
+<script src="season.js"></script>
+<script src="event.js"></script>
+<script src="noel.js"></script>
 <script src="boss.js"></script>
 <script src="goal.js"></script>
 <script src="endless.js"></script>

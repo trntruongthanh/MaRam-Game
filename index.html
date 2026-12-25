@@ -59,22 +59,28 @@ dt,dd{margin:0;padding:11px 0;border-top:1px solid #2d5a66}dt{color:var(--soft)}
 .last{background:#ff9bb3;color:var(--ink);text-align:center}.last .in{display:grid;justify-items:center;gap:20px}.last img{width:132px;image-rendering:pixelated;border:4px solid var(--ink)}.last .go{font-size:24px}
 .see{display:inline-block;text-wrap:balance;background:var(--moon);color:var(--ink);font-family:Bungee,'Be Vietnam Pro',sans-serif;text-decoration:none;font-size:19px;line-height:1.3;padding:.6em 1.1em;border:3px solid var(--ink)}
 .see:hover{background:#fff}.cream .see{background:var(--ink);color:var(--moon)}.cream .see:hover{background:#1d4c59}
+#snow{position:fixed;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;z-index:3}
+/* the event that is on, right under the poster */
+.event{background:#7a2233;border-block:4px solid #ffe07a;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}.event[hidden]{display:none}.event>canvas{width:100%;height:100%;min-height:300px;max-height:460px;object-fit:cover;object-position:50% 80%}.event div{padding:clamp(24px,4vw,56px) max(5vw,16px) clamp(28px,4vw,56px) clamp(20px,4vw,56px);display:grid;gap:14px;justify-items:start}.event small{color:#ffe07a;font-weight:700;font-size:17px}.event .go{background:#ffe07a;color:var(--ink);font-size:21px}.event .go:hover{background:#fff1c9}
+@media(max-width:760px){.event{grid-template-columns:minmax(0,1fr)}.event>canvas{min-height:0;height:210px}}
 footer{background:var(--deep);padding:26px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;align-items:center;font-size:15px}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}
 @media(max-width:900px){.team,.pets,.guns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.lands article,.lands article:nth-child(2),.how,.guns{grid-template-columns:minmax(0,1fr)}.lands article:nth-child(2) .shot{order:0}.stand{height:140px}.stand canvas{height:112px}}
 </style></head><body>
+<canvas id="snow" aria-hidden="true" hidden></canvas>
 <header class="poster" id="top">
 <canvas id="poster" role="img" aria-label="Ba người giữ làng đứng dưới trăng rằm, quanh họ là ma trơi, Ông Ba Bị và Chằn Tinh"></canvas>
 <div class="bar"><span></span><div class="lang" role="group" aria-label="Tiếng Việt / English"><button id="vi">VN</button><button id="en">EN</button></div></div>
 <div class="title"><h1>Ma Rằm</h1><p data-en="Ghosts of the full moon">Giữ làng mười lăm đêm trăng</p><a class="go" href="play/index.html" data-en="Play now">Chơi ngay</a></div>
 </header>
 <main>
+<section class="event" id="event" hidden></section>
 <section class="band"><div class="in"><h2 data-en="Three lands, three bosses">Ba vùng đất, ba con trùm</h2>
 <p class="lead" data-en="The moon grows fuller every night, and more ghosts come for the village. Last fifteen nights to win.">Mỗi đêm trăng tròn thêm một chút, ma quỷ kéo về làng cũng đông hơn. Trụ qua đủ mười lăm đêm là thắng.</p><div class="lands" id="lands"></div></div></section>
 <section class="band deep"><div class="in"><h2 data-en="Five villagers, five ways to fight">Năm người giữ làng, năm cách đánh</h2>
 <p class="lead" data-en="Three are ready from the start, two join later.">Ba người có sẵn, hai người mở thêm khi chơi.</p><div class="team" id="team"></div>
-<h2 class="sub2" data-en="Nine companions, the rarer the stronger">Chín con vật đi theo, càng hiếm càng mạnh</h2><p class="lead" data-en="Mực is yours from the start. The others have to be found: glowing monsters, pack leaders and bosses sometimes bring one. Once found it is yours for good.">Mực có sẵn từ đầu. Các con khác phải tìm: quái phát sáng, quái đầu đàn và trùm đôi khi dẫn theo một con. Tìm được là của bạn mãi mãi.</p><div class="team pets" id="pets"></div></div></section>
+<h2 class="sub2" data-en="Ten companions, the rarer the stronger">Mười con vật đi theo, càng hiếm càng mạnh</h2><p class="lead" data-en="Mực is yours from the start. The others have to be found: glowing monsters, pack leaders and bosses sometimes bring one. The Reindeer is won in the Christmas event. Once found it is yours for good.">Mực có sẵn từ đầu. Các con khác phải tìm: quái phát sáng, quái đầu đàn và trùm đôi khi dẫn theo một con. Riêng Tuần Lộc là phần thưởng của sự kiện Noel. Tìm được là của bạn mãi mãi.</p><div class="team pets" id="pets"></div></div></section>
 <section class="band cream"><div class="in"><h2 data-en="Fuse guns out of household things">Ghép súng từ đồ trong nhà</h2>
 <p class="lead" data-en="Six basic guns, five fused ones. Upgrade a gun, find its ingredient, then fuse it at the village shop.">Sáu khẩu gốc, năm khẩu ghép. Nâng cấp súng, tìm đủ nguyên liệu rồi ghép ở cửa hàng.</p><div class="guns" id="guns"></div></div></section>
 <section class="band"><div class="in"><h2 data-en="How to play">Cách chơi</h2><div class="how">
@@ -85,5 +91,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}
 <script src="design/art.js"></script>
 <script src="play/rank.js"></script>
 <script src="play/pets.js"></script>
+<script src="play/season.js"></script>
 <script src="site.js"></script>
 </body></html>
