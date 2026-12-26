@@ -1,5 +1,5 @@
 // Drawing: the level, everyone in it, the light of the night, and the bars on top.
-const VIEW = { W: 480, H: 270, S: 3, how: 'keys' }, eye = () => VIEW.how === 'touch' ? .6 : .67; // how far down the screen the hero stands; higher on a phone, above the buttons
+const VIEW = { W: 480, H: 270, S: 3, how: 'keys' }, eye = () => VIEW.how === 'touch' ? .54 : .67; // how far down the screen the hero stands; higher on a phone, above the buttons
 const cv = $('view'), g = cv.getContext('2d'), hv = $('hud'), u = hv.getContext('2d'); let dark = null, dk = null;
 function camera(dt) { // looks ahead of the run, and up or down only when it has to
   const { W, H } = VIEW, c = G.cam, a = LV.arena, k = 1 - Math.exp(-dt * 4.5); c.lx += ((h.face * 34 + h.vx * .16) - c.lx) * (1 - Math.exp(-dt * 2.6)); let tx = h.x + c.lx - W / 2; if (a && (G.fight || G.boss)) tx = clamp((h.x + (G.boss?.x ?? h.x)) / 2 - W / 2, a.x0 * TS - 40, Math.max(a.x0 * TS - 40, a.x1 * TS + 40 - W));
