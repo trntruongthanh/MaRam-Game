@@ -5,9 +5,9 @@
 <p align="center"><a href="https://maram-game.trntruongthanh.workers.dev/play/"><b>▶ Chơi ngay</b></a> · <a href="https://maram-game.trntruongthanh.workers.dev/">Trang chủ</a></p>
 <p align="center">Tác giả: <a href="https://github.com/trntruongthanh"><b>Thanh Tran</b></a></p>
 
-Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duyệt. Mỗi đêm trăng tròn thêm một chút, và ma quỷ kéo về làng đông hơn một chút. Bạn phải trụ qua đủ mười lăm đêm.
+Game hành động pixel art nhìn ngang, chơi ngay trên trình duyệt. Mỗi đêm trăng tròn thêm một chút, và ma quỷ kéo về làng đông hơn một chút. Bạn phải trụ qua đủ mười lăm đêm.
 
-*A top-down pixel art survival shooter set in the Vietnamese countryside. [English summary below](#english).*
+*A side-scrolling pixel art action game set in the Vietnamese countryside. [English summary below](#english).*
 
 ## Trong game có gì
 
@@ -39,18 +39,20 @@ Game bắn súng pixel art nhìn từ trên xuống, chơi ngay trên trình duy
 
 | | Máy tính | Điện thoại | Tay cầm |
 |---|---|---|---|
-| Di chuyển | WASD hoặc phím mũi tên | Kéo bên trái màn hình | Cần bên trái hoặc nút mũi tên |
-| Ngắm và bắn | Chuột, hoặc giữ K hay C để bắn và tự ngắm | Giữ nút đỏ để tự ngắm và bắn, kéo để tự ngắm | Giữ RT để bắn và tự ngắm, gạt cần bên phải để tự ngắm |
-| Kỹ năng | Space | Nút kỹ năng | A hoặc LB |
-| Ulti của súng | F | Nút Ulti | RB |
-| Đánh gần | Giữ V (3 để đổi món) | Giữ nút hình vũ khí | Nhấn giữ cần bên phải |
-| Ném bom | Q hoặc chuột phải | Nút trái dừa | B hoặc LT |
-| Đổi súng | 1, 2 hoặc lăn chuột | Nút hình súng | Y |
-| Nạp đạn | R | Tự nạp khi hết băng | X |
-| Mua đồ trong cửa hàng | E, Space hoặc Enter | Bấm nút trên thẻ món đồ | A |
-| Tắt tiếng, tạm dừng | M, Esc | Nút Dừng | Menu (Start) để dừng |
+| Chạy, leo dây | A D và W, hoặc phím mũi tên | Kéo bên trái màn hình | Cần bên trái |
+| Nhảy, nhảy đôi | Space | Nút Nhảy | A |
+| Lăn né | Shift hoặc X | Nút Lăn | B |
+| Chém | Chuột trái hoặc V | Nút Chém | X |
+| Bắn, tự ngắm | Chuột phải hoặc C | Giữ nút Bắn | Y hoặc RT |
+| Kỹ năng | G | Nút Chiêu | LT |
+| Ulti của súng | R | Nút Ulti | RB |
+| Uống nước dừa | Q | Nút Uống | LB |
+| Ném dừa nổ | B | Nút Bom | Nhấn cần bên phải |
+| Đổi súng | Z | Nút Đổi | Select |
+| Lấy đồ, mua, qua cổng | F | Nút hiện ra khi đứng cạnh | RB |
+| Tạm dừng | Esc hoặc P | Nút Dừng | Start |
 
-Tên nút theo tay cầm Xbox. Cắm hoặc kết nối tay cầm rồi bấm một nút bất kỳ là chơi được, kể cả trong menu; tay cầm PlayStation và Nintendo hiện đúng tên nút của mình.
+Bản nhìn từ trên xuống là thế giới phụ, vào qua Cổng Trời trên trang chủ hoặc mở `play/cu.html`, có tiếng Anh và sự kiện Noel. Bản nhìn ngang hiện chỉ có tiếng Việt.
 
 ## Chạy trên máy
 
@@ -74,7 +76,10 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 | Tệp | Nội dung |
 |---|---|
 | `index.html`, `site.js` | Trang chủ của website |
-| `play/index.html` | Trang game và giao diện |
+| `play/index.html` | Trang game nhìn ngang và giao diện |
+| `play/ngang/` | Toàn bộ luật chơi bản nhìn ngang; mọi con số nằm trong `stuff.js` |
+| `play/cu.html` | Thế giới phụ nhìn từ trên xuống, dùng các tệp dưới đây |
+| `play/portal.js` | Cổng Trời, lối từ game chính sang thế giới phụ |
 | `play/game.js` | Luật chơi, map, quái, trùm |
 | `play/shop.js` | Cửa hàng trong làng: đi lại, mua đồ, nâng và ghép súng |
 | `play/gate.js` | Cổng làng sang đêm mới và hiệu ứng chuyển cảnh |
@@ -102,7 +107,7 @@ Game viết bằng JavaScript thuần và Canvas, không dùng thư viện. Toà
 
 ## English
 
-**Ma Rằm** ("ghosts of the full moon") is a top-down pixel art survival shooter by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns in five ranks, each with its own ultimate, five melee weapons in the same ranks, ten companions in the same ranks to find, villagers to rescue, nights of fog, rain and blood moon, a goal every night, a red gate that leads to harder nights with better rewards, a shrine that trades charms for curses, an endless mode after the fifteenth, a three-chapter story mode, and seasonal events on a map of their own (Christmas is on now). Open `play/index.html` in a browser to play, and switch to English with the button on the title screen. All art and sound is generated in code, with no libraries.
+**Ma Rằm** ("ghosts of the full moon") is a side-scrolling pixel art action game by **Thanh Tran**. Defend a Vietnamese village for fifteen nights as the moon grows fuller and the monsters multiply. It has three maps, three bosses, fusible folk-made guns in five ranks, each with its own ultimate, five melee weapons in the same ranks, ten companions in the same ranks to find, villagers to rescue, nights of fog, rain and blood moon, a goal every night, a red gate that leads to harder nights with better rewards, a shrine that trades charms for curses, an endless mode after the fifteenth, a three-chapter story mode, and seasonal events on a map of their own (Christmas is on now). Open `play/index.html` in a browser to play, in Vietnamese for now; the older top-down version at `play/cu.html` also speaks English. All art and sound is generated in code, with no libraries.
 
 ## Tác giả
 

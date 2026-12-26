@@ -2,7 +2,7 @@
 // This file holds what every event shares: the banner, the start, collecting things and bringing them to the middle of the map, the stages, the boss, the end and the records.
 // What belongs to one event (map, monsters, boss, looks, texts) is in a file of its own that adds an entry to EVENTS, such as noel.js.
 //
-// To add an event: write play/<name>.js with EVENTS.<name> = {...} like noel.js, load it in play/index.html after this file, list it in FILES in sw.js,
+// To add an event: write play/<name>.js with EVENTS.<name> = {...} like noel.js, load it in play/cu.html after this file, list it in FILES in sw.js,
 // add its words to EVENT_TEXT in season.js and its picture to `scene` in design/art.js, then set SEASON.event to its name.
 //
 // An entry has: map (one map, same shape as MAPS in game.js), foes and boss (added to FOES), moves (how its own monsters walk), radius (props that block the way),

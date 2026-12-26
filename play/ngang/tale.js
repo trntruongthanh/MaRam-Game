@@ -1,0 +1,241 @@
+// Story mode, "The promise of the full moon": all its words, as in the top-down game. A line is [speaker, Vietnamese, English].
+// run.js plays them. mood: kind of night. who: the villager to free. spots: things to find.
+const TALE = { n: ['Lời hứa đêm rằm', 'The promise of the full moon'], d: ['Tiếng trống đình đã câm, bé Bi mất tích giữa đêm không trăng. Ba người, ba chương, mười lăm đêm để tìm lại một lời hứa cả làng đã quên.', 'The village drum has gone silent and Little Bi has vanished on a moonless night. Three heroes, three chapters and fifteen nights to recover a promise the whole village forgot.'] };
+const CHAPTERS = [
+  { from: 1, hero: 'ti', n: ['Tiếng trống câm', 'The silent drum'], d: ['Tí đi tìm bé Bi quanh Sân Đình.', 'Tí searches the Village Hall for Little Bi.'] },
+  { from: 6, hero: 'man', n: ['Cây quên tên', 'The tree without a name'], d: ['Mận tìm thứ đang siết lấy Chợ Nổi.', 'Mận hunts for what is strangling the Floating Market.'] },
+  { from: 11, hero: 'tu', n: ['Người gác đêm', 'The night watchman'], d: ['Bác Tư vào Rừng Tràm trả một món nợ cũ.', 'Uncle Tư enters the Cajuput Forest to settle an old debt.'] }
+];
+const WHO = { ti: ['Tí', 'Tí'], man: ['Mận', 'Mận'], tu: ['Bác Tư', 'Uncle Tư'], muc: ['Mực', 'Mực'], trang: ['Tiếng gọi trong rừng', 'A voice in the forest'] }; // everyone else is named in FOLK or BOSS_NAME
+
+// One entry a night. mood: kind of night. who: the villager to rescue. task: the goal of the night.
+// spots: things to find, n of them, look: art, hold: seconds to stand there, bits: a line shown for each one found.
+// start, saved, half, dawn: scenes. A line is [speaker, Vietnamese, English]; '' is the narrator and '#' a title card.
+const STORY = {
+  1: {
+    who: 'nuoc', task: ['Tìm người đã thấy bé Bi', 'Find whoever saw Little Bi'],
+    start: [
+      ['#', 'Chương 1: Tiếng trống câm', 'Chapter 1: The silent drum'],
+      ['', 'Làng Rằm, đêm mùng một. Trời không trăng, và trống đình không kêu.', 'Rằm village, the first night of the month. There is no moon, and the village drum makes no sound.'],
+      ['ti', 'Bi ơi! Bi! Khuya rồi em chạy đi đâu vậy?', 'Bi! Bi! Where did you run off to at this hour?'],
+      ['muc', 'Gâu! Gâu gâu!', 'Woof! Woof woof!'],
+      ['ti', 'Dép của Bi rớt giữa sân. Khoan, cái gì sáng sáng ngoài kia? Ma trơi!', 'That is Bi\'s sandal, in the middle of the yard. Wait, what is glowing out there? Ghost flames!'],
+      ['tu', 'Tí! Vô nhà mau! Trống câm rồi, tụi nó không còn sợ gì nữa đâu.', 'Tí! Get inside! The drum is dead, there is nothing left for them to fear.'],
+      ['ti', 'Bi còn ở ngoài đó, bác Tư. Con không vô.', 'Bi is still out there, Uncle Tư. I am not going in.']],
+    saved: [
+      ['nuoc', 'Bà thấy rồi! Một ông già cao lêu nghêu, vác cái bị to. Ổng bồng bé Bi đi mất!', 'I saw it! A tall, crooked old man with a huge sack. He carried Little Bi away!'],
+      ['ti', 'Ông Ba Bị? Đó là chuyện người lớn hù con nít mà!', 'The Sack Man? But that is just a story to scare children!']],
+    dawn: [
+      ['tu', 'Qua được một đêm. Trăng còn tròn dần tới rằm, mà trăng càng tròn thì tụi nó càng đông.', 'One night down. The moon keeps growing until the fifteenth, and the fuller it gets, the more of them come.'],
+      ['ti', 'Vậy con có mười bốn đêm để đem Bi về.', 'Then I have fourteen nights to bring Bi home.']]
+  },
+  2: {
+    who: 'trong', task: ['Cứu ông trùm trống', 'Rescue the drum master'],
+    start: [
+      ['ti', 'Con đánh thử rồi. Mỗi đêm trống gượng được đúng một tiếng, rồi tắt.', 'I tried the drum. It manages a single beat each night, then dies.'],
+      ['nuoc', 'Hỏi ông trùm trống đó con. Mà từ chiều tới giờ không ai thấy ổng.', 'Ask the drum master, dear. Only, nobody has seen him since the afternoon.']],
+    saved: [
+      ['trong', 'Trống rách từ ba năm trước. Tui vá tạm rồi giấu luôn. Có một người biết, mà người đó dặn tui đừng nói.', 'The drum tore three years ago. I patched it and kept quiet. One other person knew, and they told me to say nothing.'],
+      ['ti', 'Ai vậy bác?', 'Who was it?'],
+      ['trong', 'Thôi, để người ta tự nói. Tui giữ cho trống kêu thêm được vài tiếng, con cứ đi tìm em.', 'Let them tell you themselves. I can coax a few more beats out of it. You go and find Bi.']],
+    dawn: [
+      ['trong', 'Ngày xưa rằm nào làng cũng đánh ba hồi trống, thắp đèn, thắp nhang. Ông nội tui nói đó là một lời hứa.', 'Every full moon the village used to beat the drum three times and light lanterns and incense. My grandfather called it a promise.'],
+      ['ti', 'Hứa với ai?', 'A promise to whom?'],
+      ['trong', 'Ổng chưa kịp kể. Mà cũng không ai hỏi.', 'He never got to tell me. And nobody ever asked.']]
+  },
+  3: {
+    mood: 'suong', who: 'ren', task: ['Lần theo 4 vỏ ốc bé Bi rải dọc đường', 'Follow the 4 shells Little Bi dropped along the way'],
+    spots: { n: 4, look: 'oc', bits: [['Vỏ ốc của Bi! Em ấy đi hướng này.', 'One of Bi\'s shells! They came this way.'], ['Dấu chân to bên cạnh. Bước rất chậm.', 'Big footprints beside it. Very slow steps.'], ['Chỗ này có lót lá chuối, như cho ai nằm ngủ.', 'Banana leaves laid out here, as if for someone to sleep on.'], ['Vỏ ốc cuối cùng, ngay trước đình.', 'The last shell, right in front of the hall.']] },
+    start: [
+      ['ti', 'Sương dày quá. Nhưng đi đâu Bi cũng rải vỏ ốc cho khỏi lạc đường về.', 'The fog is so thick. But wherever Bi goes, shells get dropped to mark the way home.'],
+      ['muc', 'Gâu!', 'Woof!'],
+      ['ti', 'Giỏi lắm Mực, đánh hơi đi!', 'Good dog, Mực. Go on, sniff them out!']],
+    saved: [
+      ['ren', 'Tao thấy ổng đi ngang lò rèn. Lạ lắm nghe, ổng lùa ma trơi vô bị rồi cột miệng lại.', 'I saw him pass the forge. Strangest thing: he was herding ghost flames into his sack and tying it shut.'],
+      ['ti', 'Ổng bắt ma? Vậy ổng bắt Bi làm gì?', 'He catches ghosts? Then what does he want with Bi?']],
+    dawn: [
+      ['ti', 'Dấu vỏ ốc đi một vòng quanh làng rồi về lại đình. Giống như ổng đang đi tuần.', 'The shells make a full circle around the village and back to the hall. As if he were on patrol.'],
+      ['tu', '...', '...'],
+      ['ti', 'Bác Tư? Bác biết gì phải không?', 'Uncle Tư? You know something, don\'t you?'],
+      ['tu', 'Đi tìm thầy đồ đi con. Sổ làng thầy giữ.', 'Go and find the old scholar. He keeps the village book.']]
+  },
+  4: {
+    mood: 'mau', who: 'do', task: ['Nhặt lại 3 trang sổ làng bị xé', 'Recover 3 torn pages of the village book'],
+    spots: { n: 3, look: 'bua', bits: [['Trang 1: "Làng ta có ba người gác trăng."', 'Page 1: "Our village has three keepers of the moon."'], ['Trang 2: "Người thứ nhất giữ trẻ con và những hồn ma đi lạc."', 'Page 2: "The first watches over children and lost ghosts."'], ['Trang 3: "Rằm nào cũng gọi tên họ. Đừng để ai quên."', 'Page 3: "Call their names every full moon. Let no one forget."']] },
+    start: [
+      ['', 'Trăng đỏ như than. Trang giấy cũ bay khắp sân.', 'The moon glows red as embers. Old pages blow across the yard.'],
+      ['ti', 'Sổ làng bị xé rồi! Con ma nào lại đi xé sách?', 'The village book is torn apart! What kind of ghost rips up a book?']],
+    saved: [
+      ['do', 'Tụi nó xé sổ vì trong đó có tên. Thần mà không ai nhớ tên thì lâu ngày hóa thành ma, con à.', 'They tore the book because it holds names. A guardian whose name is forgotten slowly turns into a monster, child.']],
+    dawn: [
+      ['do', 'Ba người gác trăng. Một người giữ trẻ con. Một người giữ rễ, giữ nước. Một người giữ tiếng trống.', 'Three keepers of the moon. One guards the children. One guards the roots and the water. One guards the drum.'],
+      ['ti', 'Gác trăng để làm gì hả thầy?', 'What do they guard the moon from, sir?'],
+      ['do', 'Trang đó mất rồi. Nhưng người giữ trẻ con thì thầy đoán được: ba bị, chín quai, mười hai con mắt.', 'That page is gone. But I can guess who guards the children: three sacks, nine straps and twelve eyes.'],
+      ['ti', 'Ông Ba Bị!', 'The Sack Man!']]
+  },
+  5: {
+    task: ['Hạ Ông Ba Bị, tìm bé Bi', 'Beat the Sack Man and find Little Bi'],
+    start: [
+      ['babi', 'Ba bị... chín quai... mười hai con mắt...', 'Three sacks... nine straps... twelve eyes...'],
+      ['ti', 'Trả Bi lại cho tôi!', 'Give Bi back!'],
+      ['babi', 'Trăng sắp sáng. Đứa nào còn thức... phải vô bị hết.', 'The moon is rising. Any child still awake... must go into the sack.']],
+    half: [
+      ['babi', 'Ngủ đi... nằm im... đừng để nó nghe tiếng...', 'Sleep now... lie still... do not let it hear you...'],
+      ['ti', 'Nó? Nó nào?', 'It? Who is "it"?']],
+    dawn: [
+      ['', 'Cái bị lớn nhất bung ra. Trong đó không có xương, chỉ có chiếu, gối, và sáu đứa nhỏ đang ngáp.', 'The largest sack falls open. There are no bones inside, only mats, pillows and six yawning children.'],
+      ['be', 'Anh Tí? Sao anh la lớn vậy, tụi em đang ngủ mà.', 'Tí? Why are you shouting? We were asleep.'],
+      ['babi', 'Đủ không? Để ta đếm. Sáu đứa. Mười hai con mắt. Còn đủ.', 'Are they all here? Let me count. Six children. Twelve eyes. All here.'],
+      ['ti', 'Mười hai con mắt... là mắt của tụi nhỏ. Ông giấu tụi nó để bảo vệ!', 'Twelve eyes... they are the children\'s eyes. You were hiding them to keep them safe!'],
+      ['babi', 'Lâu quá không ai gọi tên, ta quên mình là ai. Chỉ còn nhớ phải giấu con nít, vì Chằn Tinh sắp dậy.', 'No one called my name for so long that I forgot who I was. I only knew to hide the children, because the Ogre King is waking.'],
+      ['babi', 'Nó muốn nuốt trăng rằm. Rễ cây ngoài Chợ Nổi đang nhốt nó, mà rễ sắp buông rồi. Đi mau.', 'It wants to swallow the full moon. The roots at the Floating Market hold it down, and they are letting go. Hurry.']]
+  },
+  6: {
+    who: 'chai', task: ['Cứu bác chài', 'Rescue the fisherman'],
+    start: [
+      ['#', 'Chương 2: Cây quên tên', 'Chapter 2: The tree without a name'],
+      ['', 'Chợ Nổi. Mận chèo đò ở đây từ nhỏ, chưa bao giờ thấy nước đứng im như đêm nay.', 'The Floating Market. Mận has rowed here since childhood and has never seen the water lie so still.'],
+      ['ti', 'Chị Mận, em phải ở lại canh Bi với mấy đứa nhỏ. Chị cầm hết đồ của em đi.', 'Mận, I have to stay and guard Bi and the others. Take everything I have.'],
+      ['man', 'Đưa đây. Chợ này chị thuộc từng tấm ván.', 'Hand it over. I know every plank of this market.']],
+    saved: [
+      ['chai', 'Có cái gì dưới bến kéo ghe xuống! Không phải ma da đâu, ma da cũng đang bỏ chạy.', 'Something under the dock is dragging boats down! It is not the water ghosts. Even they are running from it.'],
+      ['man', 'Vậy là cái gì?', 'Then what is it?'],
+      ['chai', 'Rễ cây. Rễ to bằng cột đình.', 'Roots. As thick as temple pillars.']],
+    dawn: [
+      ['man', 'Rễ quấn từ dưới bến lên tới sàn chợ. Vậy cây ở đâu?', 'Roots from the dock right up to the market floor. So where is the tree?'],
+      ['chai', 'Cô đang đứng trên nó đó. Cả cái chợ này đóng bằng gỗ của một cây thôi.', 'You are standing on it. This whole market was built from the wood of a single tree.']]
+  },
+  7: {
+    mood: 'suong', who: 'phao', task: ['Thắp lại 5 ngọn đèn cho ghe về bến', 'Relight 5 lanterns to guide the boats home'],
+    spots: { n: 5, look: 'long', hold: 1.2, bits: [['Một ngọn sáng. Có tiếng mái chèo ngoài sương.', 'One is lit. Oars splash somewhere in the fog.'], ['Hai ngọn. Có người gọi: "Thấy đèn rồi!"', 'Two. Someone calls out: "I see a light!"'], ['Ba ngọn. Rễ cây dưới sàn khẽ rút lại.', 'Three. The roots beneath the deck draw back a little.'], ['Bốn ngọn. Nước bắt đầu chảy.', 'Four. The water begins to move.'], ['Đủ năm ngọn. Ghe về tới bến!', 'All five. The boats are home!']] },
+    start: [
+      ['chai', 'Mười mấy chiếc ghe còn kẹt ngoài sương. Đèn tắt hết, không ai biết đường về.', 'A dozen boats are stuck out in the fog. Every lantern is out and no one can find the way back.'],
+      ['man', 'Vậy con thắp lại từng ngọn.', 'Then I will light them again, one by one.']],
+    saved: [
+      ['phao', 'Cảm ơn em! Chị giữ thùng pháo này ba năm rồi, chờ một đêm rằm cho ra rằm.', 'Thank you! I have kept this crate of firecrackers for three years, waiting for a proper full moon festival.']],
+    dawn: [
+      ['man', 'Đèn vừa sáng là rễ rút lại, nhường đường cho ghe. Cái cây đó không ghét mình.', 'As soon as the lanterns were lit, the roots pulled back to let the boats through. That tree does not hate us.'],
+      ['phao', 'Vậy sao nó siết cái chợ?', 'Then why is it strangling the market?'],
+      ['man', 'Em nghĩ là nó đau.', 'I think it is in pain.']]
+  },
+  8: {
+    mood: 'mua', who: 'thuoc', task: ['Cứu bà lang', 'Rescue the herbalist'],
+    start: [
+      ['man', 'Mưa mà nước lại chát, lại đỏ. Bà lang chắc biết. Bà đi hái thuốc dưới bến từ chập tối.', 'The rain tastes bitter and the water runs red. The herbalist would know why. She went to gather herbs by the dock at dusk.']],
+    saved: [
+      ['thuoc', 'Con nếm thử coi. Đây không phải nước, là nhựa cây. Cái cây đang chảy máu.', 'Taste it. This is not water, it is sap. The tree is bleeding.']],
+    dawn: [
+      ['thuoc', 'Ngày xưa ai xin một cành thì trồng trả một cây, thắp một nén nhang. Sau này người ta chỉ còn chặt.', 'Long ago, whoever took a branch planted a tree in return and lit some incense. Later, people only cut.'],
+      ['man', 'Không ai xin lỗi nó một câu sao bà?', 'And nobody ever said sorry?'],
+      ['thuoc', 'Con là người đầu tiên nghĩ tới chuyện đó.', 'You are the first to think of it.']]
+  },
+  9: {
+    task: ['Thắp nhang xin lỗi ở 4 gốc rễ', 'Light incense at 4 roots to say sorry'],
+    spots: { n: 4, look: 'nhang', hold: 2.4, bits: [['Khói nhang bay thẳng, rễ thôi run.', 'The smoke rises straight up and the root stops trembling.'], ['Dưới lớp vỏ có vết rìu cũ, đếm không hết.', 'Old axe marks under the bark, too many to count.'], ['Còn đây là vết răng. Răng này không phải của người.', 'And these are tooth marks. No human has teeth like that.'], ['Có tiếng thở dài dưới sàn gỗ.', 'A long sigh comes from beneath the floorboards.']] },
+    start: [
+      ['thuoc', 'Bốn gốc rễ lớn ở bốn phía chợ. Thắp nhang thì phải đứng yên một chút cho nhang bén.', 'Four great roots, one on each side of the market. Stand still a moment so the incense can catch.'],
+      ['man', 'Con làm được. Bà lùi ra sau đi.', 'I can do that. Stay behind me.']],
+    dawn: [
+      ['moc', 'Ai... thắp nhang đó? Lâu quá... không ai thắp...', 'Who... lit that incense? It has been... so long...'],
+      ['man', 'Con là Mận. Con xin lỗi. Ông tên gì?', 'I am Mận. I am sorry. What is your name?'],
+      ['moc', 'Ta... không nhớ. Có cái gì dưới kia đang gặm chân ta. Đau quá... Mai trăng sáng... đừng tới gần ta...', 'I... cannot remember. Something down there is gnawing at my feet. It hurts... When the moon shines tomorrow... stay away from me...']]
+  },
+  10: {
+    task: ['Làm Mộc Tinh tỉnh lại', 'Bring the Tree Demon back to its senses'],
+    start: [
+      ['moc', 'GỖ CỦA TA! TRẢ GỖ LẠI CHO TA!', 'MY WOOD! GIVE ME BACK MY WOOD!'],
+      ['man', 'Con không tới để chặt. Con tới để ông thôi đau!', 'I did not come to cut you. I came to stop the pain!']],
+    half: [
+      ['moc', 'Nó cắn... từ dưới rừng... nó cắn lên tới đây...', 'It bites... from under the forest... it has bitten its way up here...'],
+      ['man', 'Ráng lên ông ơi, sắp xong rồi!', 'Hold on, it is almost over!']],
+    dawn: [
+      ['thuoc', 'Con ơi, trong sổ của thầy đồ có ghi! Cây bần già che ghe qua bão. Người ta gọi là Cụ Bần.', 'Child, it is in the scholar\'s book! An old mangrove that sheltered boats from storms. People called it Grandfather Bần.'],
+      ['man', 'Cụ Bần! Tên của cụ là Cụ Bần!', 'Grandfather Bần! That is your name!'],
+      ['moc', 'Cụ Bần... Phải rồi. Hồi đó đom đóm đậu đầy trên tóc ta.', 'Grandfather Bần... Yes. Fireflies used to fill my hair.'],
+      ['moc', 'Cầm khúc lõi này về làm dùi trống. Rễ ta đứt gần hết rồi, chỉ giữ Chằn Tinh được thêm năm đêm.', 'Take this piece of my heartwood and carve a drumstick from it. My roots are nearly gone. I can hold the Ogre King for five more nights.'],
+      ['man', 'Năm đêm nữa là đúng rằm.', 'Five more nights. That is the full moon.']]
+  },
+  11: {
+    who: 'san', task: ['Cứu anh thợ săn', 'Rescue the hunter'],
+    start: [
+      ['#', 'Chương 3: Người gác đêm', 'Chapter 3: The night watchman'],
+      ['', 'Rừng Tràm. Bác Tư gõ mõ gác đêm cho làng bốn mươi năm, nhưng ba năm nay chưa bước chân vào đây.', 'The Cajuput Forest. Uncle Tư has been the village night watchman for forty years, yet for three years he has not set foot here.'],
+      ['tu', 'Khúc này để bác đi. Mận, đưa đồ cho bác.', 'This part is mine to walk. Mận, give me the gear.'],
+      ['man', 'Bác Tư, sao bác sợ khu rừng này vậy?', 'Uncle Tư, why does this forest frighten you?'],
+      ['tu', 'Đi đã. Rồi bác kể.', 'Let us get going. I will tell you later.']],
+    saved: [
+      ['san', 'Tui rình con cọp tinh cả tuần. Nó không đi săn đâu bác, nó đang chạy trốn. Cả bầy ma cũng vậy.', 'I have tracked the tiger spirit for a week. It is not hunting, it is running away. So are all the ghosts.'],
+      ['tu', 'Hèn chi tụi nó tràn về làng. Tụi nó sợ thứ ở dưới kia.', 'So that is why they flood into the village. They fear what lies below.']],
+    dawn: [
+      ['san', 'Trong rừng có mấy cột mốc cũ. Đèn trên cột tắt hết rồi, ai đi vô cũng lạc.', 'There are old marker posts in the forest. Their lamps are out, and everyone who goes in gets lost.'],
+      ['tu', 'Năm cột. Bác biết từng cột một.', 'Five posts. I know every one of them.']]
+  },
+  12: {
+    mood: 'suong', task: ['Thắp lại 5 cột mốc của người gác đêm', 'Relight the watchman\'s 5 marker posts'],
+    spots: { n: 5, look: 'long', hold: 1.6, bits: [['Cột thứ nhất. Có khắc chữ: "Còn đèn là còn đường về."', 'The first post. Words are carved in it: "While there is light, there is a way home."'], ['Cột thứ hai. Khắc tên ông nội của bác Tư.', 'The second post bears the name of Uncle Tư\'s grandfather.'], ['Cột thứ ba. Khắc tên cha của bác Tư.', 'The third post bears the name of Uncle Tư\'s father.'], ['Cột thứ tư. Khắc: "Người gác thứ ba, giữ tiếng trống."', 'The fourth post reads: "The third keeper, who guards the drum."'], ['Cột thứ năm. Khắc tên của bác Tư.', 'The fifth post bears the name of Uncle Tư himself.']] },
+    start: [
+      ['tu', 'Cha bác dựng mấy cột mốc này. Hồi nhỏ đêm nào bác cũng theo ổng đi thắp đèn.', 'My father put up these posts. When I was small, I went with him every night to light them.'],
+      ['san', 'Sương lên rồi. Bác cứ theo mũi tên vàng mà đi.', 'The fog is rising. Follow the yellow arrow.']],
+    dawn: [
+      ['san', 'Cột cuối cùng khắc tên bác. Bác là người gác trăng thứ ba?', 'The last post has your name on it. You are the third keeper of the moon?'],
+      ['tu', 'Ừ. Đáng lẽ là vậy.', 'Yes. I was supposed to be.']]
+  },
+  13: {
+    mood: 'mau', task: ['Thắp nhang ở 3 ngôi mộ người gác xưa', 'Light incense at 3 graves of past keepers'],
+    spots: { n: 3, look: 'nhang', hold: 3, bits: [['"Ông nội, con tới trễ."', '"Grandfather, I am late."'], ['"Các bác, các chú, cháu xin lỗi."', '"Uncles, all of you, forgive me."'], ['"Cha. Con về gác đây."', '"Father. I am back on watch."']] },
+    start: [
+      ['trang', 'Tư ơi... sao ba năm rồi không nghe tiếng trống... hả Tư...', 'Tư... why has the drum been silent for three years... Tư...'],
+      ['tu', 'Cha? Không phải. Quỷ nhập tràng, mày đừng có mượn giọng cha tao!', 'Father? No. Corpse demon, do not dare borrow my father\'s voice!'],
+      ['tu', 'Nhưng nó hỏi đúng. Phải ra mộ thắp cho mấy ổng nén nhang đã.', 'And yet it asked the right question. First I must light incense at their graves.']],
+    dawn: [
+      ['tu', 'Ba năm trước mất mùa, trống rách, làng không đủ tiền thay da. Bác biểu ông trùm giấu đi. Bác nói chuyện cũ, ai mà còn nhớ.', 'Three years ago the harvest failed and the drum tore. The village could not afford a new skin. I told the drum master to hide it. I said, who still remembers those old tales?'],
+      ['tu', 'Chính bác bỏ gác. Bé Bi, Cụ Bần, Ông Ba Bị, cả làng này khổ là tại bác.', 'I am the one who left my post. Little Bi, Grandfather Bần, the Sack Man, the whole village suffered because of me.'],
+      ['ti', 'Bác không phải người duy nhất quên. Cả làng đều quên, cả con nữa.', 'You are not the only one who forgot. The whole village did. So did I.'],
+      ['man', 'Vậy cả làng cùng sửa. Trống rách thì mình bịt lại.', 'Then the whole village will put it right. If the drum is torn, we mend it.']]
+  },
+  14: {
+    task: ['Gom 4 món để bịt lại trống', 'Gather 4 things to mend the drum'],
+    spots: { n: 4, look: 'gio', bits: [['Tấm da trâu của bác chài.', 'A buffalo hide from the fisherman.'], ['Cuộn dây mây của anh thợ săn.', 'A coil of rattan from the hunter.'], ['Bó đinh tre của thầy đồ.', 'A bundle of bamboo pegs from the scholar.'], ['Vòng đai sắt của chú thợ rèn. Đủ rồi!', 'An iron hoop from the blacksmith. That is everything!']] },
+    start: [
+      ['trong', 'Lõi gỗ Cụ Bần tui chuốt thành dùi rồi. Còn thiếu da, dây, đinh với đai.', 'I have carved the drumstick from Grandfather Bần\'s heartwood. We still need hide, rope, pegs and a hoop.'],
+      ['ren', 'Dân làng đem đồ vô rừng, mà bị ma rượt nên rớt dọc đường hết rồi.', 'The villagers were bringing it all here, but ghosts chased them and they dropped it along the way.'],
+      ['tu', 'Để tui đi nhặt. Mấy chú cứ lo cái trống.', 'I will fetch it. You take care of the drum.']],
+    dawn: [
+      ['', 'Đêm trước rằm. Cả làng ngồi quanh đống lửa bịt trống. Có một cái bóng cao lêu nghêu đứng ngoài rìa ánh sáng.', 'The eve of the full moon. The whole village sits around the fire mending the drum. A tall, crooked shadow waits at the edge of the light.'],
+      ['babi', 'Mấy đứa nhỏ ngủ hết rồi. Cho ta... ngồi ké một chút.', 'The little ones are asleep. May I... sit with you for a while?'],
+      ['be', 'Con chưa ngủ! Ông ngồi cạnh con nè!', 'I am not asleep! Come and sit next to me!'],
+      ['tu', 'Mai là rằm. Tui xuống hang trước. Trống xong thì đánh, đừng chờ tui.', 'Tomorrow is the full moon. I will go down first. When the drum is ready, beat it. Do not wait for me.'],
+      ['man', 'Không ai xuống đó một mình đâu bác.', 'Nobody is going down there alone, Uncle.']]
+  },
+  15: {
+    task: ['Hạ Chằn Tinh trước khi nó nuốt trăng', 'Beat the Ogre King before it swallows the moon'],
+    start: [
+      ['', 'Đêm rằm. Rễ cuối cùng của Cụ Bần đứt.', 'The night of the full moon. The last of Grandfather Bần\'s roots snaps.'],
+      ['chan', 'TRĂNG... CỦA TA!', 'THE MOON... IS MINE!'],
+      ['chan', 'Ba kẻ gác ta đâu? Một lão vác bị rách. Một gốc cây mục. Một tên bỏ trốn.', 'Where are my three keepers? An old man with a torn sack. A rotten stump. And a deserter.'],
+      ['tu', 'Tên bỏ trốn về rồi đây.', 'The deserter is back.']],
+    relay: [
+      { at: .66, hero: 'man', by: 'moc', say: [
+        ['tu', 'Cái chân già này... không chịu nghe lời nữa rồi.', 'This old leg of mine... will not listen anymore.'],
+        ['man', 'Bác gác đủ rồi, nghỉ đi. Tới phiên con!', 'You have kept your watch. Rest now. It is my turn!'],
+        ['moc', 'Rễ ta... còn siết được một lần nữa!', 'My roots... can still hold it one more time!']] },
+      { at: .33, hero: 'ti', by: 'babi', say: [
+        ['chan', 'TA NUỐT TRĂNG! NUỐT CẢ TIẾNG TRỐNG! KHÔNG AI CÒN NHỚ GÌ HẾT!', 'I WILL SWALLOW THE MOON! I WILL SWALLOW THE DRUM! NO ONE WILL REMEMBER ANYTHING!'],
+        ['ti', 'Chị Mận, đổi tay! Ông Ba Bị ơi!', 'Mận, swap with me! Sack Man, now!'],
+        ['babi', 'Mười hai con mắt đang nhìn ngươi đó, Chằn Tinh. Vô bị!', 'Twelve eyes are watching you, Ogre King. Into the sack!']] }],
+    dawn: [
+      ['trong', 'Trống bịt xong rồi! Ai đánh đây? Bác Tư?', 'The drum is ready! Who will beat it? Tư?'],
+      ['tu', 'Để bé Bi. Đứa nhỏ nhất đánh, thì tiếng trống sẽ còn được nhớ lâu nhất.', 'Let Little Bi do it. If the youngest strikes the drum, it will be remembered the longest.'],
+      ['be', 'Tùng! Tùng! Tùng!', 'Boom! Boom! Boom!'],
+      ['', 'Tiếng thứ nhất, rừng lặng yên. Tiếng thứ hai, nước chảy lại. Tiếng thứ ba, trăng tròn vành vạnh trên ngọn tràm.', 'At the first beat, the forest falls silent. At the second, the water flows again. At the third, the moon stands round and whole above the trees.'],
+      ['chan', 'Rồi các ngươi... cũng sẽ... lại quên...', 'In time... you will... forget again...'],
+      ['ti', 'Không đâu. Tụi tui kể cho nhau nghe rồi.', 'No, we won\'t. We have told each other the story.'],
+      ['#', 'Rằm tháng sau', 'The next full moon'],
+      ['nuoc', 'Mâm cơm sân đình rằm này dọn dư ra hai chén.', 'There are two extra bowls on the table in the yard this full moon.'],
+      ['be', 'Một chén cho ông Ba Bị, một chén cho Cụ Bần!', 'One for the Sack Man and one for Grandfather Bần!'],
+      ['ti', 'Ông ơi, sao ngoài kia vẫn còn ma trơi?', 'Sir, why are there still ghost flames out there?'],
+      ['babi', 'Hồn đi lạc thôi con. Rằm nào cũng có. Con thắp đèn lên cho tụi nó thấy đường về.', 'Only lost souls, child. They come with every full moon. Light a lantern, so they can find their way home.'],
+      ['', 'Từ đó, Làng Rằm không còn sợ đêm trăng. Và đêm nào cũng có người gác.', 'From then on, Rằm village no longer feared the moonlit nights. And every night, someone kept watch.']]
+  }
+};
+

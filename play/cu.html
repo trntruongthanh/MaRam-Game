@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Ma Rằm</title>
+<link rel="icon" type="image/png" href="../brand/avatar-64.png">
+<link rel="apple-touch-icon" href="../brand/avatar-512.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0c2630">
+<meta property="og:title" content="Ma Rằm">
+<meta property="og:description" content="Giữ làng mười lăm đêm trăng. Chơi miễn phí ngay trên trình duyệt.">
+<meta property="og:image" content="https://maram-game.trntruongthanh.workers.dev/brand/share.png">
+<meta property="og:url" content="https://maram-game.trntruongthanh.workers.dev/play/">
+<meta name="description" content="Chơi Ma Rằm ngay trên trình duyệt: giữ làng qua mười lăm đêm trăng.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma Rằm">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#12343f;--deep:#0c2630;--moon:#fff1c9;--pink:#ff86a3;--ink:#10212b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--moon);font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;overscroll-behavior:none}
+canvas{image-rendering:pixelated;display:block}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
+h1,h2,h3{font-family:Bungee,'Be Vietnam Pro',sans-serif;font-weight:400;line-height:1.2;margin:0}
+h1{font-size:clamp(30px,6vw,50px);padding-top:.15em}h2{font-size:clamp(24px,4vw,34px)}h3{font-size:17px}p{margin:0}
+button{font:600 16px 'Be Vietnam Pro',system-ui,sans-serif;color:var(--moon);background:var(--night);border:2px solid transparent;min-height:44px;padding:8px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+body.pad{cursor:none}.pad #box :focus{outline:3px solid var(--moon);outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--pink);background:#1d4c59}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--pink);color:var(--ink);font-size:18px;padding:10px 28px}
+#hint{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);background:var(--moon);color:var(--ink);padding:8px 16px;font-weight:700;font-size:17px;line-height:1.35;text-align:center;width:max-content;max-width:min(92vw,560px);pointer-events:none;z-index:1}#hint[hidden]{display:none}
+.panel{position:fixed;inset:0;overflow:auto;background:rgba(8,26,34,.92);display:grid;padding:20px 16px;z-index:3}
+.panel[hidden]{display:none}.panel>div{margin:auto;width:min(860px,100%);display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.lang{display:flex;gap:0;border:2px solid var(--moon)}.lang button{background:none;border:0}.lang button[aria-pressed=true]{background:var(--moon);color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cards button{display:grid;gap:4px;text-align:left;align-content:start;padding:14px;font-weight:400;font-size:14px;line-height:1.4}
+.cards canvas{height:84px;width:auto}.cards.small canvas{height:44px;max-width:100%}
+.cost{color:var(--pink);font-weight:700;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}.links a{color:var(--moon);font-weight:600;text-underline-offset:4px;padding:10px 0}.brand{display:flex;gap:18px;align-items:center}.brand canvas{width:clamp(76px,11vw,112px);height:auto;border:3px solid var(--moon)}.brand p{font-weight:600}.sound{display:flex;flex-wrap:wrap;gap:8px 28px;font-weight:600;font-size:15px}.sound label{display:flex;align-items:center;gap:10px;min-height:44px}.sound input{width:150px;height:30px;accent-color:var(--pink)}.oc{display:flex;align-items:center;gap:8px}.oc canvas{width:28px;height:28px}.oc.big{font-size:22px}.oc.big canvas{width:44px;height:44px}.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fuse{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .mix{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cards .mix canvas{height:38px;width:auto}.need{color:#b9d6d2}.folk{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;line-height:1.35}.folk div{display:flex;gap:8px;align-items:center}.folk canvas{height:48px}.armory{gap:12px 24px}.armory>div{flex:1 1 320px;align-items:flex-start}.armory canvas{flex:none}.stick{background:var(--deep);padding:8px 0 20px;margin-bottom:-20px}.mood{flex:1 1 200px;font-size:15px}
+#akey{font:600 20px monospace;letter-spacing:.08em;color:var(--ink);background:var(--moon);border:0;padding:12px 14px;width:min(420px,100%);-webkit-user-select:text;user-select:text}#akey:focus{outline:3px solid var(--pink);outline-offset:2px}
+#keys{font-size:14px;color:#b9d6d2}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);padding:6px 14px;font-weight:600;text-align:center;max-width:92vw;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
+#toast.on{opacity:1}
+#goal{position:fixed;left:8px;top:calc(var(--s)*88);max-width:min(270px,30vw);background:rgba(16,33,43,.78);border-left:3px solid #58a8ff;padding:5px 10px;font-size:14px;line-height:1.35;pointer-events:none;z-index:1}#goal[hidden]{display:none}#goal i{font-style:normal;font-weight:600}#goal u{text-decoration:none;font-weight:700;color:#d9bcff}#deal .won{color:#ffe07a}#deal.red{box-shadow:inset 0 -3px #ff7a6b}#deal.shrine{box-shadow:inset 0 -3px #c9a2ff}#goal .n{color:#ffe07a}#goal.won{border-color:#8fe07a}#goal.lost{border-color:#ff7a6b;opacity:.75}#goal.lost span{text-decoration:line-through}
+@media(max-width:640px) and (min-height:481px){#goal{top:calc(var(--s)*104);left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;font-size:12.5px;text-align:center;border-left:0;border-bottom:2px solid #58a8ff;padding:3px 10px}}
+@media(max-height:480px){#goal{font-size:12px;max-width:26vw;padding:4px 8px}}
+#pads button{position:fixed;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:rgba(12,38,48,.62);border:2px solid rgba(255,241,201,.7);font-size:14px;line-height:1.1;z-index:2;touch-action:none;display:grid;place-items:center;overflow:visible}
+#pads button[hidden]{display:none}#pads button.off{opacity:.45}#pads button:active{background:rgba(255,241,201,.4)}
+#bBomb{right:130px;bottom:78px}#bSkill{right:98px;bottom:140px}#bSwap{right:30px;bottom:150px}#bUlt{right:162px;bottom:144px;font-weight:700}#bBlade{right:104px;bottom:203px}
+#bBomb canvas{width:34px}#bSwap canvas,#bBlade canvas{width:46px}#bBomb b{position:absolute;right:-4px;top:-6px;min-width:22px;padding:1px 5px;border-radius:11px;background:var(--moon);color:var(--ink);font-size:13px}#bSwap b,#bBlade b{display:none}@media(max-height:480px){#bBlade{right:194px;bottom:84px}}
+.touch #pause{left:auto;bottom:auto;right:7px;top:calc(var(--s)*var(--under));min-height:40px;padding:6px 12px}
+@media(max-height:480px){.touch #pause{top:8px;right:calc(var(--s)*84)}.touch #toast{top:92px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touch #toast{bottom:auto;top:222px}.touch #hint{bottom:auto;top:274px}@media(max-height:480px){.touch #toast{top:98px}.touch #hint{top:auto;bottom:12px;font-size:14px;max-width:calc(100vw - 420px)}}
+#pads{display:none}.touch #pads.on{display:block}
+#pause{position:fixed;left:8px;bottom:8px;z-index:2;background:rgba(16,33,43,.7);font-size:14px}
+#pause[hidden]{display:none}
+#pause,#pads,#goal{transition:opacity .3s}.crossing #pause,.crossing #pads,.crossing #goal,.crossing #toast,.crossing #deal{opacity:0;pointer-events:none}
+#night{position:fixed;left:50%;top:76%;transform:translate(-50%,12px);z-index:2;display:grid;gap:2px;text-align:center;width:max-content;max-width:94vw;pointer-events:none;opacity:0;transition:opacity .35s,transform .5s}#night.on{opacity:1;transform:translate(-50%,0)}#night b{font:400 clamp(30px,6vw,54px)/1.15 Bungee,'Be Vietnam Pro',sans-serif}#night span{font-weight:600;font-size:clamp(16px,2.4vw,20px);color:var(--pink)}
+.cards.pets canvas{height:60px}.cards .lost{display:grid;gap:4px;align-content:start;padding:14px;background:rgba(23,49,61,.6);border:2px dashed #35606c;font-size:14px;line-height:1.4;color:#b9d6d2}.stall{grid-template-columns:repeat(4,minmax(0,1fr))}.stick{position:sticky;bottom:-20px;z-index:1}
+@media(max-width:640px){.cards.fuse button{grid-template-columns:minmax(0,1fr)}.cards.fuse .mix canvas{grid-row:auto;height:34px;width:auto}.cards,.cards.fuse{grid-template-columns:minmax(0,1fr)}.cards button{grid-template-columns:96px minmax(0,1fr);column-gap:12px}.cards button canvas{grid-row:1/9;height:64px;width:84px;object-fit:contain;align-self:center}.cards.pets{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.pets button,.cards.pets .lost{grid-template-columns:minmax(0,1fr);padding:10px;min-width:0}.cards.pets button canvas,.cards.pets .lost canvas{grid-row:auto;height:52px;width:auto;justify-self:start}}
+.shopping #view{cursor:default}.shopping #toast{bottom:auto;top:64px}
+#deal{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(94vw,640px);padding:10px 12px 10px 14px;background:rgba(16,33,43,.94);font-size:14px;line-height:1.35}
+#deal[hidden]{display:none}#deal canvas{height:44px;width:auto;flex:none}#deal div{flex:1 1 auto}#deal button{flex:none;background:var(--pink);color:var(--ink);font-weight:700}#deal .why{color:var(--pink);font-weight:700}
+.touch.shopping #pause{top:60px;right:8px}
+#deal.gate{bottom:calc(var(--s)*54);max-width:min(94vw,520px);pointer-events:none}.touch #deal.gate{bottom:268px}@media(max-height:480px){#deal.gate canvas{height:32px}.touch #deal.gate{bottom:52px;max-width:calc(100vw - 500px)}}
+/* the shrine speaks in the middle of a fight: on a phone its card stays clear of the hero */
+@media(max-height:480px){.touch #deal.shrine{bottom:8px;font-size:12.5px;padding:6px 10px}}@media(max-width:640px) and (min-height:481px){.touch #deal.shrine{bottom:auto;top:calc(var(--s)*104 + 50px);font-size:12.5px;padding:6px 10px}}
+@media(max-width:640px){#deal{width:94vw;gap:10px}.touch #deal{bottom:150px}}
+@media(max-height:480px){.touch #deal{max-width:calc(100vw - 280px);bottom:8px}}
+#talk{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;width:min(94vw,720px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;padding:16px 18px;background:rgba(12,30,40,.96);border:2px solid var(--moon);cursor:pointer}
+#talk[hidden]{display:none}#talk .face{height:92px;width:auto;max-width:130px;object-fit:contain}#talk h3{color:var(--pink);margin-bottom:4px}#talk p{font-size:18px;line-height:1.5}#talk .wait{opacity:0}#talk .row{grid-column:1/-1}#talk:not(.card) .row{justify-content:space-between}#talk .row button{min-height:40px;font-size:15px;padding:6px 16px}
+#talk.far{grid-template-columns:minmax(0,1fr)}#talk.far p{font-style:italic}
+#talk.card{inset:0;transform:none;width:auto;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:22px;text-align:center;border:0;background:rgba(8,22,30,.95)}#talk.card .moon{width:108px;height:108px}#talk.card p{font:400 clamp(24px,5vw,40px)/1.35 Bungee,'Be Vietnam Pro',sans-serif}#talk.card .row{justify-content:center}
+@media(max-height:480px){#talk{bottom:6px;padding:8px 14px}#talk .face{height:60px}#talk p{font-size:15px}#talk .row{grid-column:auto;grid-column:2}#talk.far .row,#talk.card .row{grid-column:1}}
+@media(max-width:640px){#talk .face{height:64px;max-width:80px}#talk p{font-size:16px}}
+.tale{display:flex;gap:28px;align-items:center;text-align:left;font-weight:400;line-height:1.4;border:3px solid var(--moon);padding:22px 26px;background:#1d4c59}.tale:hover{background:#255c6b}
+.tale .scene{position:relative;flex:none;width:270px;height:170px;display:flex;justify-content:center;align-items:flex-end}.tale canvas{position:relative;height:100px;width:auto;margin:0 -7px}.tale canvas:first-child{position:absolute;top:0;left:50%;height:150px;margin-left:-75px}
+.tale .words{display:grid;gap:8px;justify-items:start}.tale small{color:var(--pink);font-weight:700;font-size:16px}.tale b{font:400 clamp(24px,4vw,34px)/1.25 Bungee,'Be Vietnam Pro',sans-serif}.tale i{font-style:normal;font-weight:700;font-size:18px;background:var(--pink);color:var(--ink);padding:9px 24px;margin-top:4px}
+@media(max-width:640px){.tale{flex-direction:column;gap:12px;padding:16px;text-align:center}.tale .scene{height:140px}.tale canvas{height:84px}.tale canvas:first-child{height:124px;margin-left:-62px}.tale .words{justify-items:center;width:100%}.tale i{width:100%}}
+/* events: the banner under the story, and the panel it opens */
+.tale.fest{border-color:#ff7a6b;background:#5a2436;padding:16px 26px}.tale.fest:hover{background:#6d2c42}.tale.fest .scene{width:240px;height:136px}.tale.fest canvas,.tale.fest canvas:first-child{position:static;width:100%;height:100%;margin:0;object-fit:cover}.tale.fest small{color:#ffe07a}.tale.fest b{font-size:clamp(21px,3.2vw,27px)}.tale.fest i{background:#ffe07a;font-size:16px;padding:7px 20px}
+.evpic canvas{width:100%;height:clamp(150px,30vh,300px);object-fit:cover;object-position:50% 78%;border:3px solid var(--moon)}.cards .step{display:grid;gap:4px;align-content:start;padding:14px;background:var(--night);font-size:14px;line-height:1.4}.prize{display:flex;gap:16px;align-items:center;background:var(--night);padding:12px 16px;font-size:15px}.prize canvas{height:64px;width:auto;flex:none}
+@media(max-width:640px){.tale.fest{padding:14px}.tale.fest .scene{width:100%;height:120px}.cards .step{grid-template-columns:56px minmax(0,1fr);column-gap:12px}.cards.small .step canvas{grid-row:1/9;height:48px;width:56px;object-fit:contain}}
+@media(prefers-reduced-motion:reduce){#toast,#night{transition:none}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="Ma Rằm"></canvas>
+<div id="toast" role="status"></div><div id="hint" role="status" hidden></div>
+<div id="goal" role="status" hidden></div>
+<div id="deal" role="status" hidden></div>
+<div id="night" role="status"></div>
+<div id="talk" role="dialog" aria-live="polite" hidden></div>
+<div id="pads"><button id="bSwap"></button><button id="bBomb"></button><button id="bSkill"></button><button id="bUlt"></button><button id="bBlade"></button></div>
+<button id="pause" hidden></button>
+<div class="panel" id="panel"><div id="box"><h1>Ma Rằm</h1></div></div>
+<script src="../design/art.js"></script>
+<script src="audio.js"></script>
+<script src="pad.js"></script>
+<script src="shop.js"></script>
+<script src="gate.js"></script>
+<script src="road.js"></script>
+<script src="shrine.js"></script>
+<script src="rank.js"></script>
+<script src="blade.js"></script>
+<script src="pets.js"></script>
+<script src="glow.js"></script>
+<script src="season.js"></script>
+<script src="event.js"></script>
+<script src="noel.js"></script>
+<script src="boss.js"></script>
+<script src="goal.js"></script>
+<script src="endless.js"></script>
+<script src="story.js"></script>
+<script src="move.js"></script>
+<script src="admin.js"></script>
+<script src="game.js"></script>
+</body></html>
