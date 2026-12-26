@@ -18,7 +18,7 @@ const EXTRA = {
   loi: [{ cluster: 3 }, ['Nổ xong bung thêm 3 quả con', 'Each blast scatters 3 more']], loi2: [{ cluster: 6 }, ['Nổ xong bung thêm 6 quả con', 'Each blast scatters 6 more']]
 };
 // chances of each rank, by where the gun comes from
-const ODDS = { early: [0, 75, 22, 3, 0], mid: [0, 45, 42, 12, 1], lead: [0, 25, 48, 23, 4], late: [0, 8, 42, 38, 12], boss5: [0, 0, 70, 27, 3], boss10: [0, 0, 0, 70, 30], boss15: [0, 0, 0, 0, 100], goal: [0, 0, 100, 0, 0], goal2: [0, 0, 75, 25, 0], goal3: [0, 0, 35, 47, 18] };
+const ODDS = { early: [0, 75, 22, 3, 0], mid: [0, 45, 42, 12, 1], lead: [0, 25, 48, 23, 4], late: [0, 8, 42, 38, 12], boss5: [0, 0, 70, 27, 3], boss10: [0, 0, 0, 70, 30], boss15: [0, 0, 0, 0, 100], goal: [0, 0, 100, 0, 0], goal2: [0, 0, 75, 25, 0], goal3: [0, 0, 35, 47, 18], road: [0, 0, 55, 45, 0], road2: [0, 0, 0, 80, 20] };
 
 // ---------- a gun and its rank ----------
 const STATS = {};
@@ -98,7 +98,7 @@ const ULTS = {
   loi2: { cd: 36, n: ['Pháo liên hoàn', 'Rolling barrage'], d: ['7 quả pháo nổ nối nhau thành một hàng', '7 blasts go off one after another in a line'], run: q => beats(q, 1, 7, i => { explode(q.sx + Math.cos(q.a) * (50 + i * 38), q.sy + Math.sin(q.a) * (50 + i * 38), 62, 230 * q.pw, false); G.shake = 8; }) }
 };
 function ultimate() {
-  const p = G.p, o = G.guns[G.cur]; if (o.ult > 0 || G.over) return; o.ult = ultWait(o); const c = RANKS[o.rk].c;
+  const p = G.p, o = G.guns[G.cur]; if (o.ult > 0 || G.over) return; if (cursed('mute')) return sfx('go'); o.ult = ultWait(o); const c = RANKS[o.rk].c;
   const t = isTouch() || PAD.on ? autoTarget() : null, r = clamp(aimDist(), 40, 200), [x, y] = t ? [t.x, t.y] : [p.x + Math.cos(p.aim) * r, p.y + Math.sin(p.aim) * r];
   G.ults.push({ id: o.id, rk: o.rk, pw: (1 + o.lv * .2) * RANKS[o.rk].dm * (o.rk === LEGEND ? 1.4 : 1), t: 0, n: 0, a: p.aim, x: clamp(x, 16, WW - 16), y: clamp(y, 30, WH - 12), sx: p.x, sy: p.y });
   ring(p.x, p.y - 10, 60, c); burst(p.x, p.y - 12, [c, '#fffaea'], 20, 150); sfx('ulti'); PAD.rumble(.8, .6, 220); if (!calm) G.freeze = Math.max(G.freeze, .06);

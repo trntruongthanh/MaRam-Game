@@ -7,7 +7,7 @@ const ENDLESS = { hp: 1.1, dm: 1.06, sp: .025, fast: 1.4, many: 5, from: 115, bo
 const ROUND = ['dinh', 'cho', 'tram'], bossOf = n => G?.event ? null : BOSS[n] || (n > LAST_NIGHT && n % 5 === 0 ? BOSS[(n - 1) % LAST_NIGHT + 1] : null);
 const landOf = n => G?.event ? G.event.id : ROUND[Math.floor((n - 1) / 5) % 3];
 const more = () => !G.event && (G.night < LAST_NIGHT || !!G.endless); // whether another night follows this one
-const crowd = n => n > LAST_NIGHT ? ENDLESS.from + ENDLESS.many * beyond(n) : nightCount(n);
+const crowd = n => (n > LAST_NIGHT ? ENDLESS.from + ENDLESS.many * beyond(n) : nightCount(n) * early(n).crowd) * risky('crowd');
 const pace = n => Math.max(.4, 2 - n * .2) * Math.max(.6, .97 ** beyond(n)); // seconds between monsters
 const swell = n => ENDLESS.hp ** beyond(n), bite = n => ENDLESS.dm ** beyond(n), haste = n => Math.min(ENDLESS.fast, 1 + ENDLESS.sp * beyond(n));
 const bossPower = n => 1 + ENDLESS.bossDm * beyond(n);

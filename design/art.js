@@ -555,6 +555,14 @@ const ART = (() => {
       const roof = (cx, half, y0, tall) => { for (let x = -half; x <= half; x++) { const d = Math.abs(x) / half, up = d ** 5 * 7, top = y0 + Math.max(0, d - .55) * tall * 1.5 - up, bot = y0 + tall - up; for (let y = Math.round(top); y < bot; y++) b.p(cx + x, y, (y - Math.round(-up) + 60) % 5 === 0 ? '#7c2f3d' : (x + 200) % 4 === 0 ? '#93404a' : y - top < tall * .4 ? '#cf6a5c' : '#b34f50'); b.r(cx + x, bot - 1, 1, 2, C.gold[0]); } };
       roof(58, 56, 20, 14); b.box(36, 13, 44, 9, C.cream); for (const x of [41, 50, 59, 68]) b.r(x, 15, 6, 5, C.wood[0]); roof(58, 32, 4, 9); b.ball(58, 4, 3.5, 3.5, C.gold); for (const s of [-1, 1]) b.line(58 + s * 8, 4, 58 + s * 17, 1, C.leaf[2], 2);
     });
+    // the old shrine on its mossy step, with a red door, a lantern each side and joss sticks in front
+    if (id === 'mieu') return sprite(58, 62, b => {
+      b.box(3, 52, 52, 9, C.grey); b.box(8, 45, 42, 9, C.grey); for (const [x, w] of [[5, 9], [25, 6], [42, 11]]) b.r(x, 52, w, 2, C.leaf[1]);
+      b.box(13, 22, 32, 25, C.clay); for (let y = 27; y < 46; y += 5) b.r(14, y, 30, 1, C.clay[0]); b.box(20, 27, 18, 20, C.red); b.r(22, 29, 14, 18, '#3a1d4e'); b.r(25, 34, 8, 13, '#8a5bd0'); b.r(27, 38, 4, 9, '#e3ccff');
+      const roof = (half, y0, tall) => { for (let x = -half; x <= half; x++) { const d = Math.abs(x) / half, up = d ** 5 * 6, top = y0 + Math.max(0, d - .5) * tall * 1.4 - up; for (let y = Math.round(top); y < y0 + tall - up; y++) b.p(29 + x, y, y % 4 === 0 ? '#4a2c63' : y - top < tall * .4 ? '#9a6fc0' : '#74509b'); b.r(29 + x, y0 + tall - up - 1, 1, 2, C.gold[0]); } };
+      roof(27, 13, 11); roof(17, 4, 8); b.ball(29, 4, 3, 3, C.gold);
+      for (const x of [9, 47]) b.ball(x, 32, 3.5, 4, C.red); b.box(24, 48, 10, 5, C.brass); for (const x of [26, 29, 32]) { b.r(x, 42, 1, 6, C.wood[2]); b.r(x, 41, 1, 1, C.gold[2]); }
+    });
     if (id === 'canh') return sprite(18, 50, b => { b.r(0, 0, 18, 50, C.wood[1]); for (let x = 0; x < 18; x += 5) b.r(x, 0, 1, 50, C.wood[0]); for (const y of [10, 38]) { b.r(0, y, 18, 4, C.wood[0]); for (let x = 2; x < 18; x += 5) b.r(x, y + 1, 2, 2, C.gold[1]); } b.ball(14, 26, 2.5, 3.5, C.brass); b.r(17, 0, 1, 50, OUT); }, false);
     if (id === 'be_') return sprite(28, 26, b => { b.box(3, 5, 22, 20, C.wood); b.box(1, 3, 26, 6, C.red); b.r(2, 8, 24, 1, C.gold[1]); b.box(9, 13, 10, 8, C.gold); });
     if (id === 'quay') return sprite(90, 32, b => { b.box(3, 8, 84, 23, C.wood); for (let x = 12; x < 84; x += 10) b.r(x, 10, 1, 20, C.wood[0]); b.box(1, 4, 88, 7, C.straw); b.r(4, 17, 82, 2, C.gold[0]); });

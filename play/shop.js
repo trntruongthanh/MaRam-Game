@@ -17,8 +17,8 @@ function gatherDrops() { // coins, guns and companions still on their way to the
 }
 function openShop() {
   if (G.shop?.night !== G.night) { // the charms on offer stay the same until the next night
-    const n = G.saved.do ? 4 : 3, wild = shuffle(WILD.filter(c => lv(c[0]) < 2)).slice(0, n - 1); // mostly charms that change how you play
-    G.shop = { night: G.night, picks: G.saved.do ? 2 : 1, got: [], charms: shuffle([...wild, ...shuffle([...CHARMS]).slice(0, n - wild.length)]) };
+    const n = shopPicks() > 1 ? 4 : 3, wild = shuffle(WILD.filter(c => lv(c[0]) < 2)).slice(0, n - 1); // mostly charms that change how you play
+    G.shop = { night: G.night, picks: shopPicks(), got: [], charms: shuffle([...wild, ...shuffle([...CHARMS]).slice(0, n - wild.length)]) };
   }
   gatherDrops();
   const p = G.p; Object.assign(p, { x: ROOM.door, y: 256, kx: 0, ky: 0, inv: 0, roll: 0, reload: 0, flash: 0, swing: null, wet: false, moving: 0, walk: 0, aim: 0 });
@@ -70,7 +70,7 @@ function shopTick(dt) {
   p.moving = m.x || m.y; p.walk = p.moving ? p.walk + dt * 9 : 0; if (m.x) p.aim = m.x < 0 ? Math.PI : 0;
   const d = G.dog, q = Math.hypot(p.x - 20 - d.x, p.y + 5 - d.y); if (q > 14) { d.left = p.x - 20 < d.x; d.x += (p.x - 20 - d.x) / q * 115 * dt; d.y += (p.y + 5 - d.y) / q * 115 * dt; }
   bits(dt);
-  if (p.y > ROOM.h - 9) { return through(p.x, p.y - 12, () => { leaveShop(); mode = 'play'; closePanel(); labels(); follow(1); if (!G.toldGate) { G.toldGate = 1; toast(T(['Sắm xong thì đi qua cổng làng để sang đêm ', 'When you are ready, walk through the village gate to night ']) + (G.night + 1), 3600); } }); }
+  if (p.y > ROOM.h - 9) { return through(p.x, p.y - 12, () => { leaveShop(); mode = 'play'; closePanel(); labels(); follow(1); const two = roadWords(); if (two) toast(two, 5200); else if (!G.toldGate) { G.toldGate = 1; toast(T(['Sắm xong thì đi qua cổng làng để sang đêm ', 'When you are ready, walk through the village gate to night ']) + (G.night + 1), 3600); } }); }
   s.list = stands(); const near = s.list.map(e => [Math.hypot(e.x - p.x, (e.y - p.y) * .8), e]).filter(e => e[0] < (e[1].kind === 'folk' ? 22 : 30)).sort((a, b) => a[0] - b[0])[0]?.[1] || null;
   s.at = near; deal(near);
 }

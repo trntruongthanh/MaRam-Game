@@ -56,9 +56,9 @@ function goalTick(dt) {
 }
 let goalKey = '';
 function goalHud() { // a line of text over the game, under the health bar
-  const q = G.goal, el = $('goal'), on = q && mode !== 'talk' && !(q.state && q.clock > 4), fresh = on && !q.state && q.clock < 9;
+  const q = G.goal, el = $('goal'), bad = curseLine(), old = q?.state && q.clock > 4, on = q && mode !== 'talk' && (!old || bad), fresh = on && !q.state && q.clock < 9;
   const left = !on ? '' : q.state ? '' : q.id === 'trum_nhanh' ? Math.ceil(q.need - (q.time || 0)) + T([' giây', 's']) : q.id === 'cuu' ? (G.ev?.guards.length ? Math.max(0, Math.ceil(G.ev.t - SPARE)) + T([' giây', 's']) : '') : judged(q.id) ? T(['Đã trúng ', 'Hits: ']) + q.have : q.need > 1 ? `${Math.min(q.have, q.need)}/${q.need}` : '';
-  const key = on ? [q.id, q.state, left, fresh, lang].join() : ''; el.hidden = !on; if (key === goalKey) return; goalKey = key; if (!on) return;
+  const key = on ? [q.id, q.state, left, fresh, bad, old, lang].join() : ''; el.hidden = !on; if (key === goalKey) return; goalKey = key; if (!on) return;
   el.className = q.state > 0 ? 'won' : q.state < 0 ? 'lost' : ''; const r = RANKS[RARE];
-  el.innerHTML = `<b>${q.state > 0 ? T(['Xong nhiệm vụ', 'Goal complete']) : q.state < 0 ? T(['Hỏng nhiệm vụ', 'Goal missed']) : T(['Nhiệm vụ', 'Goal'])}</b> <span>${goalText(q)}</span>${left ? ` <b class="n">${left}</b>` : ''}${fresh && q.n >= GOAL_FROM ? `<br><i style="color:${r.c}">${T(['Thưởng: súng bậc Hiếm trở lên', 'Reward: a Rare gun or better'])}</i>` : ''}`;
+  el.innerHTML = (old ? '' : `<b>${q.state > 0 ? T(['Xong nhiệm vụ', 'Goal complete']) : q.state < 0 ? T(['Hỏng nhiệm vụ', 'Goal missed']) : T(['Nhiệm vụ', 'Goal'])}</b> <span>${goalText(q)}</span>${left ? ` <b class="n">${left}</b>` : ''}${fresh && q.n >= GOAL_FROM ? `<br><i style="color:${r.c}">${T(['Thưởng: súng bậc Hiếm trở lên', 'Reward: a Rare gun or better'])}</i>` : ''}`) + (bad && !old ? '<br>' : '') + bad;
 }

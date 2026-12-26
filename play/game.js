@@ -15,11 +15,11 @@ const LAST_NIGHT = 15, BOSS = { 5: 'babi', 10: 'moc', 15: 'chan' };
 const BOSS_NAME = { babi: ['Ông Ba Bị', 'the Sack Man'], moc: ['Mộc Tinh', 'the Tree Demon'], chan: ['Chằn Tinh', 'the Ogre King'], ...Object.fromEntries(Object.values(EVENTS).map(v => [v.boss, v.bossName])) };
 // regular monsters: 12% more health a night, and faster growth after night 5; damage also climbs from there
 const toughness = n => 1 + .12 * (n - 1) + .042 * Math.max(0, n - 5) ** 2, sting = n => 1 + .09 * Math.max(0, n - 3), might = n => 1 + .11 * (n - 1); // might: damage of charms
-// n monsters per night, hp health, dm damage, sp speed, gap time between spawns, alive at once, save seconds to rescue, bags the boss throws
+// early: how much fuller nights 1 to 4 are (EARLY in road.js), n monsters per night, hp health, dm damage, sp speed, gap time between spawns, alive at once, save seconds to rescue, bags the boss throws
 const DIFF = {
   de: { t: ['Dễ', 'Easy'], d: ['Quái ít hơn, đánh nhẹ hơn, có 65 giây để cứu người.', 'Fewer, weaker monsters and 65 seconds for each rescue.'], n: .85, hp: .85, dm: .65, sp: .95, gap: 1.12, alive: .9, save: 65, bags: 2 },
-  thuong: { t: ['Thường', 'Normal'], d: ['Mức cân bằng, có 50 giây để cứu người.', 'The balanced setting, 50 seconds for each rescue.'], n: 1, hp: 1.1, dm: 1.1, sp: 1.03, gap: .95, alive: 1, save: 50, bags: 3 },
-  kho: { t: ['Khó', 'Hard'], d: ['Quái đông, nhanh và đánh đau. Từ đêm 2, đêm nào không có trùm cũng là đêm đặc biệt. Ông Ba Bị ném 5 bị, chỉ có 40 giây để cứu người.', 'More, faster, harder-hitting monsters. From night 2, every night without a boss is special. The Sack Man throws 5 sacks, and rescues last 40 seconds.'], n: 1.35, hp: 1.5, dm: 1.5, sp: 1.15, gap: .75, alive: 1.3, save: 40, bags: 5 }
+  thuong: { t: ['Thường', 'Normal'], d: ['Mức cân bằng, có 50 giây để cứu người.', 'The balanced setting, 50 seconds for each rescue.'], early: 1, n: 1, hp: 1.1, dm: 1.1, sp: 1.03, gap: .95, alive: 1, save: 50, bags: 3 },
+  kho: { t: ['Khó', 'Hard'], d: ['Quái đông, nhanh và đánh đau. Từ đêm 2, đêm nào không có trùm cũng là đêm đặc biệt. Ông Ba Bị ném 5 bị, chỉ có 40 giây để cứu người.', 'More, faster, harder-hitting monsters. From night 2, every night without a boss is special. The Sack Man throws 5 sacks, and rescues last 40 seconds.'], early: .4, n: 1.35, hp: 1.5, dm: 1.5, sp: 1.15, gap: .75, alive: 1.3, save: 40, bags: 5 }
 };
 const D = () => DIFF[G.diff], bestKey = d => d === 'thuong' ? 'best' : 'best_' + d;
 const HEROES = {
@@ -146,7 +146,7 @@ function layoutKit(seed) {
 }
 const MAPS = {
   dinh: {
-    n: ['Sân Đình', 'Village Hall'], start: [970, 640], home: [970, 540], drum: [1086, 520], shop: [800, 700], gate: [1160, 700], ponds: [[380, 1070, 250, 150], [1560, 300, 160, 95]], slow: 1,
+    n: ['Sân Đình', 'Village Hall'], start: [970, 640], home: [970, 540], drum: [1086, 520], shop: [800, 700], gate: [1160, 700], red: [990, 705], ponds: [[380, 1070, 250, 150], [1560, 300, 160, 95]], slow: 1,
     build() {
       const { seeded, props, breakables, add, all, cluster } = layoutKit(4242), free = (x, y, d) => !inPond(x, y, d) && props.every(o => Math.hypot(o.x - x, o.y - y) > d);
       add('dinh', 970, 500); add('tiem', 800, 700); add('cua', 1160, 700); add('trong', 1086, 520); add('da', 620, 470); add('gieng', 730, 610);
@@ -161,7 +161,7 @@ const MAPS = {
     }
   },
   cho: {
-    n: ['Chợ Nổi', 'Floating Market'], start: [962, 790], home: [962, 575], drum: [1165, 590], shop: [800, 690], gate: [1112, 690], boss: [962, 650], ponds: [], slow: .5, fall: 10,
+    n: ['Chợ Nổi', 'Floating Market'], start: [962, 790], home: [962, 575], drum: [1165, 590], shop: [800, 690], gate: [1112, 690], red: [957, 700], boss: [962, 650], ponds: [], slow: .5, fall: 10,
     wet: (x, y) => !DECKS.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h),
     build() {
       const { props, breakables, add, all, cluster } = layoutKit(77);
@@ -174,7 +174,7 @@ const MAPS = {
     }
   },
   tram: {
-    n: ['Rừng Tràm', 'Cajuput Forest'], start: [960, 740], home: [960, 620], drum: [1110, 620], shop: [810, 745], gate: [1112, 745], ponds: [], slow: .55, fogs: true, wet: (x, y) => !onLand(x, y),
+    n: ['Rừng Tràm', 'Cajuput Forest'], start: [960, 740], home: [960, 620], drum: [1110, 620], shop: [810, 745], gate: [1112, 745], red: [961, 750], ponds: [], slow: .55, fogs: true, wet: (x, y) => !onLand(x, y),
     build() {
       const { seeded, props, breakables, add, all, cluster } = layoutKit(1505);
       add('trong', 1110, 620); add('tiem', 810, 745); add('cua', 1112, 745); all('choi', [[960, 540], [280, 290], [1650, 290], [270, 1080], [1650, 1080], [900, 180]]); all('da', [[690, 690], [1250, 800]]); all('rom', [[400, 1180], [1520, 1190], [1040, 1300], [800, 860]]); all('chuoi', [[420, 380], [1480, 390], [1100, 230], [820, 1290]]);
@@ -277,7 +277,7 @@ function newRun(id, saved) {
   const h = HEROES[id];
   const diff = DIFF[saved?.diff] ? saved.diff : diffId;
   G = { hero: id, diff, night: saved?.night || 1, coins: saved ? saved.coins || 0 : perk('xu') * 10, up: saved?.up || { dm: 0, hp: 0, sp: 0, rl: 0, mg: 0, lk: 0 }, kills: saved?.kills || 0, t: 0,
-    bag: saved?.bag || {}, saved: saved?.saved || {}, moods: saved?.story ? storyMoods() : saved?.moods?.length > LAST_NIGHT ? saved.moods : makeMoods(diff), cp: saved?.cp || null, paid: saved?.paid || 0, earned: saved?.earned || 0, revived: saved?.revived || 0, maxCombo: saved?.maxCombo || 0, endless: saved?.endless || 0, k0: saved?.k0 || 0, goalsDone: saved?.goalsDone || 0, pastGoals: saved?.pastGoals || [], nextGoal: saved?.nextGoal || null, story: saved?.story || 0, event: saved?.event ? newEvent() : null, heard: saved?.heard || 0, spots: [], cast: [],
+    bag: saved?.bag || {}, saved: saved?.saved || {}, moods: saved?.story ? storyMoods() : saved?.moods?.length > LAST_NIGHT ? saved.moods : makeMoods(diff), cp: saved?.cp || null, paid: saved?.paid || 0, earned: saved?.earned || 0, revived: saved?.revived || 0, maxCombo: saved?.maxCombo || 0, endless: saved?.endless || 0, k0: saved?.k0 || 0, goalsDone: saved?.goalsDone || 0, pastGoals: saved?.pastGoals || [], nextGoal: saved?.nextGoal || null, path: saved?.path || null, story: saved?.story || 0, event: saved?.event ? newEvent() : null, heard: saved?.heard || 0, spots: [], cast: [],
     guns: saved?.guns?.map(unpackGun) || ['ong', ...(META.start && META.own['gun_' + META.start] ? [META.start] : [])].map(id => newGun(id)), stash: (saved?.stash || []).map(unpackGun), cur: 0, blades: loadBlades(saved?.blades), hand: 0, bombs: saved?.bombs ?? 2,
     p: { x: 970, y: 640, hp: saved?.hp || h.hp + perk('hp') * 8 + petBuff().hp, inv: 0, roll: 0, cd: 0, aim: 0, walk: 0, fire: 0, reload: 0, shield: 0, buff: {} }, dog: { x: 940, y: 650, walk: 0 } };
   G.p.hp = Math.min(G.p.hp, maxHp()); G.hand = G.blades[saved?.hand] ? saved.hand : 0; if (FOLK[id]) G.saved[id] = 1; // a playable villager brings their own help
@@ -285,11 +285,12 @@ function newRun(id, saved) {
 }
 const lv = k => G.up[k] || 0, guards = () => lv('khien') + (pet() === 'rua' ? 1 : 0), maxHp = () => HEROES[G.hero].hp + G.up.hp * 20 + perk('hp') * 8 + petBuff().hp;
 // what a saved run needs; written at the start of every night
-const saveData = () => ({ hero: G.hero, diff: G.diff, night: G.night, coins: G.coins, up: { ...G.up }, kills: G.kills, bombs: G.bombs, hp: G.p.hp, bag: { ...G.bag }, saved: { ...G.saved }, moods: G.moods, paid: G.paid, earned: G.earned, revived: G.revived, maxCombo: G.maxCombo, endless: G.endless, k0: G.k0, goalsDone: G.goalsDone, pastGoals: G.pastGoals, nextGoal: G.nextGoal, story: G.story, guns: G.guns.map(packGun), stash: G.stash.map(packGun), blades: G.blades.map(packGun), hand: G.hand });
+const saveData = () => ({ hero: G.hero, diff: G.diff, night: G.night, coins: G.coins, up: { ...G.up }, kills: G.kills, bombs: G.bombs, hp: G.p.hp, bag: { ...G.bag }, saved: { ...G.saved }, moods: G.moods, paid: G.paid, earned: G.earned, revived: G.revived, maxCombo: G.maxCombo, endless: G.endless, k0: G.k0, goalsDone: G.goalsDone, pastGoals: G.pastGoals, nextGoal: G.nextGoal, path: G.path, story: G.story, guns: G.guns.map(packGun), stash: G.stash.map(packGun), blades: G.blades.map(packGun), hand: G.hand });
 const runKey = () => G.story ? 'story' : 'run';
 const loadRun = (key = 'run') => { try { const d = JSON.parse(store.get(key)); return d && unlocked(d.hero) && d.night >= 1 && (d.night <= LAST_NIGHT || d.endless) ? d : null; } catch (e) { return null; } };
 function startNight() {
   leaveShop();
+  if (G.path?.n !== G.night) G.path = null; G.rush = 0; G.packAt = 0;
   const id = landOf(G.night); loadMap(id); planNight(G.night); if (G.story) storyHero(); if (!G.event) setGoal();
   if (G.map !== id) { G.map = id; [G.p.x, G.p.y] = MAP.start; G.dog.x = G.p.x - 26; G.dog.y = G.p.y + 8; } if (CROSS.on) atGate(28); shutGate(); // whoever walked through the gate comes out of the one on the other side
   if (!G.event && (G.story || RETRY.includes(G.night)) && G.cp?.night !== G.night) G.cp = { ...saveData(), hp: maxHp() };
@@ -303,7 +304,7 @@ function startNight() {
   G.elites = G.night >= ELITE.from && !bossOf(G.night) ? Array.from({ length: leaders(G.night) }, (_, i, n = leaders(G.night)) => Math.round(G.left * (n > 1 ? .85 - .7 * (i + rand(.2, .8)) / n : rand(.4, .7)))) : []; G.gunAt = G.night > 1 && G.night < ELITE.from && !bossOf(G.night) ? Math.round(G.left * rand(.35, .7)) : -1; // one monster carries a ranked gun
   G.ev = null; G.evT = 6; G.evDone = !!G.event || !!bossOf(G.night) || !!G.story && !tale().who; G.p.slow = 0;
   G.p.reload = 0; G.p.swing = null; G.p.buff = {}; if (G.saved.nuoc) heal(40); if (guards()) G.p.shield = Math.max(G.p.shield, guards() + (lv('khien') ? 1 : 0));
-  for (let i = 0; i < 5; i++) { const q = freeSpot(300); drop(rollItem(), q.x, q.y, true); } scatterGoal(); // rewards for exploring
+  for (let i = 0; i < 5; i++) { const q = freeSpot(300); drop(rollItem(), q.x, q.y, true); } scatterGoal(); planShrine(); if (early(G.night).pack) G.packAt = Math.round(G.left / 2); // rewards for exploring
   mode = 'play'; follow(1); closePanel(); sfx('vao_dem'); if (G.event) return eventBegin(); const opening = T(['Đêm ', 'Night ']) + G.night + (G.night % 5 === 1 ? ', ' + T(MAP.n) : '') + (bossOf(G.night) ? ': ' + T(BOSS_NAME[bossOf(G.night)]) + T([' tới', ' is coming']) : G.mood ? `. ${T(MOODS[G.mood].n)}: ${T(MOODS[G.mood].d)}` : ''); G.story ? storyNight(opening) : afterCross(() => toast(opening, 3200));
 }
 function freeSpot(min) {
@@ -401,7 +402,7 @@ function charmTick(dt) {
 }
 const fire = (x, y) => { if (G.fires.length < 60) G.fires.push({ x: x + rand(-4, 4), y: y + rand(-3, 3), t: rand(2.4, 3.2) }); };
 function hurtHero(dm, x, y) {
-  const p = G.p; if (p.inv > 0 || p.roll > 0 || G.over) return; dm = Math.round(dm * D().dm * (bossOf(G.night) ? 1.2 * bossPower(G.night) : sting(G.night) * bite(G.night))); p.inv = .7;
+  const p = G.p; if (p.inv > 0 || p.roll > 0 || G.over) return; dm = Math.round(dm * D().dm * risky('dm') * cursed('dm') * early(G.night).dm * (bossOf(G.night) ? 1.2 * bossPower(G.night) : sting(G.night) * bite(G.night))); p.inv = .7;
   if (p.shield > 0) { p.shield--; ring(p.x, p.y - 12, 26, '#f7d27a'); sfx('chan_don'); return; }
   p.hp -= dm; goalHit(); if (G.event) eventHit(); num('-' + dm, p.x, p.y - 34, '#ff7a6b'); G.shake = 4; G.hurt = .35; sfx('dau'); PAD.rumble(.7, .5, 180); const d = Math.hypot(p.x - x, p.y - y) || 1; p.kx = (p.x - x) / d * 120; p.ky = (p.y - y) / d * 120;
   if (p.hp <= 0 && (petSaves() || G.event && eventSaves())) return;
@@ -418,7 +419,7 @@ function bump(e, r, fly) {
   }
   e.x = clamp(e.x, 16, WW - 16); e.y = clamp(e.y, 30, WH - 12); return hit;
 }
-function spawnFoe(k, x, y, extra = true) { const f = FOES[k], hp = (f.boss ? bossHp(k, G.night) : f.hp * toughness(G.night) * swell(G.night)) * D().hp; const e = { k, x, y, hp, max: hp, r: f.r, kx: 0, ky: 0, t: rand(0, 1), hit: 0, stun: 0, burn: 0, side: pick([-1, 1]), extra }; if (k === 'den') e.t = 0; G.foes.push(e); return e; }
+function spawnFoe(k, x, y, extra = true) { const f = FOES[k], hp = (f.boss ? bossHp(k, G.night) : f.hp * toughness(G.night) * swell(G.night) * risky('hp')) * D().hp; const e = { k, x, y, hp, max: hp, r: f.r, kx: 0, ky: 0, t: rand(0, 1), hit: 0, stun: 0, burn: 0, side: pick([-1, 1]), extra }; if (k === 'den') e.t = 0; G.foes.push(e); return e; }
 function leader() { // a big glowing monster that drops a charm
   const e = spawnRing(pick(ELITE.kinds.filter(k => FOES[k].from <= G.night))); e.elite = 1; e.hp = e.max = e.max * ELITE.hp; e.r *= ELITE.size; e.gun = rollGun(leadOdds()); toast(T(['Quái đầu đàn tới! Hạ nó để lấy bùa và súng', 'A pack leader is here! Beat it for a charm and a gun']), 2800); sfx('goi');
 }
@@ -492,7 +493,7 @@ function swap(i = (G.cur + 1) % G.guns.length) { if (G.guns[i] && i !== G.cur) {
 function bomb() { const p = G.p; if (G.bombs <= 0) return; G.bombs--; sfx('nem'); const r = clamp(aimDist(), 50, 130); G.shots.push({ k: 'bomb', x: p.x, y: p.y - 12, vx: Math.cos(p.aim) * r / .6, vy: Math.sin(p.aim) * r / .6, left: 1e9, fuse: .6, f0: .6 }); }
 const aimDist = () => PAD.on || keyFire() ? PAD.far : sticks.r || document.body.classList.contains('touch') ? 100 : Math.hypot(mouse.x / S + cam.x - G.p.x, mouse.y / S + cam.y - G.p.y);
 function skill() {
-  const p = G.p; if (p.cd > 0) return; p.cd = HEROES[G.hero].cd;
+  const p = G.p; if (p.cd > 0) return; if (cursed('mute')) return sfx('go'); p.cd = HEROES[G.hero].cd;
   if (G.hero === 'ti') { const m = moveDir(); p.rx = m.x || m.y ? m.x : Math.cos(p.aim); p.ry = m.x || m.y ? m.y : Math.sin(p.aim); p.roll = .3; sfx('lan'); }
   if (G.hero === 'man') { sweep(75, 300, 15); ring(p.x, p.y - 8, 75, '#f3e6c6'); sfx('khan'); }
   if (lv('lua')) { if (G.hero === 'ti') p.trail = .3; else for (let i = 0; i < 12; i++) fire(p.x + Math.cos(i / 12 * TAU) * 38, p.y + Math.sin(i / 12 * TAU) * 30); }
@@ -535,7 +536,7 @@ function lessonTick(dt) {
 function step(dt) {
   const p = G.p, h = HEROES[G.hero]; G.t += dt; G.nt += dt; lessonTick(dt); if ((G.pathT -= dt) <= 0) { G.pathT = .4; if (G.gridOld) gridCosts(); FIELD = fieldTo(p.x, p.y); }
   for (const k of ['inv', 'roll', 'cd', 'fire', 'flash', 'slow']) p[k] = Math.max(0, (p[k] || 0) - dt); for (const k in p.buff) p.buff[k] -= dt;
-  const m = moveDir(); if (CROSS.held > 0) { CROSS.held = m.y < -.3 ? CROSS.held - dt : 0; if (CROSS.held > 0) m.x = m.y = 0; } const sp = h.sp * (1 + G.up.sp * .08) * (p.buff.caphe > 0 ? 1.35 : 1) * (p.slow > 0 ? .5 : 1) * (p.wet && !G.saved.chai ? MAP.slow : 1);
+  const m = moveDir(); if (CROSS.held > 0) { CROSS.held = m.y < -.3 ? CROSS.held - dt : 0; if (CROSS.held > 0) m.x = m.y = 0; } const sp = h.sp * cursed('sp') * (1 + G.up.sp * .08) * (p.buff.caphe > 0 ? 1.35 : 1) * (p.slow > 0 ? .5 : 1) * (p.wet && !G.saved.chai ? MAP.slow : 1);
   if (p.roll > 0) { p.x += p.rx * 270 * dt; p.y += p.ry * 270 * dt; } else if (MAP.ice) glide(p, m.x * sp, m.y * sp, dt); else { p.x += m.x * sp * dt; p.y += m.y * sp * dt; }
   p.moving = m.x || m.y; p.walk = p.moving ? p.walk + dt * 9 : 0;
   p.x += (p.kx || 0) * dt; p.y += (p.ky || 0) * dt; p.kx = (p.kx || 0) * .86; p.ky = (p.ky || 0) * .86; bump(p, 7);
@@ -563,10 +564,10 @@ function step(dt) {
   G.day = G.over ? Math.min(1, G.day + dt / 2.5) : 0; // 0 at night, climbs to 1 while the sun rises
   if (G.event) eventTick(dt); else if (!G.over && !(G.les?.i < 2) && (G.spawnT -= dt) <= 0) { // the first two lessons are safe
     if (G.bossDue) { G.bossDue = 0; const k = bossOf(G.night); if (k === 'moc') { const [x, y] = MAP.boss; G.boss = spawnFoe(k, x, y, false); burst(x, y, ['#8c5a43', '#36875a'], 40, 160); G.shake = 8; } else G.boss = spawnRing(k); G.boss.gun = rollGun('boss' + Math.min(LAST_NIGHT, G.night)); G.boss.bags = D().bags; G.boss.act = 3; sfx(k); }
-    if (G.left > 0 && G.foes.filter(e => !e.guard).length < maxAlive(G.night) * D().alive) { const pool = Object.entries(FOES).filter(([k, f]) => f.from <= G.night || k === 'da' && (G.mood === 'mua' || G.map === 'cho')).flatMap(([k, f]) => Array(f.w).fill(k)); if (G.elites.includes(G.left)) leader(); else if (G.left === G.gunAt) carrier(pick(pool)); else spawnRing(pick(pool)); G.left--; }
+    if (G.left > 0 && G.foes.filter(e => !e.guard).length < maxAlive(G.night) * D().alive * risky('alive')) { const pool = foePool(); if (G.elites.includes(G.left)) leader(); else if (G.left === G.gunAt) carrier(pick(pool)); else spawnRing(pick(pool)); G.left--; }
     G.spawnT = pace(G.night) * D().gap;
   }
-  charmTick(dt); ultTick(dt); goalTick(dt); if (!G.over && !(G.les && G.nt < 30)) rescueTick(dt);
+  rushTick(dt); shrineTick(dt); charmTick(dt); ultTick(dt); goalTick(dt); if (!G.over && !(G.les && G.nt < 30)) rescueTick(dt);
   for (const e of [...G.foes]) foeTick(e, dt);
   for (let i = 0; i < G.foes.length; i++) for (let j = i + 1; j < G.foes.length; j++) { const a = G.foes[i], b = G.foes[j], dx = a.x - b.x, dy = a.y - b.y, m = (a.r + b.r) * .8, d = Math.hypot(dx, dy) || .1; if (d < m) { const q = (m - d) / 2 / d; a.x += dx * q; a.y += dy * q; b.x -= dx * q; b.y -= dy * q; } }
   // our bullets
@@ -608,7 +609,7 @@ function step(dt) {
   for (const e of G.foes) if (e.burn > 0 && !(e.sub > 0) && Math.random() < dt * 14) puff(e.x + rand(-7, 7), e.y - rand(2, 18), 'fire', rand(2, 4), .35, 0, -30);
   for (const f of G.fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += (f.floor ? 420 : 160) * dt; if (f.floor && f.y > f.floor && f.vy > 0) { f.y = f.floor; f.vy *= -.4; f.vx *= .5; } } G.fx = G.fx.filter(f => f.t < f.l);
   for (const n of G.nums) { n.t += dt; n.y -= 26 * dt; } G.nums = G.nums.filter(n => n.t < .7); for (const b of G.beams) b.t += dt; G.beams = G.beams.filter(b => b.t < b.l); G.shake = Math.max(0, G.shake - dt * 20);
-  if (!G.event && !G.over && !G.left && !G.bossDue && !G.foes.length && !G.bad.length && !G.ev && G.evDone && !spotsLeft().length) { G.over = 3; const pay = G.night > G.paid ? Math.round((5 + G.night + (bossOf(G.night) ? 25 : 0) + (G.night === LAST_NIGHT ? 50 : 0)) * { de: .8, thuong: 1, kho: 1.6 }[G.diff]) : 0; if (pay) { G.paid = G.night; shells(pay); const d = loadRun(runKey()); if (d) store.set(runKey(), JSON.stringify({ ...d, paid: G.paid, earned: G.earned })); } if (bossOf(G.night)) G.p.hp = maxHp(); const top = dawnRecord(); goalDawn(); G.warn = []; G.waves = []; G.pools = []; for (const d of G.drops) if (!d.stay || d.gun || d.pet) d.pull = 1; toast((top ? T(['Kỷ lục mới! ', 'New record! ']) : '') + (pay ? `+${pay} ${T(['vỏ ốc', 'shells'])}. ` : '') + (!more() ? T(['Trời sáng rồi!', 'Dawn breaks!']) : T(['Trời sáng! Tìm cửa hàng trong làng sắm đồ, rồi đi qua cổng làng để sang đêm mới', 'Dawn! Find the village shop and stock up, then walk through the village gate to the next night'])), 2800); sfx('ga_gay'); }
+  if (!G.event && !G.over && !G.left && !G.rush && !shrineHolds() && !G.bossDue && !G.foes.length && !G.bad.length && !G.ev && G.evDone && !spotsLeft().length) { G.over = 3; const pay = G.night > G.paid ? Math.round((5 + G.night + (bossOf(G.night) ? 25 : 0) + (G.night === LAST_NIGHT ? 50 : 0)) * { de: .8, thuong: 1, kho: 1.6 }[G.diff]) : 0; if (pay) { G.paid = G.night; shells(pay); const d = loadRun(runKey()); if (d) store.set(runKey(), JSON.stringify({ ...d, paid: G.paid, earned: G.earned })); } if (bossOf(G.night)) G.p.hp = maxHp(); const top = dawnRecord(); goalDawn(); const paid = roadDawn(); G.warn = []; G.waves = []; G.pools = []; for (const d of G.drops) if (!d.stay || d.gun || d.pet) d.pull = 1; toast(paid + (top ? T(['Kỷ lục mới! ', 'New record! ']) : '') + (pay ? `+${pay} ${T(['vỏ ốc', 'shells'])}. ` : '') + (!more() ? T(['Trời sáng rồi!', 'Dawn breaks!']) : T(['Trời sáng! Tìm cửa hàng trong làng sắm đồ, rồi đi qua cổng làng để sang đêm mới', 'Dawn! Find the village shop and stock up, then walk through the village gate to the next night'])), paid ? 4200 : 2800); sfx('ga_gay'); }
   else if (G.over && !more() && mode === 'play' && (G.over -= dt) <= 0) { G.over = 1; finish(true); }
   gateTick(dt); if (G.story) storyTick(dt);
 }
@@ -629,7 +630,7 @@ function foeTick(e, dt) {
     if (!G.ev || e.hp < e.max || d < 150) e.guard = 0;
     else { const a = e.slot + G.t * .5, tx = G.ev.x + Math.cos(a) * 38 - e.x, ty = G.ev.y + Math.sin(a) * 28 - e.y, q = Math.hypot(tx, ty) || 1; e.t += dt; if (q > 2) { e.x += tx / q * 40 * dt; e.y += ty / q * 40 * dt; } e.left = tx < 0; bump(e, e.r * .7, f.fly); return; }
   }
-  let v = f.sp * D().sp * haste(G.night); if (!f.fly && e.k !== 'da' && wet(e.x, e.y)) v *= MAP.slow + .1; if (e.slow > 0) { e.slow -= dt; v *= .55; } if (p.buff.nhang > 0 && d < 130) v *= .5;
+  let v = f.sp * D().sp * haste(G.night) * risky('sp'); if (!f.fly && e.k !== 'da' && wet(e.x, e.y)) v *= MAP.slow + .1; if (e.slow > 0) { e.slow -= dt; v *= .55; } if (p.buff.nhang > 0 && d < 130) v *= .5;
   e.t += dt; let mx = dx / d, my = dy / d; e.left = dx < 0;
   if (!f.fly && !(e.sub > 0) && (e.look = (e.look || 0) - dt) <= 0) { e.look = .25; e.way = canSee(e, p, Math.min(9, e.r * .7) - 1) && !wetLine(e, p) ? null : FIELD && along(FIELD, e.x, e.y); }
   if (e.way && d > 30) [mx, my] = e.way; const wx = mx, wy = my;
@@ -767,7 +768,7 @@ function draw() {
   g.drawImage(GROUND, clamp(cx, 0, WW), clamp(cy, 0, WH), W, H, clamp(cx, 0, WW), clamp(cy, 0, WH), W, H);
   if (G.flood) { g.fillStyle = 'rgba(38,98,132,.62)'; for (const [a, b, c, d] of PONDS) { g.beginPath(); g.ellipse(a, b, c + G.flood, d + G.flood, 0, 0, TAU); g.fill(); } }
   for (const q of G.scorch) { const k = Math.min(1, q.t / 4); g.fillStyle = `rgba(20,16,24,${.42 * k})`; g.beginPath(); g.ellipse(q.x, q.y, q.r, q.r * .62, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(q.x + 2, q.y, q.r * .6, q.r * .36, 0, 0, TAU); g.fill(); if (q.t > 10) { g.fillStyle = `rgba(232,116,59,${(q.t - 10) / 2})`; for (let i = 0; i < 7; i++) g.fillRect(Math.round(q.x + Math.cos(i * 2.4) * q.r * .13 * i), Math.round(q.y + Math.sin(i * 2.4) * q.r * .08 * i), 2, 2); } }
-  if (MAP.snow) drawTracks(); casts(cx, cy); for (const e of G.foes) if (FOES[e.k].boss) bossMarks(e);
+  drawShrineRing(); if (MAP.snow) drawTracks(); casts(cx, cy); for (const e of G.foes) if (FOES[e.k].boss) bossMarks(e);
   const see = (x, y, w = 60, h = 110) => x > cx - w && x < cx + W + w && y > cy - 20 && y < cy + H + h, list = [];
   for (const q of G.warn) if (q.t > 0) { g.fillStyle = `rgba(216,67,79,${.18 + .3 * (1 - q.t / q.t0)})`; g.beginPath(); g.ellipse(q.x, q.y, q.r, q.r * .7, 0, 0, TAU); g.fill(); g.strokeStyle = '#ff7a6b'; g.beginPath(); g.ellipse(q.x, q.y, q.r * (1 - q.t / q.t0), q.r * .7 * (1 - q.t / q.t0), 0, 0, TAU); g.stroke(); }
   for (const q of G.waves) if (q.r > 0) { g.strokeStyle = '#ffe07a'; g.lineWidth = 5; g.globalAlpha = 1 - q.r / q.max * .6; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
@@ -783,11 +784,11 @@ function draw() {
   for (const q of G.warn) if (q.t <= 0 && !q.gift) list.push([q.y, () => { const h = 26 * Math.min(1, (q.t + .35) / .2); for (const [a, k] of [[-8, .7], [0, 1], [8, .8]]) { g.fillStyle = A.OUT; g.fillRect(q.x + a - 3, q.y - h * k - 1, 7, h * k + 1); g.fillStyle = '#8c5a43'; g.fillRect(q.x + a - 2, q.y - h * k, 5, h * k); g.fillStyle = '#b98157'; g.fillRect(q.x + a - 2, q.y - h * k, 1, h * k); } }]);
   for (const k in G.saved) if (k !== G.hero) { const x = MAP.home[0] + FOLK[k].x, y = MAP.home[1] + FOLK[k].y; if (see(x, y)) list.push([y, () => { shadow(x, y, 9); flip(A.npc(k, Math.floor(G.t * 2)), x, y + 2, k === 'do'); }]); }
   if (G.ev) { const v = G.ev; list.push([v.y, () => { shadow(v.x, v.y, 9); light(v.x, v.y - 12, 46, '143,224,122'); flip(A.npc(v.id, Math.floor(G.t * 5)), v.x, v.y + 2 - (v.free ? Math.abs(Math.sin(G.t * 7)) * 5 : 0), p.x < v.x); if (!v.free) { g.fillStyle = A.OUT; g.fillRect(v.x - 13, v.y - 44, 26, 4); g.fillStyle = '#8fe07a'; g.fillRect(v.x - 12, v.y - 43, 24 * v.t / D().save, 2); } }]); }
-  if (G.story) storyList(list, see); if (CROSS.on) list.push([Math.max(p.y, MAP.gate[1] + 1), crossHero]); else list.push([p.y, drawHero], [G.dog.y, drawPet]);
+  roadList(list, see); shrineList(list, see); if (G.story) storyList(list, see); if (CROSS.on) list.push([Math.max(p.y, (CROSS.on === 1 ? CROSS.at : MAP.gate)[1] + 1), crossHero]); else list.push([p.y, drawHero], [G.dog.y, drawPet]);
   list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
   for (const q of G.puffs) if (q.k === 'smoke') { const k = q.t / q.l; g.globalAlpha = .7 * (1 - k); disk(q.x, q.y, q.r * (.6 + k * .8), q.c); disk(q.x - q.r * .2, q.y - q.r * .25, q.r * (.35 + k * .4), '#c9ccd4'); } g.globalAlpha = 1;
   dusk(cx, cy); shine(cx, cy);
-  g.globalAlpha = 1 - G.day * .8; for (const [x, y] of VILLAGE.lamps) if (see(x, y, 60, 90)) light(x, y - 24, 46, '255,190,90'); if (G.map === 'dinh' && see(970, 490, 100)) light(970, 475, 62, '255,190,90'); g.globalAlpha = 1; if (G.over) light(MAP.shop[0], MAP.shop[1] - 30, 78, '255,200,110'); gateGlow(); if (G.event) eventOver(cx, cy, see);
+  g.globalAlpha = 1 - G.day * .8; for (const [x, y] of VILLAGE.lamps) if (see(x, y, 60, 90)) light(x, y - 24, 46, '255,190,90'); if (G.map === 'dinh' && see(970, 490, 100)) light(970, 475, 62, '255,190,90'); g.globalAlpha = 1; if (G.over) light(MAP.shop[0], MAP.shop[1] - 30, 78, '255,200,110'); gateGlow(); roadGlow(); shrineGlow(); if (G.event) eventOver(cx, cy, see);
   for (const q of G.booms) { const k = q.t / q.l; if (k < .2) { g.globalAlpha = k < .1 ? 1 : .55; disk(q.x, q.y, q.r * (.45 + k * 1.6), k < .1 ? '#fffaea' : '#ffe07a'); } g.globalAlpha = 1 - k; g.strokeStyle = '#ffe9b0'; g.lineWidth = Math.max(1, 5 * (1 - k)); g.beginPath(); g.ellipse(q.x, q.y, q.r * (.3 + .95 * Math.sqrt(k)), q.r * (.3 + .95 * Math.sqrt(k)) * .72, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
   for (const q of G.puffs) if (q.k !== 'smoke') { const k = q.t / q.l; if (q.k === 'pop') { disk(q.x, q.y, q.r * (.5 + k * .5), k < .5 ? '#fffaea' : q.c); continue; } const i = Math.min(5, k * 6 | 0), r = q.r * (1 - k * .65); disk(q.x, q.y, r, HOT[Math.min(5, i + 1)]); if (i < 4) disk(q.x, q.y + r * .15, r * .6, HOT[i]); }
   drawRanked(); drawAuras(); drawCuts(); drawFlares();
@@ -819,7 +820,7 @@ function weather(cx, cy) {
   if (fog > 0) {
     if (!fogC || fogC.width !== W || fogC.height !== H) fogC = A.canvas(W, H); const q = fogC.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, H); q.fillStyle = 'rgba(82,108,130,.93)'; q.fillRect(0, 0, W, H);
     q.fillStyle = 'rgba(128,158,176,.35)'; for (let i = 0; i < 9; i++) { const x = ((i * 137 + G.t * (6 + i) - cx) % (W + 240) + W + 240) % (W + 240) - 120, y = ((i * 89 - cy) % (H + 80) + H + 80) % (H + 80) - 40; q.beginPath(); q.ellipse(x, y, 90, 16, 0, 0, TAU); q.fill(); }
-    q.globalCompositeOperation = 'destination-out'; const cut = (x, y, r) => q.drawImage(hole(r), Math.round(x - cx - r), Math.round(y - cy - r)); cut(G.p.x, G.p.y - 10, 112); for (const [x, y] of VILLAGE.lamps) if (x > cx - 80 && x < cx + W + 80 && y > cy - 80 && y < cy + H + 110) cut(x, y - 16, 78); if (G.ev) cut(G.ev.x, G.ev.y - 10, 78); if (G.story) spotLights((x, y) => cut(x, y, 60));
+    q.globalCompositeOperation = 'destination-out'; const cut = (x, y, r) => q.drawImage(hole(r), Math.round(x - cx - r), Math.round(y - cy - r)); cut(G.p.x, G.p.y - 10, 112); for (const [x, y] of VILLAGE.lamps) if (x > cx - 80 && x < cx + W + 80 && y > cy - 80 && y < cy + H + 110) cut(x, y - 16, 78); if (G.ev) cut(G.ev.x, G.ev.y - 10, 78); if (shrineHere()) cut(G.shrine.x, G.shrine.y - 20, 78); if (G.story) spotLights((x, y) => cut(x, y, 60));
     g.globalAlpha = fog; g.drawImage(fogC, 0, 0); g.fillStyle = 'rgba(216,67,79,.75)'; for (const e of G.foes) if (!(e.sub > 0)) { const x = Math.round(e.x - cx), y = Math.round(e.y - cy - e.r * 1.4); g.fillRect(x - 4, y, 2, 2); g.fillRect(x + 2, y, 2, 2); }
     g.globalAlpha = 1;
   }
@@ -850,7 +851,7 @@ function hud(cx, cy) {
   let bx = 7; for (const k in p.buff) if (p.buff[k] > 0) { g.drawImage(A.item(k), bx, 36, 16, 16); R(bx, 53, 16, 3, A.OUT); R(bx + 1, 54, 14 * p.buff[k] / 8, 1, '#ffa3b5'); bx += 19; }
   const mw = narrow ? 52 : 72, mh = mw * .75, x0 = W - mw - 7, mx = narrow ? Math.round((97 + x0) / 2) - 1 : Math.round(W / 2), mz = narrow ? 24 : 28; // narrow: the moon sits between the health bar and the small map
   if (G.event) eventHud(mx, mz); else g.drawImage(moonNow(), mx - mz / 2, 4, mz, mz); const nl = G.night + (G.endless ? '' : '/' + LAST_NIGHT); if (!G.event) A.num(g, nl, mx - nl.length * 4 + 1, 32, 2, G.endless ? '#ffc42e' : undefined); goalHud();
-  const foes = G.left + G.foes.length + (G.bossDue || 0);
+  const foes = G.left + G.rush + G.foes.length + (G.bossDue || 0);
   R(x0 - 1, 6, mw + 2, mh + 2, A.OUT); g.drawImage(MINI, x0, 7, mw, mh); const k = mw / WW; g.strokeStyle = 'rgba(255,241,201,.6)'; g.strokeRect(x0 + cx * k + .5, 7 + cy * k + .5, W * k, H * k);
   if (G.event) R(x0 + MAP.heart[0] * k - 2, 7 + MAP.heart[1] * k - 3, 5, 5, '#8fe07a');
   for (const d of G.drops) if (!['xu', 'xau'].includes(d.id)) d.gun || d.pet ? R(x0 + d.x * k - 2, 7 + d.y * k - 2, 4, 4, RANKS[(d.gun || d.pet).rk].c) : d.id === 'oc' || d.id === 'qua' ? R(x0 + d.x * k - 1.5, 7 + d.y * k - 1.5, 3, 3, '#ff86a3') : R(x0 + d.x * k - .5, 7 + d.y * k - .5, 2, 2, '#ffe07a'); if (G.mood !== 'suong') for (const e of G.foes) R(x0 + e.x * k - 1, 7 + e.y * k - 1, FOES[e.k].boss || e.gun ? 4 : 2, FOES[e.k].boss || e.gun ? 4 : 2, e.elite || e.gift ? '#ffb347' : e.gun && !FOES[e.k].boss ? RANKS[e.gun.rk].c : '#ff5b6b'); R(x0 + p.x * k - 1, 7 + p.y * k - 1, 3, 3, '#fff');
@@ -859,6 +860,7 @@ function hud(cx, cy) {
   g.drawImage(A.foe('troi'), W - 46, mh + 10, 13, 16); A.num(g, foes, W - 30, mh + 13);
   if (G.boss && !G.boss.dead) { const w = Math.min(200, W - 40), x = (W - w) / 2, y = narrow ? 92 : 48; R(x - 1, y, w + 2, 8, A.OUT); R(x, y + 1, w, 6, '#4e2f63'); R(x, y + 1, w * G.boss.hp / G.boss.max, 6, '#f0688d'); }
   const arrow = (x, y, z, c) => { const a = Math.atan2(y - p.y, x - p.x); g.save(); g.translate(p.x - cx + Math.cos(a) * 46, p.y - 12 - cy + Math.sin(a) * 46); g.rotate(a); g.scale(z, z); g.fillStyle = A.OUT; g.beginPath(); g.moveTo(6, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(4, 0); g.lineTo(-3, -4); g.lineTo(-3, 4); g.fill(); g.restore(); };
+  { const s = shrineHere(); if (s) { if (G.t % .6 < .4) R(x0 + s.x * k - 2, 7 + s.y * k - 2, 4, 4, '#c9a2ff'); if (dist(s, p) > 60) arrow(s.x, s.y, 1.8 + Math.sin(G.t * 6) * .2, '#c9a2ff'); } if (roadOpen()) R(x0 + MAP.red[0] * k - 2, 7 + MAP.red[1] * k - 2, 4, 4, '#ff7a6b'); }
   if (G.les?.i === 4) arrow(...MAP.drum, 1.8 + Math.sin(G.t * 6) * .2, '#ffe07a');
   if (G.over && more()) { const [x, y] = MAP.shop; if (G.t % .8 < .5) R(x0 + x * k - 2, 7 + y * k - 2, 4, 4, '#ffb347'); if (gateReady()) R(x0 + MAP.gate[0] * k - 2, 7 + MAP.gate[1] * k - 2, 4, 4, '#8fd0ff'); if (gateFar()) arrow(...MAP.gate, 1.8 + Math.sin(G.t * 6) * .2, '#8fd0ff'); }
   const off = e => e.x < cx || e.y < cy || e.x > cx + W || e.y > cy + H;
