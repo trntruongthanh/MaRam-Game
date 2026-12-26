@@ -6,7 +6,7 @@ const SCR = { w: 0, h: 0, turned: false }, COARSE = matchMedia('(pointer:coarse)
 function fit() {
   const iw = innerWidth, ih = innerHeight, turned = COARSE && VIEW.how !== 'keys' && ih > iw, b = document.body, was = SCR.turned; Object.assign(SCR, { turned, w: turned ? ih : iw, h: turned ? iw : ih });
   b.classList.toggle('turned', turned); b.classList.toggle('short', SCR.h <= 480); b.classList.toggle('tall', SCR.h > SCR.w);
-  const v = { '--vw': SCR.w / 100 + 'px', '--w': SCR.w + 'px', '--h': SCR.h + 'px', '--iw': iw + 'px', '--u': clamp(SCR.h / 390, .8, 1.3) + 'px' }; for (const k in v) b.style.setProperty(k, v[k]);
+  const v = { '--vw': SCR.w / 100 + 'px', '--w': SCR.w + 'px', '--h': SCR.h + 'px', '--iw': iw + 'px', '--u': clamp(SCR.h / 390, .8, 1.3) + 'px', '--d': clamp(Math.min(SCR.h / 760, SCR.w / 1000), .55, 1.8) + 'px' }; for (const k in v) b.style.setProperty(k, v[k]);
   if (was !== turned && G) letGoAll();
 }
 const spot = e => SCR.turned ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]; // where a finger is, in the game's own directions
